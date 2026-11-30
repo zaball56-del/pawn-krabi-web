@@ -25,6 +25,32 @@
 #ch-root .bars u{visibility:hidden;font-variant-numeric:tabular-nums;white-space:nowrap}#ch-root .bars .last u,#ch-root .bars .mx u,#ch-root .bars .sel u{visibility:visible}#ch-root .bars>div{cursor:pointer}#ch-root .bars .sel i{background:#8C7A4E}#ch-root .lb b{display:block;font-weight:600;color:#14213D}
 #ch-root .lb{display:flex;gap:8px;margin-top:5px}#ch-root .lb span{flex:1;text-align:center;font-size:10.5px;color:#7A7566}
 html body.page-home #home-page .hp-hero-in,html body.page-home #home-page .hp-photo,html body.page-home #home-page #hp-ai,html body.page-home #home-page .hp-grid4,html body.page-home #home-page > .hp-photo:nth-of-type(n){display:none !important}
+
+/* หน้าแรกแบบเรียบ (30 พ.ย. 69): เหลือ สรุปยอด + ก่อนจบวัน */
+html body.page-home #home-page .hp-grid2,html body.page-home #home-page > .hp-panel{display:none !important}
+#ch-root .g2{grid-template-columns:1fr !important;margin-top:14px}
+#ch-root .g2>.cd.ck{display:block !important;padding:18px 20px 10px}
+#ch-root .ck .hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px}
+#ch-root .ck .hd h2{font-size:17px}#ch-root .ck .hd .sub{margin:3px 0 0;font-size:12.5px}
+#ch-root .ckgo{flex:none;min-height:40px;padding:0 16px;border-radius:12px;border:0;background:#14213D;color:#F6F2E8;font:700 14px Sarabun,sans-serif;cursor:pointer}
+#ch-root .ckgo:focus-visible,#ch-root .it:focus-visible{outline:3px solid #E8C872;outline-offset:2px}
+#ch-root .ck .its{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}
+#ch-root .ck .its>.it{padding:13px 0}
+#ch-root .ck .its>.it>div{min-width:0}
+#ch-root .ck .its>.it>div>b{display:block !important;font-size:14.5px !important;white-space:normal !important}#ch-root .ck .its>.it>div>span{display:block !important;font-size:12.5px !important;line-height:1.45;margin-top:2px;white-space:normal !important;color:#7A7566}
+#ch-root .ck .its>.it .ic{width:22px;height:22px}
+@media (min-width:900px){html body.page-home #ch-root .st>div:not(#_x){padding:18px 22px !important}html body.page-home #ch-root .st b:not(#_x){font-size:36px !important;margin-top:4px}html body.page-home #ch-root .st small:not(#_x){font-size:13.5px !important}html body.page-home #ch-root .st span:not(#_x){font-size:14px !important}html body.page-home #ch-root .st b em:not(#_x){font-size:14px !important}}
+@media (min-width:900px){
+html body.page-home #ch-root:not(#_x){display:grid !important;grid-template-columns:minmax(260px,330px) minmax(0,1fr);column-gap:14px;align-items:stretch}
+html body.page-home #ch-root>.cap:not(#_x),html body.page-home #ch-root>h1:not(#_x){grid-column:1 / -1}
+html body.page-home #ch-root>.st:not(#_x){grid-column:1;grid-template-columns:1fr !important;margin-top:12px}
+html body.page-home #ch-root>.st>div:not(#_x){border-left:0 !important;border-top:1px solid #EDE8D8}
+html body.page-home #ch-root>.st>div:first-child:not(#_x){border-top:0}
+html body.page-home #ch-root>.g2:not(#_x){grid-column:2;margin-top:12px !important;display:flex !important}html body.page-home #ch-root>.g2>.cd.ck:not(#_x){flex:1}
+}
+@media (min-width:900px) and (max-width:1199px){#ch-root .ck .its{grid-template-columns:1fr}}
+@media (max-width:760px){#ch-root .ck .its{grid-template-columns:1fr}}
+@media (max-width:640px){#ch-root .g2>.cd.ck{padding:16px 16px 8px}#ch-root .ckgo{min-height:36px;padding:0 12px;font-size:13px}}
 @media (max-width:420px){#ch-root .st>div{padding:11px 8px}#ch-root .st span{font-size:10.5px;white-space:nowrap;letter-spacing:-.2px}#ch-root .st b em{margin-left:2px}}
 @media (max-width:640px){#ch-root h1{font-size:21px}#ch-root .st b{font-size:23px}#ch-root .st>div{padding:11px 10px}#ch-root .st span{font-size:11px}#ch-root .g2{grid-template-columns:1fr}}
 html body.page-home #home-page #ed-home{background:#14213D !important;background-image:none !important;box-shadow:none !important;color:#F6F2E8 !important}html body.page-home #home-page #ed-home *{color:#F6F2E8 !important}html body.page-home #home-page #ed-home small{color:#E8C872 !important}
@@ -97,11 +123,13 @@ html body.page-home #home-page #ed-home{background:#14213D !important;background
     var open=S.filter(function(s){ return s.st!=='ok'; }).length;
     var h='<div class="cap">วัน'+TH_D[d.getDay()]+'ที่ '+Number(p[2])+' '+TH_M[d.getMonth()]+' '+(Number(p[0])+543)+'</div><h1>สรุปของวันที่ '+Number(p[2])+' '+TH_M[d.getMonth()]+'</h1>'
      +'<div class="st"><div><small>รับจำนำ</small><b>'+esc(pl.b)+'<em>ราย</em></b><span>'+esc(nd(pl.i))+'</span></div><div><small>ไถ่ถอน</small><b>'+esc(rd.b)+'<em>ราย</em></b><span>'+esc(nd(rd.i))+'</span></div><div class="bal"><small>คงเหลือ</small><b>'+esc(bl.b)+'<em>ราย</em></b><span>'+esc(nd((bl.i||'').split(' / ').pop()))+'</span></div></div>'
-     +'<div class="g2"><div class="cd"><h2>ก่อนจบวัน</h2><div class="sub">'+(open?'เหลืออีก '+open+' เรื่อง':'ครบทุกข้อแล้ว')+'</div>';
+     +'<div class="g2"><div class="cd ck"><div class="hd"><div><h2>ก่อนจบวัน</h2><div class="sub">'+(open?'เหลืออีก '+open+' เรื่อง':'ครบทุกข้อแล้ว')+'</div></div><button type="button" class="ckgo">ตรวจก่อนจบวัน</button></div><div class="its">';
     S.forEach(function(s,i){ h+='<button type="button" class="it" data-i="'+i+'" title="'+esc(s.t+' — '+s.d)+'"><span class="ic '+s.st+'">'+(s.st==='ok'?CK:(s.st==='bad'||s.st==='warn'?EX:''))+'</span><div><b>'+esc(s.t)+'</b><span>'+esc(s.d)+'</span></div></button>'; });
-    h+='</div><div class="cd"><h2>ไถ่ถอน 7 วันล่าสุด</h2>'+chart()+'</div></div>';
+    /* 30 พ.ย. 69: ผู้ใช้ขอเอาการ์ดไถ่ถอน 7 วัน / รายการล่าสุด / เมนูด่วน ออกจากหน้าแรก */
+    h+='</div></div></div>';
     if(h===last) return; last=h; root.innerHTML=h;
     [].forEach.call(root.querySelectorAll('.bars>div'),function(d){ d.onclick=function(){ [].forEach.call(root.querySelectorAll('.bars>div.sel'),function(x){ if(x!==d) x.classList.remove('sel'); }); d.classList.toggle('sel'); }; });
+    var go=root.querySelector('.ckgo'); if(go) go.onclick=function(){ try{ window.__endday.open(); }catch(e){} };
     [].forEach.call(root.querySelectorAll('button.it'),function(b){ b.onclick=function(){ try{ var s=S[+b.getAttribute('data-i')]; if(s&&s.act&&s.st!=='ok'){ s.act(); } else window.__endday.open(); }catch(e){} }; });
   }
   setInterval(render,1500); document.addEventListener('DOMContentLoaded',render); setTimeout(render,300);

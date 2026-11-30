@@ -46,12 +46,25 @@
 .cv-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font:700 14px Sarabun,sans-serif;cursor:pointer;margin-top:12px}
 .cv-btn.pri{background:#14213D;border-color:#14213D;color:#F6F2E8}
 
+#cv-home{--ink:#14213D;--mut:#6B6658;--line:#ECE6D6;--s1:#2C5BA8;--s2:#B8862A;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:12px 22px 4px;box-sizing:border-box;width:100%;grid-column:1 / -1;color:var(--ink);font-family:Sarabun,'Noto Sans Thai',sans-serif}
+#cv-home .cv-sec{background:#fff;border:1px solid #E3DCC4;border-radius:16px;padding:16px 16px 12px;min-width:0}
+#cv-home .cv-sec h3{font-size:15px}
+#cv-home .cv-hero{margin:8px 0 4px}#cv-home .cv-hero b{font-size:22px}#cv-home .cv-hero span{font-size:12.5px}
+html body.hp-night #cv-home .cv-sec{background:#fff}
+@media (min-width:1024px) and (min-height:561px){
+html body.page-home #home-page:not(#_x){height:auto !important;min-height:100vh;overflow:visible !important;grid-template-rows:auto auto auto auto auto auto !important;align-content:start}
+html body.page-home #home-page #hp-recent:not(#_x){max-height:340px}
+html body.page-home #home-page #cv-home:not(#_x){grid-column:1 / -1;grid-row:3;padding:2px 22px 0}
+html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
+}
+@media (max-width:1180px){#cv-home{grid-template-columns:1fr 1fr}#cv-home .cv-sec[data-s="3"]{grid-column:1 / -1}}
+@media (max-width:640px){#cv-home{grid-template-columns:1fr;padding:10px 14px 4px;gap:12px}#cv-home .cv-sec[data-s="3"]{grid-column:auto}}
 #ch-root .cv-more{display:inline-flex;align-items:center;margin-top:10px;min-height:36px;padding:0 12px;border-radius:10px;border:1px solid #E3DCC4;background:#fff;color:#14213D;font:700 13px Sarabun,sans-serif;cursor:pointer}
 #ch-root .st>div.cv-tap{cursor:pointer}
 #ch-root .st>div.cv-tap small::after{content:" ⓘ";color:#A07F2C}
 @media (max-width:640px){.cv-ov{padding:0}.cv-pn{border-radius:0;min-height:100%}.cv-hero b{font-size:24px}}
 @media (prefers-reduced-motion:no-preference){.cv-ov.on .cv-pn{animation:cvIn .22s ease-out}@keyframes cvIn{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}}
-@media print{.cv-ov{display:none !important}}
+@media print{.cv-ov,#cv-home{display:none !important}}
 </style>
 <script id="cv-js">
 (function(){
@@ -212,7 +225,23 @@
     var go=document.getElementById('pb-go'); if(go) go.onclick=function(){ close(ov); try{ if(document.body.classList.contains('page-home')) goPage('ledger'); }catch(e){} setTimeout(function(){ try{ var b=document.querySelectorAll('#m-sum button')[0]; if(b) b.click(); else { var t=document.querySelector('[data-month="สรุปประจำวัน"]'); if(t) t.scrollIntoView({block:'center'}); } }catch(e){} },120); };
   }
 
-  /* กราฟในหน้าแรก (#cv-home) เอาออกตามที่ผู้ใช้ขอ 30 พ.ย. 69 — เปิดดูจากปุ่ม "ดูกราฟทั้งหมด" ในการ์ดไถ่ถอน 7 วันแทน */
+  /* ===== กราฟในหน้าแรก (ผู้ใช้ขอคืน 30 พ.ย. 69 เที่ยง) — ใต้แถว สรุปยอด+ก่อนจบวัน ===== */
+  var hsig='';
+  function renderHome(){
+    try{
+      if(!document.body.classList.contains('page-home')) return;
+      var root=document.getElementById('ch-root'); if(!root) return;
+      var el=document.getElementById('cv-home');
+      if(!el){ el=document.createElement('div'); el.id='cv-home'; el.className='no-print'; var ft=root.parentNode.querySelector(':scope > .hp-foot'); root.parentNode.insertBefore(el,ft||root.nextSibling); }
+      var D=chartData(), sig=currentDate+'|'+el.clientWidth+'|'+JSON.stringify([D.p30.map(function(p){return [p.k,p.v,p.c]}),D.pm.map(function(r){return [r.a,r.b,r.ac,r.bc]}),D.mrows]);
+      if(sig===hsig&&el.firstChild) return; hsig=sig;
+      var keep=el.querySelector('details[open]')?[].map.call(el.querySelectorAll('details'),function(d){return d.open}):null;
+      buildCharts(el,true,D);
+      if(keep) [].forEach.call(el.querySelectorAll('details'),function(d,i){ d.open=!!keep[i]; });
+    }catch(e){ console.error('cv-home',e); }
+  }
+  setInterval(renderHome,2000); setTimeout(renderHome,600);
+  var rz; window.addEventListener('resize',function(){ clearTimeout(rz); rz=setTimeout(function(){ hsig=''; renderHome(); },250); });
   window.cvOpenCharts=openCharts; window.cvOpenPledge=openPledge;
 
   /* แตะ "รับจำนำ" → ที่มา (หน้าบัญชีมือถือ + หน้าแรก) */
