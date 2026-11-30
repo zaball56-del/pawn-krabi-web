@@ -11130,18 +11130,18 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
 
   // ===== สถานะ: จบแล้ว (มีรายการตั้งแต่วันที่พิมพ์รายงาน) =====
   var ST={v:-1,dv:-1,at:0,ended:null,active:null,idx:null};
-  function endedMap(){
+  function endedMap(cur){   /* cur: ไม่นับรายการตั้งแต่วันนี้ (ใช้ตอนค้นยอด — แก้ 30 พ.ย. 69: แถวของวันที่กำลังคีย์ไม่ทำให้หายอดไม่เจอ) */
     /* ดูเฉพาะวันตั้งแต่วันที่พิมพ์รายงานที่เก่าสุด (รายการก่อนหน้านั้นไม่ตัดใบไหนอยู่แล้ว) — ไม่ต้องไล่ทั้งปี */
     var E={}, Eb={}, minS=''; RAW.rows.forEach(function(r){ if(r.s&&(!minS||r.s<minS)) minS=r.s; });
     function mark(m,t,b,info){ t=N(t); if(!t||!(m>=1&&m<=12)) return; b=N(b); var k=m+'|'+t;
       if(b){ var kb=k+'|'+b; if(!E[kb]||info.d<E[kb].d) E[kb]=info; } else { (Eb[k]=Eb[k]||[]).push(info); } }
-    if(typeof db!=='undefined') Object.keys(db).forEach(function(k){ var d=db[k]; if(!/^\d{4}-\d\d-\d\d$/.test(k)||!d||(minS&&k<minS)) return;
+    if(typeof db!=='undefined') Object.keys(db).forEach(function(k){ var d=db[k]; if(!/^\d{4}-\d\d-\d\d$/.test(k)||!d||(minS&&k<minS)||(cur&&k>=cur)) return;
       if(d.data&&Array.isArray(d.months)) d.months.forEach(function(mn){ var mi=TM.indexOf(String(mn||'').trim())+1, rows=d.data[mn]; if(mi<1||!Array.isArray(rows)) return;
         rows.forEach(function(r){ if(!r||!String(r.ticket||'').trim()) return; var ty=String(r.type||'').trim();
           mark(mi,r.ticket,r.book||r.importBook,{d:k,ty:ty||(r.importSource==='PDF'?'สธ.3':''),nt:r.newTicket||'',nb:r.newBook||'',src:r.importSource==='PDF'?'สธ.3':'ตาราง'}); }); });
       if(d.sor2&&Array.isArray(d.sor2.rows)) d.sor2.rows.forEach(function(x){ if(x&&x[1]&&x[2]) mark(Number(x[2]),x[1],'',{d:k,ty:x[0]||'',nt:x[3]||'',nb:x[4]||'',src:'สธ.2'}); });
     });
-    try{ if(typeof window.tkwAll==='function') window.tkwAll().forEach(function(D){ if(minS&&D.k<minS) return; D.m.forEach(function(mo,g){ (D.r[g]||[]).forEach(function(x){ if(x&&String(x[0]||'').trim()) mark(Number(mo),x[0],x[2],{d:D.k,ty:'',nt:'',nb:'',src:'เขียนตั๋ว'}); }); }); }); }catch(e){}
+    try{ if(typeof window.tkwAll==='function') window.tkwAll().forEach(function(D){ if((minS&&D.k<minS)||(cur&&D.k>=cur)) return; D.m.forEach(function(mo,g){ (D.r[g]||[]).forEach(function(x){ if(x&&String(x[0]||'').trim()) mark(Number(mo),x[0],x[2],{d:D.k,ty:'',nt:'',nb:'',src:'เขียนตั๋ว'}); }); }); }); }catch(e){}
     return {E:E,Eb:Eb};
   }
   function build(){
@@ -11160,6 +11160,19 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
     ST={v:ver,dv:window.__dv||0,at:now,idx:idx,active:act,ended:endN};
     return ST;
   }
+  /* ดัชนีสำหรับค้นยอด: จบแล้ว = มีรายการก่อนวันที่เปิดอยู่เท่านั้น */
+  var SF={v:-1,dv:-1,cd:'',at:0,idx:null};
+  function buildFind(){
+    var cd=''; try{ cd=String(currentDate||''); }catch(e){} if(!cd) return build();
+    var now=Date.now(); if(SF.idx&&SF.v===ver&&SF.dv===(window.__dv||0)&&SF.cd===cd&&now-SF.at<30000) return SF;
+    var M=endedMap(cd), cnt={}, idx=Object.create(null);
+    RAW.rows.forEach(function(r){ var k=r.m+'|'+N(r.t); cnt[k]=(cnt[k]||0)+1; });
+    RAW.rows.forEach(function(r){ var k=r.m+'|'+N(r.t), snap=r.s||'', end=null;
+      var e1=M.E[k+'|'+N(r.b)]; if(e1&&(!snap||e1.d>=snap)) end=e1;
+      if(!end&&M.Eb[k]&&cnt[k]===1){ M.Eb[k].forEach(function(e){ if((!snap||e.d>=snap)&&(!end||e.d<end.d)) end=e; }); }
+      if(!end) (idx[N(r.t)]=idx[N(r.t)]||[]).push(r); });
+    SF={v:ver,dv:window.__dv||0,cd:cd,at:now,idx:idx}; return SF;
+  }
   window.rawStats=function(){ var s=build(); return {active:s.active,ended:s.ended,total:RAW.rows.length,files:RAW.files.slice()}; };
 
   /* ค้นจากข้อมูลดิบ (เฉพาะใบที่ยังไม่จบ) · คืนรูปแบบเดียวกับ ticketFind */
@@ -11167,8 +11180,8 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
     if(!RAW.rows.length) return null;
     var t=N(ticket), b=N(book), mn=Number(month)||0; if(!t) return null;
     var cur=''; try{ cur=String(currentDate||''); }catch(e){}
-    var c=(build().idx[t]||[]).filter(function(r){ if(mn&&r.m!==mn) return false; if(b&&N(r.b)!==b) return false; if(cur&&r.d&&daysBetween(r.d,cur)>400) return false; return true; });
-    if(!c.length){ if(b){ var bk={}; (build().idx[t]||[]).forEach(function(r){ if((!mn||r.m===mn)&&N(r.b)!==b) bk[r.b]=1; }); var ks=Object.keys(bk); if(ks.length) return {status:'bookmismatch',books:ks.join(', ')}; } return null; }
+    var c=(buildFind().idx[t]||[]).filter(function(r){ if(mn&&r.m!==mn) return false; if(b&&N(r.b)!==b) return false; if(cur&&r.d&&daysBetween(r.d,cur)>400) return false; return true; });
+    if(!c.length){ if(b){ var bk={}; (buildFind().idx[t]||[]).forEach(function(r){ if((!mn||r.m===mn)&&N(r.b)!==b) bk[r.b]=1; }); var ks=Object.keys(bk); if(ks.length) return {status:'bookmismatch',books:ks.join(', ')}; } return null; }
     if(!b){ var bs={}; c.forEach(function(r){ bs[N(r.b)]=1; }); if(Object.keys(bs).length>1) return {status:'multibook'}; }
     c=c.slice().sort(function(x,y){ return x.d<y.d?1:(x.d>y.d?-1:0); }); var r=c[0];
     return {status:'ok',amount:String(r.a),date:r.d,month:TM[r.m-1]||'',src:'ข้อมูลดิบ',differs:false,book:r.b,manual:true,raw:true};
@@ -11291,7 +11304,7 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
   };
   window.rawOpen=function(){ P=null; $('rb-file').value=''; $('rb-st').textContent=''; renderPrev(); $('rb-modal').classList.add('on'); window.rawReady.then(renderHave); };
   window.rawClose=function(){ $('rb-modal').classList.remove('on'); };
-  window.__raw={parse:parse,data:function(){ return RAW; },set:function(v){ RAW=v; return save(); },reload:load,build:function(){ ST.idx=null; return build(); }};
+  window.__raw={parse:parse,data:function(){ return RAW; },set:function(v){ RAW=v; return save(); },reload:load,build:function(){ ST.idx=null; SF.idx=null; return build(); }};
 
   /* ปุ่มในเมนูซ้าย (ใต้ทะเบียนทรัพย์รับจำนำ) และเมนู PDF */
   function addButtons(){
@@ -13327,10 +13340,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน 71dd0b0fe725 และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน 3b4c74f2d26c และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='71dd0b0fe725'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='3b4c74f2d26c'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
