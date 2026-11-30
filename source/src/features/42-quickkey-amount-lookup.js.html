@@ -10,7 +10,19 @@
   // ตัวค้นยอดย้ายไปอยู่ที่ตัวค้นกลาง ticketFind (modules/ticketfind.html) เพื่อให้ทุกหน้าใช้กฎเดียวกัน
   window.qsLookupKnownAmount=function(ticket,book){
     var ov=(typeof window.__qsMonthOverride==='number');
-    return typeof window.ticketFind==='function'?window.ticketFind(ticket,book,qmon(),{tkwCtx:ov,soft:!!window.__qsSoft||(!ov&&!window.__qsMonthTyped)}):{status:'none'};
+    if(typeof window.ticketFind!=='function') return {status:'none'};
+    var mo=qmon(), soft=!!window.__qsSoft||(!ov&&!window.__qsMonthTyped);
+    var r=window.ticketFind(ticket,book,mo,{tkwCtx:ov,soft:soft});
+    /* แก้ 30 พ.ย. 69: เลือกเดือนเองไว้ (เช่น พ.ย.) แล้วสแกนตั๋วเดือนอื่น (เช่น มิ.ย.) → หาไม่เจอ ยอดว่าง
+       มีเล่มที่ (บาร์โค้ด/พิมพ์เล่ม) = ระบุใบได้แล้ว → หาทุกเดือน เจอเลข+เล่มตรง ใช้ยอดนั้น แล้วเปลี่ยนเดือนให้ (คืนเดือนเดิมเมื่อเปลี่ยนเลขตั๋ว)
+       ไม่มีเล่ม → คงหาเฉพาะเดือนที่เลือก (เลขตั๋วซ้ำกันได้ทุกเดือน) · หน้าเขียนตั๋ว (ov) ไม่เปลี่ยน */
+    if(r&&r.status!=='ok'&&!ov&&!soft&&mo&&String(book||'').trim()){
+      var r2=window.ticketFind(ticket,book,0,{tkwCtx:ov});
+      if(r2&&r2.status==='ok'){ var TMx=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+        var fm=r2.base?+r2.base.month:(TMx.indexOf(String(r2.month||'').trim())+1);
+        if(fm>=1&&fm<=12&&fm!==mo){ r2.monthFallback=true; r2.typedFallback=TMx[mo-1]||String(mo); r2.foundMonth=TMx[fm-1]; return r2; } }
+    }
+    return r;
   };
   function run(){
     try{
@@ -31,6 +43,7 @@
           hint.className='qs-amt-hint'+((r.differs||r.manual)?' warn':'');
           hint.textContent=r.raw?('ดึงยอดจากข้อมูลดิบ (ฐานตั้งต้น · จำนำ '+dth(r.date)+' · '+r.month+' · เล่ม '+r.book+') — ตรวจก่อนบันทึก'):r.manual?('ดึงยอดจาก'+(r.src==='ตารางเขียนตั๋ว'?'ตารางเขียนตั๋ว':'ข้อมูลที่คีย์เอง')+' ('+dth(r.date)+' · '+r.month+') · ยังไม่ยืนยันกับ สธ.3'+(r.differs?' · มีหลายยอด':'')+' — ตรวจก่อนบันทึก'):('ดึงยอดจากข้อมูลเดิม ('+dth(r.date)+' · '+r.month+(r.src==='ตั๋วใหม่'?' · เป็นตั๋วใหม่':'')+')'+(r.differs?' — มีหลายยอด ตรวจสอบก่อนบันทึก':'')+' แก้ไขได้'); } }
         else { hint.className='qs-amt-hint'; hint.textContent=r.base?('พบในทะเบียนทรัพย์รับจำนำ ยอด '+formatNumber(r.amount)+' (เล่ม '+r.base.book+')'):('พบในข้อมูลเดิม ยอด '+formatNumber(r.amount)+' ('+dth(r.date)+')'+(r.manual?' · คีย์เอง ยังไม่ยืนยันกับ สธ.3':'')); }
+        if(r.typedFallback){ hint.className='qs-amt-hint warn'; hint.textContent='ตั๋วนี้เป็นตั๋วเดือน '+r.foundMonth+' (เลือกไว้ '+r.typedFallback+') — เปลี่ยนเดือนให้แล้ว ตรวจก่อนบันทึก · '+hint.textContent; }
       } else {
         if(A.classList.contains('qs-auto')){A.value='';A.classList.remove('qs-auto')}
         hint.className='qs-amt-hint warn'; hint.textContent=r.status==='multibook'?'พบเลขตั๋วนี้หลายเล่ม ใส่เล่มที่เพื่อดึงยอด':(r.status==='bookmismatch'?'เล่มที่ไม่ตรงกับฐานข้อมูลกลาง · ตั๋วนี้อยู่เล่ม '+r.books:'ไม่พบตั๋วนี้ในข้อมูลเดิม กรอกยอดเอง');
