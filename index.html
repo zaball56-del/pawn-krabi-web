@@ -7219,8 +7219,8 @@ html body #global-search-modal .gx-ol{display:flex;flex-direction:column;gap:2px
     var r=window.ticketFind(ticket,book,mo,{tkwCtx:ov,soft:soft});
     /* แก้ 30 พ.ย. 69: เลือกเดือนเองไว้ (เช่น พ.ย.) แล้วสแกนตั๋วเดือนอื่น (เช่น มิ.ย.) → หาไม่เจอ ยอดว่าง
        มีเล่มที่ (บาร์โค้ด/พิมพ์เล่ม) = ระบุใบได้แล้ว → หาทุกเดือน เจอเลข+เล่มตรง ใช้ยอดนั้น แล้วเปลี่ยนเดือนให้ (คืนเดือนเดิมเมื่อเปลี่ยนเลขตั๋ว)
-       ไม่มีเล่ม → คงหาเฉพาะเดือนที่เลือก (เลขตั๋วซ้ำกันได้ทุกเดือน) · หน้าเขียนตั๋ว (ov) ไม่เปลี่ยน */
-    if(r&&r.status!=='ok'&&!ov&&!soft&&mo&&String(book||'').trim()){
+       ไม่มีเล่ม → คงหาเฉพาะเดือนที่เลือก (เลขตั๋วซ้ำกันได้ทุกเดือน) */
+    if(r&&r.status!=='ok'&&!soft&&mo&&String(book||'').trim()){   /* ใช้ทั้งคีย์ด่วนและหน้าสแกนตารางเขียนตั๋ว (แก้ 30 พ.ย. 69 เย็น) */
       var r2=window.ticketFind(ticket,book,0,{tkwCtx:ov});
       if(r2&&r2.status==='ok'){ var TMx=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
         var fm=r2.base?+r2.base.month:(TMx.indexOf(String(r2.month||'').trim())+1);
@@ -10472,6 +10472,7 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
     if(SA.value.trim()===''||autoAmt){ SA.value=fmt(num(r.amount)); SA.classList.add('auto'); autoAmt=true;
       hint(r.raw?('ดึงยอดจากข้อมูลดิบ (ฐานตั้งต้น · จำนำ '+dth(r.date)+' · '+r.month+' · เล่ม '+r.book+') — ตรวจก่อนบันทึก'):'ดึงยอดจาก'+(r.base?'ทะเบียนทรัพย์รับจำนำ ('+r.month+' · เล่ม '+r.base.book+')':(r.manual?(r.src==='ตารางเขียนตั๋ว'?'ตารางเขียนตั๋ว':'ข้อมูลที่คีย์เอง'):'ข้อมูลเดิม')+' ('+dth(r.date)+' · '+r.month+')')+(r.manual?' · คีย์เอง ยังไม่ยืนยันกับ สธ.3 ตรวจก่อนบันทึก':' แก้ไขได้'),!!(r.differs||r.manual)); autoSaveMaybe(r); }
     else hint('พบในข้อมูลเดิม ยอด '+fmt(num(r.amount))+(r.manual?' (คีย์เอง ยังไม่ยืนยันกับ สธ.3)':'')+' (ยอดที่ใส่ไว้ไม่ถูกเปลี่ยน)',!!r.manual);
+    if(r.typedFallback){ var hh=$('tkw-sq-hint'); hh.textContent='ตั๋วนี้เป็นตั๋วเดือน '+r.foundMonth+' (เลือกไว้ '+r.typedFallback+') — เปลี่ยนเดือนให้แล้ว ตรวจก่อนบันทึก · '+hh.textContent; hh.className='hint warn'; }
   }
   var AK='pawn_tkw_auto', tmA=null;
   /* บันทึกอัตโนมัติ: ข้อมูลครบทุกช่อง (เดือน + เลขตั๋ว + ยอด) → บันทึกเอง ไม่ว่ายอดดึงเองหรือพิมพ์เอง (ผู้ใช้ขอ 24 พ.ย. 69 ให้เหมือนหน้าคีย์ด่วน)
@@ -10816,8 +10817,11 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
     /* ระบุเดือน: นับเฉพาะรายการที่ลงวันที่ตั้งแต่วันที่ 1 ของเดือนนั้นรอบล่าสุด (ไม่เกินวันที่เปิดอยู่) — ตั๋วเลขเดิมเดือนเดียวกันของปีก่อนไม่ถูกดึงมา */
     var mStart=''; try{ if(mn){ var cq=String(currentDate).split('-'), cy=Number(cq[0]), cm=Number(cq[1]); if(cy&&cm) mStart=(mn<=cm?cy:cy-1)+'-'+pad(mn)+'-01'; } }catch(e){}
     var curK=(opts.tkwCtx&&typeof window.tkwKey==='function')?window.tkwKey():'';
+    /* แก้ 30 พ.ย. 69: ไม่ใช้รายการหลังวันที่เปิดอยู่ (เปิดวันย้อนหลังแล้วค้นยอด) */
+    var curD=''; try{ curD=String(currentDate||''); if(!/^\d{4}-\d\d-\d\d$/.test(curD)) curD=''; }catch(e){}
     var c=(index()[t]||[]).filter(function(x){
       if(cutKey&&x.date<=cutKey) return false;
+      if(curD&&x.date>curD) return false;
       if(mStart&&x.date<mStart) return false;
       if(mName&&x.mname!==mName) return false;
       if(b&&x.book!==b) return false;
@@ -10827,7 +10831,7 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
       /* พบเลขตั๋ว+เดือนนี้ แต่อยู่คนละเล่ม → บอกเล่มที่พบ (เดิมข้อความ "เล่มไม่ตรง" ของหน้าสแกนไม่เคยขึ้น เพราะไม่มีสถานะนี้) */
       if(b){ var bks={};
         try{ var cr2=(typeof window.centralFind==='function')?window.centralFind(ticket,'',mn):null; if(cr2&&cr2.status==='ok'&&cr2.book&&window.ticketNorm(cr2.book)!==b) bks[cr2.book]=1; }catch(e){}
-        (index()[t]||[]).forEach(function(x){ if((!cutKey||x.date>cutKey)&&(!mStart||x.date>=mStart)&&(!mName||x.mname===mName)&&x.book&&x.book!==b&&!(x.tkw&&x.date===curK)) bks[x.book]=1; });
+        (index()[t]||[]).forEach(function(x){ if((!cutKey||x.date>cutKey)&&(!curD||x.date<=curD)&&(!mStart||x.date>=mStart)&&(!mName||x.mname===mName)&&x.book&&x.book!==b&&!(x.tkw&&x.date===curK)) bks[x.book]=1; });
         var ks=Object.keys(bks); if(ks.length) return {status:'bookmismatch',books:ks.join(', ')}; }
       return {status:'none'}; }
     // สธ.3 ชนะเสมอ: มีรายการจากรายงาน (PDF) ใช้เฉพาะรายการนั้น ที่คีย์เองใช้เมื่อไม่มีรายงานเท่านั้น
@@ -10945,7 +10949,8 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
     try{
       var t=nt(ticket); if(!t) return null; var c=(index()[t]||[]).slice(), b=nt(book), mn=+month||0;
       var cut=''; try{ var cp=String(currentDate).split('-'); var cd=new Date(+cp[0],+cp[1]-1,+cp[2],12); cd.setDate(cd.getDate()-365); if(!isNaN(cd.getTime())) cut=cd.getFullYear()+'-'+p2(cd.getMonth()+1)+'-'+p2(cd.getDate()); }catch(e){}
-      c=c.filter(function(x){ return (!cut||x.date>cut)&&(!b||nt(x.book)===b)&&(!mn||x.month===mn); });
+      var curD=''; try{ curD=String(currentDate||''); if(!/^\d{4}-\d\d-\d\d$/.test(curD)) curD=''; }catch(e){}
+      c=c.filter(function(x){ return (!cut||x.date>cut)&&(!curD||x.date<=curD)&&(!b||nt(x.book)===b)&&(!mn||x.month===mn); });
       if(!c.length) return null;
       c.sort(function(x,y){return x.date<y.date?1:x.date>y.date?-1:0});
       /* เลขตั๋วขึ้นใหม่ทุกเดือน เล่มขึ้นใหม่ข้ามปี → เลข+เดือนเดียวกันซ้ำได้แค่คนละปี: ดูเฉพาะตั๋วที่ลงวันที่ห่างจากใบล่าสุดไม่เกิน ~8 เดือน (ตั๋วมีอายุไม่เกิน 4–6 เดือน)
@@ -13340,10 +13345,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน 3b4c74f2d26c และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน b1d36532fe1c และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='3b4c74f2d26c'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='b1d36532fe1c'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;

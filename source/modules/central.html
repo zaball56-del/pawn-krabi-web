@@ -103,7 +103,8 @@
     try{
       var t=nt(ticket); if(!t) return null; var c=(index()[t]||[]).slice(), b=nt(book), mn=+month||0;
       var cut=''; try{ var cp=String(currentDate).split('-'); var cd=new Date(+cp[0],+cp[1]-1,+cp[2],12); cd.setDate(cd.getDate()-365); if(!isNaN(cd.getTime())) cut=cd.getFullYear()+'-'+p2(cd.getMonth()+1)+'-'+p2(cd.getDate()); }catch(e){}
-      c=c.filter(function(x){ return (!cut||x.date>cut)&&(!b||nt(x.book)===b)&&(!mn||x.month===mn); });
+      var curD=''; try{ curD=String(currentDate||''); if(!/^\d{4}-\d\d-\d\d$/.test(curD)) curD=''; }catch(e){}
+      c=c.filter(function(x){ return (!cut||x.date>cut)&&(!curD||x.date<=curD)&&(!b||nt(x.book)===b)&&(!mn||x.month===mn); });
       if(!c.length) return null;
       c.sort(function(x,y){return x.date<y.date?1:x.date>y.date?-1:0});
       /* เลขตั๋วขึ้นใหม่ทุกเดือน เล่มขึ้นใหม่ข้ามปี → เลข+เดือนเดียวกันซ้ำได้แค่คนละปี: ดูเฉพาะตั๋วที่ลงวันที่ห่างจากใบล่าสุดไม่เกิน ~8 เดือน (ตั๋วมีอายุไม่เกิน 4–6 เดือน)
