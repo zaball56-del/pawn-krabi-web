@@ -84,7 +84,7 @@ html body.page-home #home-page #ed-home{background:#14213D !important;background
       keys.forEach(function(k,i){ var last=i===keys.length-1, d=new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8));
         h+='<div class="'+(last?'last':'')+(i===mi&&vals[i]?' mx':'')+'" data-v="'+vals[i]+'" title="'+esc(DW[d.getDay()]+'. '+Number(k.slice(8))+' '+AB[d.getMonth()]+' : '+Number(vals[i]).toLocaleString('th-TH')+' บาท')+'"><u>'+(vals[i]/1e6).toFixed(2)+'</u><i style="height:'+Math.max(2,Math.round(vals[i]/mx*100))+'%"></i></div>';
         lb+='<span><b>'+DW[d.getDay()]+'</b>'+Number(k.slice(8))+(i===0||k.slice(5,7)!==keys[i-1].slice(5,7)?' '+AB[d.getMonth()]:'')+'</span>'; });
-      return h+'</div>'+lb+'</div>'; }catch(e){ return ''; }
+      return h+'</div>'+lb+'</div><button type="button" class="cv-more">ดูกราฟทั้งหมด</button>'; }catch(e){ return ''; }
   }
   var CK='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', EX='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v9"/><circle cx="12" cy="19" r=".6"/></svg>';
   var last='';
