@@ -22,7 +22,8 @@
 .cv-ch .vl{fill:var(--ink);font-weight:700;font-size:11.5px}
 .cv-ch .hit{fill:transparent;cursor:pointer}
 .cv-ch .hl{opacity:0;stroke:#9AA3B5;stroke-width:1}
-.cv-tip{position:absolute;pointer-events:none;background:#14213D;color:#fff;border-radius:10px;padding:7px 10px;font-size:12.5px;line-height:1.4;white-space:nowrap;transform:translate(-50%,-100%);display:none;z-index:3;box-shadow:0 6px 16px rgba(20,33,61,.3)}
+.cv-tip{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;min-height:38px;box-sizing:border-box;background:#F4F1E8;color:#14213D;border-radius:10px;padding:7px 12px;font-size:13px;line-height:1.4;margin:6px 0 4px}
+.cv-tip .d{font-weight:700;margin-right:2px}.cv-tip span{white-space:nowrap}
 .cv-tip b{font-variant-numeric:tabular-nums}
 .cv-tip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:0}
 .cv-lg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12.5px;color:var(--ink)}
@@ -126,19 +127,19 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
       return '<div><div style="display:flex;justify-content:space-between;gap:8px;font-size:13.5px"><b>'+esc(r.m)+'</b><span style="font-variant-numeric:tabular-nums"><b>'+mb(r.a)+'</b> ล้าน · '+fmt(r.c)+' ราย</span></div>'
         +'<div style="height:12px;background:#F3EFE5;border-radius:6px;margin-top:4px;overflow:hidden"><i style="display:block;height:100%;width:'+w.toFixed(1)+'%;background:'+(r.a<0?'#A3301F':color)+';border-radius:0 6px 6px 0"></i></div></div>'; }).join('')+'</div>';
   }
+  /* ตัวเลขของวันที่เลือก = แถบอ่านค่าเหนือกราฟ (แก้ 30 พ.ย. 69: เดิมเป็นกล่องลอยทับกราฟ) · เริ่มต้นแสดงวันล่าสุด */
   function wireTip(box,data,svgInfo,html,line){
-    var tip=box.querySelector('.cv-tip'), svg=box.querySelector('svg'); if(!svg) return;
-    var hl=svg.querySelector('.hl'), dot=svg.querySelector('.dot');
-    function show(i){ var r=svg.getBoundingClientRect(), b=box.getBoundingClientRect(), sx=r.width/svgInfo.W, x=svgInfo.X(i)*sx+(r.left-b.left);
-      tip.innerHTML=html(data[i]); tip.style.display='block';
-      var y=(line?svgInfo.Y(data[i].v):16)*sx+(r.top-b.top); tip.style.top=Math.max(0,y-8)+'px';
-      var tw=tip.offsetWidth/2; tip.style.left=Math.min(Math.max(x,tw),b.width-tw)+'px';
-      if(hl){ hl.setAttribute('x1',svgInfo.X(i)); hl.setAttribute('x2',svgInfo.X(i)); hl.style.opacity=1; }
-      if(dot&&line){ dot.setAttribute('cx',svgInfo.X(i)); dot.setAttribute('cy',svgInfo.Y(data[i].v)); dot.style.display=''; } }
-    function hide(){ tip.style.display='none'; if(hl) hl.style.opacity=0; if(dot) dot.style.display='none'; }
+    var tip=box.querySelector('.cv-tip'), svg=box.querySelector('svg'); if(!svg||!tip) return;
+    var hl=svg.querySelector('.hl'), dot=svg.querySelector('.dot'), last=data.length-1;
+    function show(i,mark){ tip.innerHTML=html(data[i]);
+      if(hl){ hl.setAttribute('x1',svgInfo.X(i)); hl.setAttribute('x2',svgInfo.X(i)); hl.style.opacity=mark?1:0; }
+      if(dot&&line){ dot.setAttribute('cx',svgInfo.X(i)); dot.setAttribute('cy',svgInfo.Y(data[i].v)); dot.style.display=mark?'':'none'; } }
+    function reset(){ show(last,false); }
     [].forEach.call(svg.querySelectorAll('.hit'),function(h){ var i=+h.getAttribute('data-i');
-      h.addEventListener('pointerenter',function(){ show(i); }); h.addEventListener('click',function(){ show(i); }); });
-    svg.addEventListener('pointerleave',function(e){ if(e.pointerType==='mouse') hide(); });
+      h.addEventListener('pointerenter',function(){ show(i,true); }); h.addEventListener('click',function(){ show(i,true); }); });
+    svg.addEventListener('pointerleave',function(e){ if(e.pointerType==='mouse') reset(); });
+    document.addEventListener('pointerdown',function(e){ if(!box.contains(e.target)) reset(); },true);
+    reset();
   }
   function table(head,rows){ return '<details class="cv-tb"><summary>ดูเป็นตาราง</summary><table><thead><tr>'+head.map(function(h){return '<th>'+h+'</th>'}).join('')+'</tr></thead><tbody>'+rows.map(function(r){ return '<tr>'+r.map(function(c){return '<td>'+c+'</td>'}).join('')+'</tr>'; }).join('')+'</tbody></table></details>'; }
 
@@ -173,7 +174,7 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
     h+='</section>';
     // 2) รับจำนำ vs ไถ่ถอน รายวัน เดือนนี้
     var tA=pm.reduce(function(s,r){return s+r.a},0), tB=pm.reduce(function(s,r){return s+r.b},0), tAc=pm.reduce(function(s,r){return s+r.ac},0), tBc=pm.reduce(function(s,r){return s+r.bc},0);
-    h+='<section class="cv-sec" data-s="2"><h3>รับจำนำเทียบไถ่ถอน รายวัน · '+TM[+ym.slice(5)-1]+' '+(+ym.slice(0,4)+543)+'</h3><div class="cv-sub">หน่วยล้านบาท · แตะหรือชี้แท่งเพื่อดูตัวเลข</div>';
+    h+='<section class="cv-sec" data-s="2"><h3>รับจำนำเทียบไถ่ถอน รายวัน · '+TM[+ym.slice(5)-1]+' '+(+ym.slice(0,4)+543)+'</h3><div class="cv-sub">หน่วยล้านบาท · แตะแท่งเพื่อดูตัวเลขของวันนั้น</div>';
     if(pm.length){ h+='<div class="cv-hero"><b>'+mb(tA-tB)+' ล้าน</b><span>สุทธิทั้งเดือน (รับจำนำ '+mb(tA)+' − ไถ่ถอน '+mb(tB)+')</span></div>'
         +'<div class="cv-lg"><span><i style="background:var(--s1)"></i>รับจำนำ '+fmt(tAc)+' ราย</span><span><i style="background:var(--s2)"></i>ไถ่ถอน '+fmt(tBc)+' ราย</span></div><div class="cv-ch"><div class="cv-tip"></div></div>'
         +table(['วันที่','รับจำนำ (บาท)','ไถ่ถอน (บาท)'],pm.slice().reverse().map(function(r){ return [esc(dlong(r.k)),fmt(r.a)+' <small>('+fmt(r.ac)+')</small>',fmt(r.b)+' <small>('+fmt(r.bc)+')</small>']; }));
@@ -188,9 +189,9 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
     h+='</section>';
     bd.innerHTML=h;
     if(p30.length){ var box=bd.querySelector('[data-s="1"] .cv-ch'), I=lineSVG(p30,{H:HH,W:box.clientWidth,color:'#14213D',aria:'กราฟเส้นยอดคงเหลือ 30 วัน',tick:function(v){ return (v/1e6).toLocaleString('th-TH',{maximumFractionDigits:1}); },last:function(v){ return mb(v)+' ล.'; }});
-      box.insertAdjacentHTML('beforeend',I.svg); wireTip(box,p30,I,function(p){ return esc(dlong(p.k))+'<br><b>'+fmt(p.v)+'</b> บาท · '+fmt(p.c)+' ราย'; },true); }
+      box.insertAdjacentHTML('beforeend',I.svg); wireTip(box,p30,I,function(p){ return '<span class="d">'+esc(dlong(p.k))+'</span><span>คงเหลือ <b>'+fmt(p.v)+'</b> บาท · '+fmt(p.c)+' ราย</span>'; },true); }
     if(pm.length){ var box2=bd.querySelector('[data-s="2"] .cv-ch'), J=barsSVG(pm,{H:HH,W:box2.clientWidth,c1:'#2C5BA8',c2:'#B8862A',aria:'กราฟแท่งรับจำนำเทียบไถ่ถอนรายวัน',tick:function(v){ return (v/1e6).toLocaleString('th-TH',{maximumFractionDigits:2}); }});
-      box2.insertAdjacentHTML('beforeend',J.svg); wireTip(box2,pm,J,function(r){ return esc(dlong(r.k))+'<br><i style="background:#2C5BA8"></i>รับจำนำ <b>'+fmt(r.a)+'</b> ('+fmt(r.ac)+')<br><i style="background:#B8862A"></i>ไถ่ถอน <b>'+fmt(r.b)+'</b> ('+fmt(r.bc)+')'; },false); }
+      box2.insertAdjacentHTML('beforeend',J.svg); wireTip(box2,pm,J,function(r){ return '<span class="d">'+esc(dlong(r.k))+'</span><span><i style="background:#2C5BA8"></i>รับจำนำ <b>'+fmt(r.a)+'</b> ('+fmt(r.ac)+')</span><span><i style="background:#B8862A"></i>ไถ่ถอน <b>'+fmt(r.b)+'</b> ('+fmt(r.bc)+')</span>'; },false); }
   }
 
   function openCharts(){ var ov=shell('cv-modal','กราฟ'); open(ov); buildCharts(ov.querySelector('.cv-bd'),false); }
