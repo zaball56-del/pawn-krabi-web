@@ -22,6 +22,7 @@
 #ch-root .bars>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}
 #ch-root .bars i{display:block;width:100%;max-width:34px;background:#CDBF9B;border-radius:3px 3px 0 0;min-height:2px}
 #ch-root .bars .last i{background:#14213D}#ch-root .bars u{text-decoration:none;font-size:11px;font-weight:700;margin-bottom:3px}
+#ch-root .bars u{visibility:hidden;font-variant-numeric:tabular-nums;white-space:nowrap}#ch-root .bars .last u,#ch-root .bars .mx u,#ch-root .bars .sel u{visibility:visible}#ch-root .bars>div{cursor:pointer}#ch-root .bars .sel i{background:#8C7A4E}#ch-root .lb b{display:block;font-weight:600;color:#14213D}
 #ch-root .lb{display:flex;gap:8px;margin-top:5px}#ch-root .lb span{flex:1;text-align:center;font-size:10.5px;color:#7A7566}
 html body.page-home #home-page .hp-hero-in,html body.page-home #home-page .hp-photo,html body.page-home #home-page #hp-ai,html body.page-home #home-page .hp-grid4,html body.page-home #home-page > .hp-photo:nth-of-type(n){display:none !important}
 @media (max-width:420px){#ch-root .st>div{padding:11px 8px}#ch-root .st span{font-size:10.5px;white-space:nowrap;letter-spacing:-.2px}#ch-root .st b em{margin-left:2px}}
@@ -74,11 +75,15 @@ html body.page-home #home-page #ed-home{background:#14213D !important;background
   function chip(id){ var e=document.getElementById(id); if(!e) return {b:'0',u:'ราย',i:''}; var b=(e.querySelector('b')||{}).textContent||'0', i=(e.querySelector('i')||{}).textContent||'';
     var m=/^(.*?)\s*(ราย)?$/.exec(b.trim()); return {b:(m&&m[1])||b,u:'ราย',i:i.replace(/ /g,' ').trim()}; }
   function chart(){
-    try{ var keys=Object.keys(db).filter(function(k){ return /^\d{4}-\d{2}-\d{2}$/.test(k)&&k<=currentDate&&db[k]&&db[k].data; }).sort().slice(-7);
+    /* ไถ่ถอน 7 วันล่าสุด (ปรับ 30 พ.ย. 69): ป้ายวัน+วันที่ทุกแท่ง · ตัวเลขบนแท่งล่าสุดและแท่งสูงสุด · แตะแท่งอื่นเพื่อดูตัวเลข · รวม 7 วัน */
+    try{ var keys=Object.keys(db).filter(function(k){ return /^\d{4}-\d{2}-\d{2}$/.test(k)&&k<=currentDate&&db[k]&&db[k].data&&(typeof hasDayData!=='function'||hasDayData(k)); }).sort().slice(-7);
       if(!keys.length) return '<div class="sub">ยังไม่มีข้อมูลย้อนหลัง</div>';
-      var vals=keys.map(function(k){ try{ return getDailyRedemptionTotals(db[k]).amount||0; }catch(e){ return 0; } }), mx=Math.max(1,Math.max.apply(null,vals));
-      var h='<div class="bars">',lb='<div class="lb">';
-      keys.forEach(function(k,i){ var last=i===keys.length-1; h+='<div class="'+(last?'last':'')+'" title="'+esc(k)+' : '+vals[i]+' บาท">'+(last&&vals[i]?'<u>'+(vals[i]/1e6).toFixed(2)+'</u>':'')+'<i style="height:'+Math.max(2,Math.round(vals[i]/mx*100))+'%"></i></div>'; lb+='<span>'+Number(k.slice(8))+' พ.ย.'.replace('พ.ย.',['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][Number(k.slice(5,7))-1])+'</span>'; });
+      var AB=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'], DW=['อา','จ','อ','พ','พฤ','ศ','ส'];
+      var vals=keys.map(function(k){ try{ return getDailyRedemptionTotals(db[k]).amount||0; }catch(e){ return 0; } }), mx=Math.max(1,Math.max.apply(null,vals)), mi=vals.indexOf(Math.max.apply(null,vals)), tot=vals.reduce(function(a,b){return a+b},0);
+      var h='<div class="sub">รวม 7 วัน <b style="color:#14213D">'+(tot/1e6).toFixed(2)+'</b> ล้านบาท · ตัวเลขบนแท่งหน่วยล้านบาท</div><div class="bars">',lb='<div class="lb">';
+      keys.forEach(function(k,i){ var last=i===keys.length-1, d=new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8));
+        h+='<div class="'+(last?'last':'')+(i===mi&&vals[i]?' mx':'')+'" data-v="'+vals[i]+'" title="'+esc(DW[d.getDay()]+'. '+Number(k.slice(8))+' '+AB[d.getMonth()]+' : '+Number(vals[i]).toLocaleString('th-TH')+' บาท')+'"><u>'+(vals[i]/1e6).toFixed(2)+'</u><i style="height:'+Math.max(2,Math.round(vals[i]/mx*100))+'%"></i></div>';
+        lb+='<span><b>'+DW[d.getDay()]+'</b>'+Number(k.slice(8))+(i===0||k.slice(5,7)!==keys[i-1].slice(5,7)?' '+AB[d.getMonth()]:'')+'</span>'; });
       return h+'</div>'+lb+'</div>'; }catch(e){ return ''; }
   }
   var CK='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', EX='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v9"/><circle cx="12" cy="19" r=".6"/></svg>';
@@ -94,8 +99,9 @@ html body.page-home #home-page #ed-home{background:#14213D !important;background
      +'<div class="st"><div><small>รับจำนำ</small><b>'+esc(pl.b)+'<em>ราย</em></b><span>'+esc(nd(pl.i))+'</span></div><div><small>ไถ่ถอน</small><b>'+esc(rd.b)+'<em>ราย</em></b><span>'+esc(nd(rd.i))+'</span></div><div class="bal"><small>คงเหลือ</small><b>'+esc(bl.b)+'<em>ราย</em></b><span>'+esc(nd((bl.i||'').split(' / ').pop()))+'</span></div></div>'
      +'<div class="g2"><div class="cd"><h2>ก่อนจบวัน</h2><div class="sub">'+(open?'เหลืออีก '+open+' เรื่อง':'ครบทุกข้อแล้ว')+'</div>';
     S.forEach(function(s,i){ h+='<button type="button" class="it" data-i="'+i+'" title="'+esc(s.t+' — '+s.d)+'"><span class="ic '+s.st+'">'+(s.st==='ok'?CK:(s.st==='bad'||s.st==='warn'?EX:''))+'</span><div><b>'+esc(s.t)+'</b><span>'+esc(s.d)+'</span></div></button>'; });
-    h+='</div><div class="cd"><h2>ไถ่ถอน 7 วันล่าสุด</h2><div class="sub">ล้านบาทต่อวัน</div>'+chart()+'</div></div>';
+    h+='</div><div class="cd"><h2>ไถ่ถอน 7 วันล่าสุด</h2>'+chart()+'</div></div>';
     if(h===last) return; last=h; root.innerHTML=h;
+    [].forEach.call(root.querySelectorAll('.bars>div'),function(d){ d.onclick=function(){ [].forEach.call(root.querySelectorAll('.bars>div.sel'),function(x){ if(x!==d) x.classList.remove('sel'); }); d.classList.toggle('sel'); }; });
     [].forEach.call(root.querySelectorAll('button.it'),function(b){ b.onclick=function(){ try{ var s=S[+b.getAttribute('data-i')]; if(s&&s.act&&s.st!=='ok'){ s.act(); } else window.__endday.open(); }catch(e){} }; });
   }
   setInterval(render,1500); document.addEventListener('DOMContentLoaded',render); setTimeout(render,300);
