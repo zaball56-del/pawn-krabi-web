@@ -52,3 +52,4 @@ qsskin.html
 qsnumpad.html
 scanguard.html
 charts.html
+interest.html

@@ -1,0 +1,106 @@
+<style id="ir-css">
+/* ตัวตรวจดอกเบี้ย (1 ธ.ค. 69): พิมพ์ยอดดอกเบี้ย → หาตั๋วที่ดอกเบี้ยเท่านี้ ณ วันที่จ่าย
+   กติกาผู้ใช้: ยอด 1–5,000 ร้อยละ 0.50 ต่อเดือน · 5,001–100,000 ร้อยละ 1 ต่อเดือน (ทั้งยอด)
+   เศษเดือน ไม่เกิน 15 วัน = ครึ่งเดือน · เกิน 15 วัน = 1 เดือน · ไม่ปัดเศษ (ทศนิยม 2 ตำแหน่ง)
+   อ่านอย่างเดียว ไม่เขียนข้อมูล ไม่แตะสูตร/ยอดยกมา */
+#ir-modal .ir-form{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
+#ir-modal label{display:block;font-size:12.5px;font-weight:700;color:#6B6658;margin-bottom:4px}
+#ir-modal input{width:100%;box-sizing:border-box;height:44px;border:1.5px solid #D9D2BE;border-radius:12px;padding:0 12px;font:700 17px Sarabun,sans-serif;color:#14213D;background:#fff}
+#ir-modal input:focus{outline:none;border-color:#2C5BA8;box-shadow:0 0 0 3px rgba(44,91,168,.18)}
+#ir-modal .ir-go{height:44px;padding:0 18px;border:0;border-radius:12px;background:#14213D;color:#F6F2E8;font:700 15px Sarabun,sans-serif;cursor:pointer}
+#ir-modal .ir-rule{margin-top:10px;font-size:12.5px;color:#6B6658;line-height:1.5}
+#ir-modal .ir-sum{margin:14px 0 6px;font-size:14px}
+#ir-modal .ir-sum b{font-size:18px}
+#ir-modal table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+#ir-modal th,#ir-modal td{padding:8px 6px;border-bottom:1px solid #ECE6D6;text-align:right;white-space:nowrap}
+#ir-modal th:first-child,#ir-modal td:first-child{text-align:left}
+#ir-modal th{font-size:12px;color:#6B6658;font-weight:700}
+#ir-modal td b{font-size:14.5px}
+#ir-modal .ir-src{display:block;font-size:11.5px;color:#8A8474;font-weight:400}
+#ir-modal .ir-h{margin:16px 0 4px;font-size:14px;font-weight:800}
+#ir-modal .ir-none{padding:14px 0;color:#6B6658;font-size:13.5px}
+#ir-modal .ir-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media (max-width:640px){#ir-modal .ir-form{grid-template-columns:1fr 1fr}#ir-modal .ir-go{grid-column:1 / -1}}
+</style>
+<script id="ir-js">
+(function(){
+  var TM=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  var AB=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function num(v){ var n=parseFloat(String(v==null?'':v).replace(/,/g,'')); return isFinite(n)?n:0; }
+  function N(v){ try{ return window.ticketNorm(v); }catch(e){ return String(v||'').trim(); } }
+  function f2(n){ return Number(n).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function f0(n){ return Number(n).toLocaleString('th-TH',{maximumFractionDigits:2}); }
+  function pd(k){ var p=String(k).split('-'); return new Date(+p[0],+p[1]-1,+p[2],12); }
+  function dth(k){ var d=pd(k); return d.getDate()+' '+AB[d.getMonth()]+' '+String(d.getFullYear()+543).slice(2); }
+  function addM(d,n){ var t=new Date(d.getFullYear(),d.getMonth()+n,1,12), last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate(); return new Date(t.getFullYear(),t.getMonth(),Math.min(d.getDate(),last),12); }
+  /* จำนวนเดือนที่คิดดอก: เดือนเต็ม + เศษ (≤15 วัน = 0.5 · >15 วัน = 1) */
+  function months(startK,payK){ var s=pd(startK), p=pd(payK); if(p<s) return null; var m=0; while(addM(s,m+1)<=p) m++;
+    var rem=Math.round((p-addM(s,m))/864e5); return {m:m+(rem===0?0:(rem<=15?0.5:1)),full:m,rem:rem}; }
+  function rate(a){ return a<=5000?0.005:0.01; }
+  window.irInterest=function(amount,startK,payK){ var a=num(amount), mo=months(startK,payK); if(!mo||!(a>0)) return null; return {months:mo.m,full:mo.full,rem:mo.rem,rate:rate(a),interest:Math.round(a*rate(a)*mo.m*100)/100}; };
+
+  /* ตั๋วที่ยังอยู่ ณ วันที่จ่าย: ข้อมูลดิบ (ยังไม่จบ) + ตั๋วใหม่ที่ออกในบัญชี/สธ.2 ที่ยังไม่มีรายการตามมา */
+  function tickets(payK){
+    var out={}, ended={}, endedNB={};
+    function key(m,t,b){ return m+'|'+N(t)+'|'+N(b); }
+    function put(o){ if(!o.t||!(o.a>0)||!o.d||o.d>payK) return; var k=key(o.m,o.t,o.b); var x=out[k]; if(!x||o.d>x.d) out[k]=o; }
+    try{ (window.rawActiveRows?window.rawActiveRows():[]).forEach(function(r){ put({t:String(r.t),b:String(r.b||''),a:num(r.a),d:r.d,m:+r.m,src:'ข้อมูลดิบ'}); }); }catch(e){}
+    Object.keys(db||{}).forEach(function(k){ if(!/^\d{4}-\d\d-\d\d$/.test(k)||k>payK) return; var D=db[k]; if(!D||!D.data) return; var mk=+k.slice(5,7);
+      (D.months||[]).forEach(function(mn){ var rows=D.data[mn], mi=TM.indexOf(String(mn||'').trim())+1; if(!Array.isArray(rows)) return;
+        rows.forEach(function(r){ if(!r) return;
+          if(r.newTicket&&num(r.newAmount)>0) put({t:String(r.newTicket),b:String(r.newBook||''),a:num(r.newAmount),d:k,m:mk,src:'ตั๋วใหม่ในบัญชี'});
+          if(mi&&String(r.ticket||'').trim()&&k<payK){ var b=String(r.importBook||r.book||'').trim(), e={d:k};
+            if(b){ var kk=key(mi,r.ticket,b); if(!ended[kk]||k>ended[kk].d) ended[kk]=e; } else { var kn=mi+'|'+N(r.ticket); (endedNB[kn]=endedNB[kn]||[]).push(k); } } }); });
+      try{ var S=D.sor2; if(S&&Array.isArray(S.rows)) S.rows.forEach(function(x){ if(!x) return;
+          if(x[3]&&num(x[6])>0) put({t:String(x[3]),b:String(x[4]||''),a:num(x[6]),d:k,m:mk,src:'สธ.2'});
+          if(x[1]&&x[2]&&k<payK){ var kn=(+x[2])+'|'+N(x[1]); (endedNB[kn]=endedNB[kn]||[]).push(k); } }); }catch(e){}
+    });
+    return Object.keys(out).map(function(k){ return out[k]; }).filter(function(o){
+      var e=ended[key(o.m,o.t,o.b)]; if(e&&e.d>o.d) return false;
+      var nb=endedNB[o.m+'|'+N(o.t)]; if(nb&&nb.some(function(d){ return d>o.d; })) return false;
+      return true; });
+  }
+  function run(){
+    var want=num($('ir-amt').value), payK=$('ir-date').value||currentDate, host=$('ir-out');
+    if(!(want>0)){ host.innerHTML='<div class="ir-none">พิมพ์ยอดดอกเบี้ยที่ต้องการหา</div>'; return; }
+    var list=tickets(payK), res=[];
+    list.forEach(function(o){ var r=window.irInterest(o.a,o.d,payK); if(!r) return; res.push({o:o,r:r,diff:Math.abs(r.interest-want)}); });
+    var exact=res.filter(function(x){ return x.diff<0.005; }), near=res.filter(function(x){ return x.diff>=0.005&&x.diff<=Math.max(5,want*0.02); }).sort(function(a,b){ return a.diff-b.diff; }).slice(0,15);
+    exact.sort(function(a,b){ return a.o.m-b.o.m||N(a.o.t)-N(b.o.t); });
+    function tb(rows,showDiff){ return '<div class="ir-wrap"><table><thead><tr><th>ตั๋ว / เล่ม</th><th>เดือน</th><th>ยอดเงิน</th><th>วันเริ่ม</th><th>คิดดอก</th><th>ดอกเบี้ย</th></tr></thead><tbody>'+rows.map(function(x){ var o=x.o, r=x.r;
+      return '<tr><td><b>'+esc(o.t)+'</b> / '+esc(o.b||'-')+'<span class="ir-src">'+esc(o.src)+'</span></td><td>'+(AB[o.m-1]||'')+'</td><td>'+f0(o.a)+'</td><td>'+dth(o.d)+'</td><td>'+f0(r.months)+' ด.<span class="ir-src">'+(r.rate*100)+'%/ด.</span></td><td><b>'+f2(r.interest)+'</b>'+(showDiff?'<span class="ir-src">ต่าง '+f2(r.interest-want)+'</span>':'')+'</td></tr>'; }).join('')+'</tbody></table></div>'; }
+    var h='<div class="ir-sum">ดอกเบี้ย <b>'+f2(want)+'</b> บาท ณ '+dth(payK)+' · พบตรงกัน <b>'+exact.length+'</b> ใบ <span class="ir-src" style="display:inline">(ค้นจากตั๋วที่ยังอยู่ '+list.length.toLocaleString('th-TH')+' ใบ)</span></div>';
+    h+=exact.length?tb(exact,false):'<div class="ir-none">ไม่พบตั๋วที่ดอกเบี้ยเท่านี้พอดี</div>';
+    if(near.length) h+='<div class="ir-h">ใกล้เคียง</div>'+tb(near,true);
+    if(!list.length) h+='<div class="ir-none">ยังไม่มีข้อมูลตั๋วให้ค้น — นำเข้าข้อมูลดิบในเครื่องนี้ หรือมีตั๋วใหม่ในบัญชี/สธ.2 ก่อน</div>';
+    host.innerHTML=h;
+  }
+  function open(){
+    var ov=$('ir-modal');
+    if(!ov){ ov=document.createElement('div'); ov.id='ir-modal'; ov.className='cv-ov no-print'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');
+      ov.innerHTML='<div class="cv-pn"><div class="cv-hd"><h2>ตรวจดอกเบี้ย</h2><button type="button" class="cv-x" aria-label="ปิด">×</button></div><div class="cv-sec">'
+        +'<div class="ir-form"><div><label for="ir-amt">ยอดดอกเบี้ย (บาท)</label><input id="ir-amt" inputmode="decimal" autocomplete="off" placeholder="เช่น 170"></div>'
+        +'<div><label for="ir-date">วันที่จ่ายดอก</label><input id="ir-date" type="date"></div><button type="button" class="ir-go">หาตั๋ว</button></div>'
+        +'<div class="ir-rule">ยอด 1–5,000 คิดร้อยละ 0.50 ต่อเดือน · 5,001–100,000 ร้อยละ 1 ต่อเดือน · เศษไม่เกิน 15 วันคิดครึ่งเดือน เกิน 15 วันคิด 1 เดือน · นับจากวันที่ออกตั๋วใบปัจจุบัน</div>'
+        +'<div id="ir-out"></div></div></div>';
+      document.body.appendChild(ov);
+      ov.addEventListener('click',function(e){ if(e.target===ov||e.target.closest('.cv-x')){ ov.classList.remove('on'); document.documentElement.style.overflow=''; } });
+      ov.querySelector('.ir-go').onclick=run;
+      $('ir-amt').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); run(); } });
+      $('ir-date').addEventListener('change',function(){ if($('ir-amt').value) run(); });
+    }
+    $('ir-date').value=currentDate; $('ir-out').innerHTML=''; ov.classList.add('on'); document.documentElement.style.overflow='hidden';
+    setTimeout(function(){ try{ $('ir-amt').focus(); }catch(e){} },40);
+  }
+  window.irOpen=open;
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ var ov=$('ir-modal'); if(ov&&ov.classList.contains('on')){ ov.classList.remove('on'); document.documentElement.style.overflow=''; } } });
+  /* เมนู ☰: ต่อจาก "ค้นหาตั๋ว" */
+  function addMenu(){ if($('ir-menu')) return; var b=document.querySelector('.sb-item[onclick*="openGlobalSearch"]'); if(!b) return;
+    var n=b.cloneNode(true); n.id='ir-menu'; n.setAttribute('onclick','sbClose();irOpen()'); var ic=n.querySelector('.sb-ic'); if(ic){ ic.style.setProperty('--c','#F59E0B'); ic.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>'; }
+    var last=n.lastChild; if(last&&last.nodeType===3) last.nodeValue=' ตรวจดอกเบี้ย'; else n.appendChild(document.createTextNode(' ตรวจดอกเบี้ย'));
+    b.parentNode.insertBefore(n,b.nextSibling); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',addMenu); else addMenu(); setTimeout(addMenu,1500);
+})();
+</script>
