@@ -123,6 +123,6 @@
     var n=b.cloneNode(true); n.id='ir-menu'; n.setAttribute('onclick','sbClose();irOpen()'); var ic=n.querySelector('.sb-ic'); if(ic){ ic.style.setProperty('--c','#F59E0B'); ic.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>'; }
     var last=n.lastChild; if(last&&last.nodeType===3) last.nodeValue=' ตรวจดอกเบี้ย'; else n.appendChild(document.createTextNode(' ตรวจดอกเบี้ย'));
     b.parentNode.insertBefore(n,b.nextSibling); }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',addMenu); else addMenu(); setTimeout(addMenu,1500);
+  /* ปุ่มเมนู "ตรวจดอกเบี้ย" เอาออก (ผู้ใช้ขอ 1 ธ.ค. 69 — ซ้ำกับหน้าตั๋วออนไลน์) · irInterest ยังใช้ในหน้าตั๋วออนไลน์ */
 })();
 </script>
