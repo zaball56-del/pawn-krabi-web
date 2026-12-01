@@ -102,17 +102,17 @@
   function rowTk(r){ var t=String((r&&r.ticket)||'').trim(); return t?(t.replace(/^0+(?=\d)/,'')+'|'+String((r&&(r.book||r.importBook))||'').trim()):''; }
   function blankRow(i){ return {type:'',ticket:'',amount:'',count:'',origIdx:i,timestamp:''}; }
   /* เงินเบิกล่วงหน้า (advances): จับคู่รายการด้วย id ไม่ใช่ตำแหน่ง → 2 เครื่องเพิ่มรายการพร้อมกัน เก็บไว้ทั้งสอง (เดิมชนที่ตำแหน่ง 0 แล้วหายหนึ่งรายการ) */
-  function mergeById(B,L,R,ctx){
-    if(!Array.isArray(L)||!Array.isArray(R)||![].concat(L,R).every(function(x){ return x&&typeof x==='object'&&x.id; })) return SM.merge3(B,L,R,ctx,'advances');
+  function mergeById(B,L,R,ctx,nm){ nm=nm||'advances';
+    if(!Array.isArray(L)||!Array.isArray(R)||![].concat(L,R).every(function(x){ return x&&typeof x==='object'&&x.id; })) return SM.merge3(B,L,R,ctx,nm);
     var bm={}; (Array.isArray(B)?B:[]).forEach(function(x){ if(x&&x.id) bm[x.id]=x; });
     var rm={}; R.forEach(function(x){ rm[x.id]=x; }); var lm={}; L.forEach(function(x){ lm[x.id]=x; });
     var out=[];
     L.forEach(function(l){ var r=rm[l.id], b=bm[l.id];
-      if(r) out.push(SM.merge3(b,l,r,{conflicts:{push:function(){ ctx.conflicts.push('advances['+l.id+']'); }}},''));
+      if(r) out.push(SM.merge3(b,l,r,{conflicts:{push:function(){ ctx.conflicts.push(nm+'['+l.id+']'); }}},''));
       else if(b&&SM.eq(b,l)) return;            /* อีกเครื่องลบ เครื่องนี้ไม่ได้แก้ → ลบตาม */
       else out.push(SM.cp(l)); });
     R.forEach(function(r){ if(lm[r.id]) return; var b=bm[r.id];
-      if(b){ if(!SM.eq(b,r)) ctx.conflicts.push('advances['+r.id+'] (เครื่องนี้ลบ แต่อีกเครื่องแก้)'); return; }   /* เครื่องนี้ลบแล้ว */
+      if(b){ if(!SM.eq(b,r)) ctx.conflicts.push(nm+'['+r.id+'] (เครื่องนี้ลบ แต่อีกเครื่องแก้)'); return; }   /* เครื่องนี้ลบแล้ว */
       out.push(SM.cp(r)); });
     return out;
   }
@@ -127,6 +127,8 @@
           else D[m]=SM.mergeRows(bm,lm,rm,ctx,'เดือน'+m,rowEmpty,rowTk,blankRow); });
         out.data=D; return; }
       if(k==='advances'){ var av=mergeById(b.advances,(l||{}).advances,(r||{}).advances,ctx); if(av!==undefined) out[k]=av; return; }
+      /* ตั๋วออนไลน์ (online.html): จับคู่ด้วย id เหมือนเงินเบิก → 2 เครื่องคีย์/ลบ/ยกเลิกพร้อมกัน ไม่หาย (1 ธ.ค. 69) */
+      if(k==='onl'){ var ov=mergeById(b.onl,(l||{}).onl,(r||{}).onl,ctx,'ตั๋วออนไลน์'); if(ov!==undefined) out[k]=ov; return; }
       var v=SM.merge3(b[k],(l||{})[k],(r||{})[k],ctx,k); if(v!==undefined) out[k]=v;
     });
     /* จำนวนแถวต้องพอกับทุกคอลัมน์ (กรณีย้ายตั๋วที่ชนไปต่อท้าย) */

@@ -75,7 +75,7 @@
 
   /* ===== ที่เก็บ: db[วันที่คีย์].onl = [{id,t,b,a,d,m,pid,name,at}] ===== */
   function all(){ var out=[]; Object.keys(db||{}).forEach(function(k){ var D=db[k]; if(D&&Array.isArray(D.onl)) D.onl.forEach(function(x,i){ if(x) out.push({k:k,i:i,x:x}); }); }); return out; }
-  function save(){ try{ saveDB(); }catch(e){ try{ window.saveDB(); }catch(_){} } }
+  function save(){ IDX=null; try{ saveDB(); }catch(e){ try{ window.saveDB(); }catch(_){} } }
   function addRec(x){ var D; try{ D=getCurrentDayData(); }catch(e){ D=db[today()]=db[today()]||{}; } if(!Array.isArray(D.onl)) D.onl=[]; D.onl.push(x); save(); }
   function getRec(k,id){ var D=db[k]; if(!D||!Array.isArray(D.onl)) return null; for(var i=0;i<D.onl.length;i++) if(D.onl[i]&&D.onl[i].id===id) return D.onl[i]; return null; }
   /* แก้ไข: เก็บค่าเดิมไว้ใน hist (ส่งดอก/เปลี่ยนตั๋ว ดูย้อนได้) */
@@ -85,10 +85,23 @@
   function delRec(k,id){ var D=db[k]; if(!D||!Array.isArray(D.onl)) return; D.onl=D.onl.filter(function(x){ return x&&x.id!==id; }); save(); }
   /* จบแล้ว = มีรายการของตั๋วนี้ในบัญชี (เลข+เล่ม+เดือน) หลังวันที่ออกตั๋ว และไม่เกินวันที่ดู */
   function endedOn(x,upto){ var e=endedInfo(x,upto); return e?e.k:''; }
-  function endedInfo(x,upto){ var hit='', hr=null; Object.keys(db||{}).forEach(function(k){ if(!/^\d{4}-\d\d-\d\d$/.test(k)||k<=x.d||k>upto||(hit&&k>=hit)) return; var D=db[k]; if(!D||!D.data) return;
-      (D.months||[]).forEach(function(mn){ var mi=TM.indexOf(String(mn||'').trim())+1, rows=D.data[mn]; if(mi!==x.m||!Array.isArray(rows)) return;
-        rows.forEach(function(r){ if(r&&N(r.ticket)===N(x.t)&&(!x.b||!String(r.importBook||r.book||'').trim()||N(r.importBook||r.book)===N(x.b))){ hit=k; hr=r; } }); }); });
-    return hit?{k:hit,r:hr}:null; }
+  /* ดัชนีรายการในบัญชี (เดือน|เลขตั๋ว → [{k,r,bk}] เรียงตามวัน) สร้างครั้งเดียวต่อการวาด — เดิมวนทุกวันทุกใบ ช้าเมื่อตั๋วเยอะ (1 ธ.ค. 69) */
+  var IDX=null;
+  function idx(){ if(IDX) return IDX; IDX={}; Object.keys(db||{}).sort().forEach(function(k){ if(!/^\d{4}-\d\d-\d\d$/.test(k)) return; var D=db[k]; if(!D||!D.data) return;
+      (D.months||[]).forEach(function(mn){ var mi=TM.indexOf(String(mn||'').trim())+1, rows=D.data[mn]; if(!mi||!Array.isArray(rows)) return;
+        rows.forEach(function(r){ if(!r||!String(r.ticket||'').trim()) return; var q=mi+'|'+N(r.ticket); (IDX[q]=IDX[q]||[]).push({k:k,r:r,bk:String(r.importBook||r.book||'').trim()}); }); }); });
+    return IDX; }
+  function endedInfo(x,upto){ var a=idx()[x.m+'|'+N(x.t)]; if(!a) return null; var hit=null;
+    for(var i=0;i<a.length;i++){ var e=a[i]; if(e.k<=x.d) continue; if(e.k>upto) break; if(hit&&e.k>hit.k) break;
+      if(!x.b||!e.bk||N(e.bk)===N(x.b)) hit={k:e.k,r:e.r}; }
+    return hit; }
+  /* ตั๋วที่ใช้จริง ณ วันที่ upto: ถ้าส่งดอก/เพิ่ม/ผ่อนแล้วได้ตั๋วใหม่ (newTicket) → ตามไปตั๋วใหม่เอง (ไม่ต้องรอกดปุ่ม) · ไถ่ถอนแล้ว → null */
+  function follow(x,upto){ var cur=x, via='';
+    for(var n=0;n<8;n++){ var ei=endedInfo(cur,upto); if(!ei) return {x:cur,via:via};
+      var r=ei.r, nt=String(r.newTicket||'').trim(); if(!nt) return null;
+      via=via||x.t; var na=num(r.newAmount);
+      cur={id:x.id,t:nt,b:String(r.newBook||'').trim()||cur.b,a:na>0?na:cur.a,d:ei.k,m:+ei.k.slice(5,7),pid:x.pid,name:x.name}; }
+    return {x:cur,via:via}; }
 
   /* ===== หน้าคีย์ ===== */
   var lastFill=null, editing=null;   /* editing = {k,id} ขณะแก้ไขใบเดิม */
@@ -140,7 +153,7 @@
     $('ol-save').textContent='บันทึกใบนี้'; $('ol-ecx').style.display='none'; $('ol-fm').classList.remove('editing'); }
   /* ลูกค้ายกเลิกตั๋วออนไลน์: ทำเครื่องหมาย cx (ไม่ลบ ดูย้อนได้ · คืนได้) — ไม่นำไปหายอดโอน */
   function setCx(k,id,on){ var x=getRec(k,id); if(!x) return; if(on) x.cx=today(); else delete x.cx; x.ed=Date.now(); save(); }
-  function renderList(){ var host=$('ol-list'); if(!host) return; var pay=today(), L=all();
+  function renderList(){ var host=$('ol-list'); if(!host) return; IDX=null; var pay=today(), L=all();
     if(!L.length){ host.innerHTML='<div class="ol-none">ยังไม่มีตั๋วออนไลน์ — คีย์ทีละใบด้านบน</div>'; return; }
     var grp={}; L.forEach(function(o){ var g=o.x.pid||'-'; (grp[g]=grp[g]||[]).push(o); });
     var nCx=L.filter(function(o){ return o.x.cx; }).length, DK={};
@@ -150,14 +163,14 @@
     var h='<div class="ol-h"><b>ตั๋วออนไลน์ '+(L.length-nCx)+' ใบ'+(nCx?' <span class="sm" style="display:inline">(ยกเลิกแล้ว '+nCx+')</span>':'')+(nDup?' <span class="ol-tag dup">คีย์ซ้ำ '+nDup+' ใบ</span>':'')+'</b><span>ดอกเบี้ย ณ '+dth(pay)+'</span></div>';
     Object.keys(grp).forEach(function(g){ var arr=grp[g], x0=arr[0].x;
       h+='<div class="ol-card"><div class="t"><span><b>'+(x0.pid?'บัตร '+idShort(x0.pid):'ไม่มีเลขบัตร')+'</b>'+(x0.name?' <span class="sm" style="display:inline">'+esc(x0.name)+'</span>':'')+'</span><span>'+arr.length+' ใบ</span></div><div class="ol-wrap"><table><tbody>'
-        +arr.map(function(o){ var x=o.x, cx=!!x.cx, ei=(x.d&&!cx)?endedInfo(x,pay):null, e=ei?ei.k:'', r=(x.d&&!cx)?window.irInterest(x.a,x.d,pay):null, nt=ei&&ei.r&&String(ei.r.newTicket||'').trim(),
+        +arr.map(function(o){ var x=o.x, cx=!!x.cx, ei=(x.d&&!cx)?endedInfo(x,pay):null, e=ei?ei.k:'', fw=(x.d&&!cx)?follow(x,pay):null, r=fw?window.irInterest(fw.x.a,fw.x.d,pay):null, nt=ei&&ei.r&&String(ei.r.newTicket||'').trim(),
             ed=editing&&editing.k===o.k&&editing.id===x.id, da=' data-k="'+o.k+'" data-id="'+esc(x.id)+'"';
           return '<tr class="'+(cx?'off':'')+(ed?' edit':'')+'"><td><b>'+esc(x.t)+'</b> / '+esc(x.b||'-')
             +(cx?'<span class="ol-tag cx">ยกเลิกออนไลน์ '+dth(x.cx)+'</span>':'')+(isDup(x)?'<span class="ol-tag dup">คีย์ซ้ำ</span>':'')
             +(e?'<span class="ol-tag end">'+(nt?'ได้ตั๋วใหม่ '+esc(ei.r.newTicket)+(ei.r.newBook?'/'+esc(ei.r.newBook):'')+' ':'มีรายการแล้ว ')+dth(e)+'</span>':'')
             +'<span class="sm">'+(x.d?'ออกตั๋ว '+dth(x.d):'ไม่ทราบวันออกตั๋ว')+(x.m?' · '+AB[x.m-1]:'')+(x.hist&&x.hist.length&&x.hist[x.hist.length-1].t!==x.t?' · เดิม '+esc(x.hist[x.hist.length-1].t):'')+'</span>'
             +'<div class="ol-acts">'+(nt?'<button type="button" class="ol-nw"'+da+'>เปลี่ยนเป็นตั๋วใหม่</button>':'')+(cx?'':'<button type="button" class="ol-ed"'+da+'>แก้ไข</button>')+'<button type="button" class="ol-cx"'+da+(cx?' data-on="0">คืน':' data-on="1">ยกเลิก')+'</button><button type="button" class="ol-del"'+da+'>ลบ</button></div></td>'
-            +'<td>'+f0(x.a)+'<span class="sm">'+(r?f0(r.months)+' ด.'+(r.grace?' (ตรงวันหยุด)':''):'')+'</span></td><td><b>'+(r?f2(r.interest):'-')+'</b><span class="sm">ดอกเบี้ย</span></td></tr>'; }).join('')+'</tbody></table></div></div>'; });
+            +'<td>'+f0(fw&&fw.via?fw.x.a:x.a)+'<span class="sm">'+(r?f0(r.months)+' ด.'+(r.grace?' (ตรงวันหยุด)':''):'')+'</span></td><td><b>'+(r?f2(r.interest):'-')+'</b><span class="sm">'+(fw&&fw.via?'ดอกตั๋วใหม่ '+esc(fw.x.t):(e&&!fw?'ไถ่ถอน/จบแล้ว':'ดอกเบี้ย'))+'</span></td></tr>'; }).join('')+'</tbody></table></div></div>'; });
     host.innerHTML=h;
     function on(sel,fn){ [].forEach.call(host.querySelectorAll(sel),function(bt){ bt.onclick=function(){ fn(bt.getAttribute('data-k'),bt.getAttribute('data-id'),bt); }; }); }
     on('.ol-del',function(k,id){ if(confirm('ลบตั๋วออนไลน์ใบนี้ออกจากรายการถาวร?\n(ถ้าลูกค้ายกเลิกบริการออนไลน์ ใช้ปุ่ม "ยกเลิก" แทน จะยังดูย้อนได้)')){ if(editing&&editing.id===id) endEdit(); delRec(k,id); renderList(); } });
@@ -169,10 +182,10 @@
       updRec(k,id,{t:String(rr.newTicket).trim(),b:nb,a:na>0?na:x.a,d:ei.k,m:+ei.k.slice(5,7)}); renderList(); msg('เปลี่ยนเป็นตั๋วใหม่ '+rr.newTicket+' แล้ว','ok'); }); }
 
   /* ===== จับคู่ยอดโอน ===== */
-  function match(){ var want=num($('ol-x').value), pay=$('ol-xd').value||today(), host=$('ol-res');
+  function match(){ IDX=null; var want=num($('ol-x').value), pay=$('ol-xd').value||today(), host=$('ol-res');
     if(!(want>0)){ host.innerHTML='<div class="ol-none">ใส่ยอดที่ลูกค้าโอน</div>'; return; }
     var noD=all().filter(function(o){ return !o.x.d&&!o.x.cx; }).length;
-    var L=all().filter(function(o){ return !o.x.cx&&o.x.d&&o.x.d<=pay&&!endedOn(o.x,pay); }).map(function(o){ var r=window.irInterest(o.x.a,o.x.d,pay); return r?{x:o.x,i:r.interest,mo:r.months,red:Math.round((o.x.a+r.interest)*100)/100,g:r.grace}:null; }).filter(Boolean);
+    var L=all().filter(function(o){ return !o.x.cx&&o.x.d&&o.x.d<=pay; }).map(function(o){ var fw=follow(o.x,pay); if(!fw) return null; var x=fw.x, r=window.irInterest(x.a,x.d,pay); return r?{x:x,via:fw.via,i:r.interest,mo:r.months,red:Math.round((x.a+r.interest)*100)/100,g:r.grace}:null; }).filter(Boolean);
     var hits=[], tol=0.005, byAll={}, noDP={};
     L.forEach(function(o){ if(o.x.pid) (byAll[o.x.pid]=byAll[o.x.pid]||[]).push(o); });
     all().forEach(function(o){ if(!o.x.d&&!o.x.cx&&o.x.pid) noDP[o.x.pid]=(noDP[o.x.pid]||0)+1; });
@@ -180,7 +193,7 @@
     L.forEach(function(o){ if(Math.abs(o.i-want)<tol) hits.push({kind:'ดอกเบี้ย 1 ใบ',items:[o],sum:o.i,exact:true}); if(Math.abs(o.red-want)<tol) hits.push({kind:'ไถ่ถอน 1 ใบ (เงินต้น+ดอก)',items:[o],sum:o.red,exact:true}); });
     /* หลายใบของคนเดียวกัน (เลขบัตรเดียวกัน): รวมดอกเบี้ยทุกชุดย่อย (ไม่เกิน 12 ใบ) */
     var byP={}; L.forEach(function(o){ if(o.x.pid) (byP[o.x.pid]=byP[o.x.pid]||[]).push(o); });
-    Object.keys(byP).forEach(function(p){ var arr=byP[p]; if(arr.length<2||arr.length>12) return; var n=arr.length;
+    var big=0; Object.keys(byP).forEach(function(p){ var arr=byP[p]; if(arr.length>12){ big++; return; } if(arr.length<2) return; var n=arr.length;
       for(var mask=1;mask<(1<<n);mask++){ var cnt=0, s=0, it=[]; for(var j=0;j<n;j++) if(mask&(1<<j)){ cnt++; s+=arr[j].i; it.push(arr[j]); } if(cnt<2) continue;
         if(Math.abs(Math.round(s*100)/100-want)<tol) hits.push({kind:'ดอกเบี้ยรวม '+cnt+' ใบ (คนเดียวกัน)',items:it,sum:s,exact:true}); } });
     /* ไถ่ถอนทุกใบของคนเดียวกัน */
@@ -189,10 +202,10 @@
     var near=[]; if(!hits.length) L.forEach(function(o){ var d1=Math.abs(o.i-want), d2=Math.abs(o.red-want), lim=Math.max(5,want*0.02); if(d1<=lim) near.push({kind:'ดอกเบี้ย (ใกล้เคียง ต่าง '+f2(o.i-want)+')',items:[o],sum:o.i,d:d1}); if(d2<=lim) near.push({kind:'ไถ่ถอน (ใกล้เคียง ต่าง '+f2(o.red-want)+')',items:[o],sum:o.red,d:d2}); });
     near.sort(function(a,b){ return a.d-b.d; });
     function card(hh,cls){ var x0=hh.items[0].x; return '<div class="ol-card '+cls+'"><div class="t"><span><b>'+(x0.pid?'บัตร '+idShort(x0.pid):'ไม่มีเลขบัตร')+'</b>'+(x0.name?' <span class="sm" style="display:inline">'+esc(x0.name)+'</span>':'')+'</span><span>'+esc(hh.kind)+'</span></div><div class="ol-wrap"><table><tbody>'
-      +hh.items.map(function(o){ return '<tr><td><b>'+esc(o.x.t)+'</b> / '+esc(o.x.b||'-')+'<span class="sm">ออกตั๋ว '+dth(o.x.d)+' · '+f0(o.mo)+' ด.'+(o.g?' (ตรงวันหยุด ไม่คิดเพิ่ม)':'')+'</span></td><td>'+f0(o.x.a)+'<span class="sm">ยอดเงิน</span></td><td><b>'+f2(o.i)+'</b><span class="sm">ดอกเบี้ย</span></td></tr>'; }).join('')
+      +hh.items.map(function(o){ return '<tr><td><b>'+esc(o.x.t)+'</b> / '+esc(o.x.b||'-')+'<span class="sm">'+(o.via?'ตั๋วใหม่จาก '+esc(o.via)+' · ':'')+'ออกตั๋ว '+dth(o.x.d)+' · '+f0(o.mo)+' ด.'+(o.g?' (ตรงวันหยุด ไม่คิดเพิ่ม)':'')+'</span></td><td>'+f0(o.x.a)+'<span class="sm">ยอดเงิน</span></td><td><b>'+f2(o.i)+'</b><span class="sm">ดอกเบี้ย</span></td></tr>'; }).join('')
       +'</tbody></table></div><div class="t" style="margin-top:6px"><span class="sm" style="display:inline">รวม</span><b>'+f2(hh.sum)+'</b></div>'+others(hh)+'</div>'; }
     /* ใบอื่นของลูกค้ารายเดียวกัน (เลขบัตรเดียวกัน) + ยอดรวมทุกใบ (ผู้ใช้ขอ 1 ธ.ค. 69) */
-    function row(o,sub){ return '<tr><td><b>'+esc(o.x.t)+'</b> / '+esc(o.x.b||'-')+'<span class="sm">ออกตั๋ว '+dth(o.x.d)+' · '+f0(o.mo)+' ด.'+(o.g?' (ตรงวันหยุด ไม่คิดเพิ่ม)':'')+'</span></td><td>'+f0(o.x.a)+'<span class="sm">ยอดเงิน</span></td><td><b>'+f2(o.i)+'</b><span class="sm">'+(sub||'ดอกเบี้ย')+'</span></td></tr>'; }
+    function row(o,sub){ return '<tr><td><b>'+esc(o.x.t)+'</b> / '+esc(o.x.b||'-')+'<span class="sm">'+(o.via?'ตั๋วใหม่จาก '+esc(o.via)+' · ':'')+'ออกตั๋ว '+dth(o.x.d)+' · '+f0(o.mo)+' ด.'+(o.g?' (ตรงวันหยุด ไม่คิดเพิ่ม)':'')+'</span></td><td>'+f0(o.x.a)+'<span class="sm">ยอดเงิน</span></td><td><b>'+f2(o.i)+'</b><span class="sm">'+(sub||'ดอกเบี้ย')+'</span></td></tr>'; }
     function others(hh){ var p=hh.items[0].x.pid; if(!p) return ''; var all1=byAll[p]||[], rest=all1.filter(function(o){ return hh.items.indexOf(o)<0; });
       var nx=(noDP[p]||0), h='';
       if(rest.length) h+='<div class="ol-oth"><div class="t"><span>ใบอื่นของลูกค้ารายนี้</span><span>'+rest.length+' ใบ</span></div><div class="ol-wrap"><table><tbody>'+rest.map(function(o){ return row(o); }).join('')+'</tbody></table></div></div>';
@@ -201,7 +214,7 @@
           +'<div class="t"><span>ไถ่ถอนทุกใบ (เงินต้น '+f0(sa)+' + ดอก)</span><b'+(Math.abs(si+sa-want)<tol?' class="eq"':'')+'>'+f2(Math.round((si+sa)*100)/100)+'</b></div></div>'; }
       if(nx) h+='<div class="sm" style="margin-top:4px">มีอีก '+nx+' ใบที่ไม่ทราบวันออกตั๋ว (คิดดอกไม่ได้)</div>';
       return h; }
-    var h='<div class="ol-h"><b>ยอดโอน '+f2(want)+' บาท ณ '+dth(pay)+'</b><span>ค้นจากตั๋วออนไลน์ที่ยังอยู่ '+L.length+' ใบ'+(noD?' · ไม่ทราบวันออกตั๋ว '+noD+' ใบ (คิดดอกไม่ได้)':'')+'</span></div>';
+    var h='<div class="ol-h"><b>ยอดโอน '+f2(want)+' บาท ณ '+dth(pay)+'</b><span>ค้นจากตั๋วออนไลน์ที่ยังอยู่ '+L.length+' ใบ'+(noD?' · ไม่ทราบวันออกตั๋ว '+noD+' ใบ (คิดดอกไม่ได้)':'')+(big?' · ลูกค้า '+big+' รายมีเกิน 12 ใบ ไม่ได้ลองรวมบางใบ (ดูยอดรวมทุกใบในการ์ดแทน)':'')+'</span></div>';
     if(hits.length) h+=hits.map(function(x){ return card(x,'hit'); }).join('');
     else h+='<div class="ol-none">ไม่พบยอดที่ตรงพอดี'+(near.length?' — รายการใกล้เคียง:':'')+'</div>'+near.slice(0,8).map(function(x){ return card(x,''); }).join('');
     host.innerHTML=h; }
@@ -243,6 +256,7 @@
         if(s.length===13){ if(!idOk(s)){ $('ol-id').classList.add('bad'); msg('เลขบัตรประชาชนไม่ถูกต้อง — ตรวจอีกครั้ง','warn'); } } });
       ['ol-t','ol-b','ol-a','ol-d','ol-id'].forEach(function(i){ $(i).addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); if(i==='ol-id') addFromForm(); else { var f=['ol-t','ol-b','ol-a','ol-d','ol-id'].filter(function(q){ return q!=='ol-d'||$('ol-dw').style.display!=='none'; }), n=$(f[f.indexOf(i)+1]); if(n) n.focus(); } } }); });
     }
+    try{ $('ol-xd').value=today(); }catch(e){}   /* วันที่โอนเริ่มที่วันที่เปิดบัญชีทุกครั้ง (เดิมค้างค่าเก่า) */
     ov.classList.add('on'); document.documentElement.style.overflow='hidden'; tab('key');
   }
   window.olOpen=open;
