@@ -3,7 +3,10 @@
    กติกาผู้ใช้: ยอด 1–5,000 ร้อยละ 0.50 ต่อเดือน · 5,001–100,000 ร้อยละ 1 ต่อเดือน (ทั้งยอด)
    เศษเดือน ไม่เกิน 15 วัน = ครึ่งเดือน · เกิน 15 วัน = 1 เดือน · ไม่ปัดเศษ (ทศนิยม 2 ตำแหน่ง)
    อ่านอย่างเดียว ไม่เขียนข้อมูล ไม่แตะสูตร/ยอดยกมา */
-#ir-modal .ir-form{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
+#ir-modal .ir-form{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;align-items:end}
+#ir-modal select{width:100%;box-sizing:border-box;height:44px;border:1.5px solid #D9D2BE;border-radius:12px;padding:0 10px;font:700 16px Sarabun,sans-serif;color:#14213D;background:#fff}
+#ir-modal .ir-mh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:16px 0 2px;padding:8px 12px;background:#F4F1E8;border-radius:10px;font-size:14px}
+#ir-modal .ir-mh b{font-size:15px}#ir-modal .ir-mh span{font-size:12.5px;color:#6B6658}
 #ir-modal label{display:block;font-size:12.5px;font-weight:700;color:#6B6658;margin-bottom:4px}
 #ir-modal input{width:100%;box-sizing:border-box;height:44px;border:1.5px solid #D9D2BE;border-radius:12px;padding:0 12px;font:700 17px Sarabun,sans-serif;color:#14213D;background:#fff}
 #ir-modal input:focus{outline:none;border-color:#2C5BA8;box-shadow:0 0 0 3px rgba(44,91,168,.18)}
@@ -20,7 +23,7 @@
 #ir-modal .ir-h{margin:16px 0 4px;font-size:14px;font-weight:800}
 #ir-modal .ir-none{padding:14px 0;color:#6B6658;font-size:13.5px}
 #ir-modal .ir-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-@media (max-width:640px){#ir-modal .ir-form{grid-template-columns:1fr 1fr}#ir-modal .ir-go{grid-column:1 / -1}}
+@media (max-width:640px){#ir-modal .ir-form{grid-template-columns:1fr 1fr}#ir-modal .ir-form>div:first-child{grid-column:1 / -1}#ir-modal .ir-go{grid-column:1 / -1}}
 </style>
 <script id="ir-js">
 (function(){
@@ -47,6 +50,7 @@
     function key(m,t,b){ return m+'|'+N(t)+'|'+N(b); }
     function put(o){ if(!o.t||!(o.a>0)||!o.d||o.d>payK) return; var k=key(o.m,o.t,o.b); var x=out[k]; if(!x||o.d>x.d) out[k]=o; }
     try{ (window.rawActiveRows?window.rawActiveRows():[]).forEach(function(r){ put({t:String(r.t),b:String(r.b||''),a:num(r.a),d:r.d,m:+r.m,src:'ข้อมูลดิบ'}); }); }catch(e){}
+    try{ (window.olTickets?window.olTickets():[]).forEach(function(x){ put({t:String(x.t),b:String(x.b||''),a:num(x.a),d:x.d,m:+x.m,src:'ตั๋วออนไลน์'+(x.name?' · '+x.name:'')}); }); }catch(e){}
     Object.keys(db||{}).forEach(function(k){ if(!/^\d{4}-\d\d-\d\d$/.test(k)||k>payK) return; var D=db[k]; if(!D||!D.data) return; var mk=+k.slice(5,7);
       (D.months||[]).forEach(function(mn){ var rows=D.data[mn], mi=TM.indexOf(String(mn||'').trim())+1; if(!Array.isArray(rows)) return;
         rows.forEach(function(r){ if(!r) return;
@@ -62,17 +66,34 @@
       var nb=endedNB[o.m+'|'+N(o.t)]; if(nb&&nb.some(function(d){ return d>o.d; })) return false;
       return true; });
   }
+  /* เรียงเดือนจากเก่าไปใหม่ นับย้อนจากเดือนของวันจ่าย (เช่น ธ.ค. → มิ.ย. ก.ค. … ธ.ค.) */
+  function mOrder(m,payK){ var pm=+String(payK).slice(5,7); return (m-pm-1+24)%12; }
+  function fillMon(all){ var sel=$('ir-mon'); if(!sel) return; var cur=sel.value, cnt={}; all.forEach(function(o){ cnt[o.m]=(cnt[o.m]||0)+1; });
+    var payK=$('ir-date').value||currentDate, ms=Object.keys(cnt).map(Number).sort(function(a,b){ return mOrder(a,payK)-mOrder(b,payK); });
+    sel.innerHTML='<option value="0">ทุกเดือน ('+all.length+')</option>'+ms.map(function(m){ return '<option value="'+m+'">'+TM[m-1]+' ('+cnt[m]+')</option>'; }).join('');
+    sel.value=(cur&&(cur==='0'||cnt[cur]))?cur:'0'; }
+  function tbl(rows,showDiff,want){ return '<div class="ir-wrap"><table><thead><tr><th>ตั๋ว / เล่ม</th><th>เดือน</th><th>ยอดเงิน</th><th>วันเริ่ม</th><th>คิดดอก</th><th>ดอกเบี้ย</th></tr></thead><tbody>'+rows.map(function(x){ var o=x.o, r=x.r;
+      return '<tr><td><b>'+esc(o.t)+'</b> / '+esc(o.b||'-')+'<span class="ir-src">'+esc(o.src)+'</span></td><td>'+(AB[o.m-1]||'')+'</td><td>'+f0(o.a)+'</td><td>'+dth(o.d)+'</td><td>'+f0(r.months)+' ด.<span class="ir-src">'+(r.rate*100)+'%/ด.</span></td><td><b>'+f2(r.interest)+'</b>'+(showDiff&&want!=null?'<span class="ir-src">ต่าง '+f2(r.interest-want)+'</span>':'')+'</td></tr>'; }).join('')+'</tbody></table></div>'; }
   function run(){
     var want=num($('ir-amt').value), payK=$('ir-date').value||currentDate, host=$('ir-out');
-    if(!(want>0)){ host.innerHTML='<div class="ir-none">พิมพ์ยอดดอกเบี้ยที่ต้องการหา</div>'; return; }
-    var list=tickets(payK), res=[];
+    var all=tickets(payK), mf=+(($('ir-mon')||{}).value||0), list=mf?all.filter(function(o){ return o.m===mf; }):all, res=[];
+    fillMon(all);
+    if(!(want>0)){
+      if(!mf){ host.innerHTML='<div class="ir-none">พิมพ์ยอดดอกเบี้ยที่ต้องการหา หรือเลือกเดือนเพื่อดูดอกเบี้ยของตั๋วทุกใบในเดือนนั้น</div>'; return; }
+      /* ไม่ใส่ยอด + เลือกเดือน = ดูดอกเบี้ยของตั๋วทุกใบในเดือนนั้น ณ วันที่จ่าย */
+      var rows=list.map(function(o){ return {o:o,r:window.irInterest(o.a,o.d,payK)}; }).filter(function(x){ return x.r; }).sort(function(a,b){ return (+N(a.o.t)||0)-(+N(b.o.t)||0)||String(a.o.b).localeCompare(String(b.o.b)); });
+      var ti=rows.reduce(function(s,x){ return s+x.r.interest; },0), ta=rows.reduce(function(s,x){ return s+x.o.a; },0);
+      host.innerHTML='<div class="ir-sum">ตั๋วเดือน'+TM[mf-1]+' ณ '+dth(payK)+' · <b>'+rows.length+'</b> ใบ · ยอดเงินรวม '+f0(ta)+' · ดอกเบี้ยรวม <b>'+f2(ti)+'</b></div>'+(rows.length?tbl(rows,false,null):'<div class="ir-none">ไม่มีตั๋วเดือนนี้</div>');
+      return; }
     list.forEach(function(o){ var r=window.irInterest(o.a,o.d,payK); if(!r) return; res.push({o:o,r:r,diff:Math.abs(r.interest-want)}); });
     var exact=res.filter(function(x){ return x.diff<0.005; }), near=res.filter(function(x){ return x.diff>=0.005&&x.diff<=Math.max(5,want*0.02); }).sort(function(a,b){ return a.diff-b.diff; }).slice(0,15);
     exact.sort(function(a,b){ return a.o.m-b.o.m||N(a.o.t)-N(b.o.t); });
-    function tb(rows,showDiff){ return '<div class="ir-wrap"><table><thead><tr><th>ตั๋ว / เล่ม</th><th>เดือน</th><th>ยอดเงิน</th><th>วันเริ่ม</th><th>คิดดอก</th><th>ดอกเบี้ย</th></tr></thead><tbody>'+rows.map(function(x){ var o=x.o, r=x.r;
-      return '<tr><td><b>'+esc(o.t)+'</b> / '+esc(o.b||'-')+'<span class="ir-src">'+esc(o.src)+'</span></td><td>'+(AB[o.m-1]||'')+'</td><td>'+f0(o.a)+'</td><td>'+dth(o.d)+'</td><td>'+f0(r.months)+' ด.<span class="ir-src">'+(r.rate*100)+'%/ด.</span></td><td><b>'+f2(r.interest)+'</b>'+(showDiff?'<span class="ir-src">ต่าง '+f2(r.interest-want)+'</span>':'')+'</td></tr>'; }).join('')+'</tbody></table></div>'; }
-    var h='<div class="ir-sum">ดอกเบี้ย <b>'+f2(want)+'</b> บาท ณ '+dth(payK)+' · พบตรงกัน <b>'+exact.length+'</b> ใบ <span class="ir-src" style="display:inline">(ค้นจากตั๋วที่ยังอยู่ '+list.length.toLocaleString('th-TH')+' ใบ)</span></div>';
-    h+=exact.length?tb(exact,false):'<div class="ir-none">ไม่พบตั๋วที่ดอกเบี้ยเท่านี้พอดี</div>';
+    function tb(rows,showDiff){ return tbl(rows,showDiff,want); }
+    var h='<div class="ir-sum">ดอกเบี้ย <b>'+f2(want)+'</b> บาท ณ '+dth(payK)+(mf?' · ตั๋วเดือน'+TM[mf-1]:'')+' · พบตรงกัน <b>'+exact.length+'</b> ใบ <span class="ir-src" style="display:inline">(ค้นจากตั๋วที่ยังอยู่ '+list.length.toLocaleString('th-TH')+' ใบ)</span></div>';
+    if(exact.length){ var grp={}; exact.forEach(function(x){ (grp[x.o.m]=grp[x.o.m]||[]).push(x); });
+      Object.keys(grp).map(Number).sort(function(a,b){ return mOrder(a,payK)-mOrder(b,payK); }).forEach(function(m){ var g=grp[m];
+        h+='<div class="ir-mh"><b>ตั๋วเดือน'+TM[m-1]+'</b><span>'+g.length+' ใบ · ยอดเงินรวม '+f0(g.reduce(function(s,x){ return s+x.o.a; },0))+'</span></div>'+tb(g,false); }); }
+    else h+='<div class="ir-none">ไม่พบตั๋วที่ดอกเบี้ยเท่านี้พอดี'+(mf?' ในเดือน'+TM[mf-1]:'')+'</div>';
     if(near.length) h+='<div class="ir-h">ใกล้เคียง</div>'+tb(near,true);
     if(!list.length) h+='<div class="ir-none">ยังไม่มีข้อมูลตั๋วให้ค้น — นำเข้าข้อมูลดิบในเครื่องนี้ หรือมีตั๋วใหม่ในบัญชี/สธ.2 ก่อน</div>';
     host.innerHTML=h;
@@ -81,17 +102,18 @@
     var ov=$('ir-modal');
     if(!ov){ ov=document.createElement('div'); ov.id='ir-modal'; ov.className='cv-ov no-print'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');
       ov.innerHTML='<div class="cv-pn"><div class="cv-hd"><h2>ตรวจดอกเบี้ย</h2><button type="button" class="cv-x" aria-label="ปิด">×</button></div><div class="cv-sec">'
-        +'<div class="ir-form"><div><label for="ir-amt">ยอดดอกเบี้ย (บาท)</label><input id="ir-amt" inputmode="decimal" autocomplete="off" placeholder="เช่น 170"></div>'
-        +'<div><label for="ir-date">วันที่จ่ายดอก</label><input id="ir-date" type="date"></div><button type="button" class="ir-go">หาตั๋ว</button></div>'
+        +'<div class="ir-form"><div><label for="ir-amt">ยอดดอกเบี้ย (บาท)</label><input id="ir-amt" inputmode="decimal" autocomplete="off" placeholder="เว้นว่าง = ดูทั้งเดือน"></div>'
+        +'<div><label for="ir-date">วันที่จ่ายดอก</label><input id="ir-date" type="date"></div><div><label for="ir-mon">เดือนของตั๋ว</label><select id="ir-mon"><option value="0">ทุกเดือน</option></select></div><button type="button" class="ir-go">หาตั๋ว</button></div>'
         +'<div class="ir-rule">ยอด 1–5,000 คิดร้อยละ 0.50 ต่อเดือน · 5,001–100,000 ร้อยละ 1 ต่อเดือน · เศษไม่เกิน 15 วันคิดครึ่งเดือน เกิน 15 วันคิด 1 เดือน · นับจากวันที่ออกตั๋วใบปัจจุบัน</div>'
         +'<div id="ir-out"></div></div></div>';
       document.body.appendChild(ov);
       ov.addEventListener('click',function(e){ if(e.target===ov||e.target.closest('.cv-x')){ ov.classList.remove('on'); document.documentElement.style.overflow=''; } });
       ov.querySelector('.ir-go').onclick=run;
       $('ir-amt').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); run(); } });
-      $('ir-date').addEventListener('change',function(){ if($('ir-amt').value) run(); });
+      $('ir-date').addEventListener('change',function(){ if($('ir-amt').value||+$('ir-mon').value) run(); else fillMon(tickets($('ir-date').value||currentDate)); });
+      $('ir-mon').addEventListener('change',run);
     }
-    $('ir-date').value=currentDate; $('ir-out').innerHTML=''; ov.classList.add('on'); document.documentElement.style.overflow='hidden';
+    $('ir-date').value=currentDate; $('ir-out').innerHTML=''; try{ $('ir-mon').value='0'; fillMon(tickets(currentDate)); }catch(e){} ov.classList.add('on'); document.documentElement.style.overflow='hidden';
     setTimeout(function(){ try{ $('ir-amt').focus(); }catch(e){} },40);
   }
   window.irOpen=open;
