@@ -151,8 +151,8 @@
     return /^(lo|hi|all)$/.test(x.tier)&&+x.n>=1&&+x.n<=36&&+x.rate>=0&&+x.rate<=10; }   /* แบบเก่า (n เดือนแรก) → แปลงใน pClean */
   function pConv(x,cut){ if(Array.isArray(x.rows)) return x; cut=cut||5000; var r=+x.rate, rows=x.tier==='lo'?[{min:1,max:cut,rate:r}]:(x.tier==='hi'?[{min:cut+1,max:100000,rate:r}]:[{min:1,max:100000,rate:r}]);
     var m0=x.from.slice(0,7); return {id:x.id,name:x.name,from:x.from,to:x.to,mFrom:m0,mTo:ymAdd(m0,Math.round(+x.n)-1),rows:rows}; }
-  function pClean(a,cut){ return (Array.isArray(a)?a:[]).filter(pOk).map(function(x){ x=pConv(x,cut); return {id:String(x.id||('p'+Date.now().toString(36))),name:String(x.name||'').slice(0,60),from:x.from,to:x.to,mFrom:x.mFrom,mTo:x.mTo,
-      rows:x.rows.map(function(r){ return {min:+r.min,max:+r.max,rate:+r.rate}; }).sort(function(p,q){ return p.min-q.min; })}; }).sort(function(a,b){ return a.from<b.from?-1:a.from>b.from?1:0; }); }
+  function pClean(a,cut){ return (Array.isArray(a)?a:[]).filter(pOk).map(function(x){ x=pConv(x,cut); var o={id:String(x.id||('p'+Date.now().toString(36))),name:String(x.name||'').slice(0,60),from:x.from,to:x.to,mFrom:x.mFrom,mTo:x.mTo,
+      rows:x.rows.map(function(r){ return {min:+r.min,max:+r.max,rate:+r.rate}; }).sort(function(p,q){ return p.min-q.min; })}; if(!o.name) o.name=pName(o); return o; }).sort(function(a,b){ return a.from<b.from?-1:a.from>b.from?1:0; }); }
   function rSet(o){ RT={cut:+o.cut,lo:+o.lo,hi:+o.hi,half:Math.round(+o.half),u:+o.u||0,promos:[]}; RT.promos=pClean(o.promos!==undefined?o.promos:(RTp||[]),RT.cut); RTp=RT.promos; }
   var RTp=[];
   function rowFor(x,a){ for(var i=0;i<x.rows.length;i++){ var r=x.rows[i]; if(a>=r.min&&a<=r.max) return r; } return null; }
@@ -355,7 +355,7 @@
   var PRESETS=[[1,'ฟรี 1 เดือน'],[2,'ฟรี 2 เดือน'],[3,'ฟรี 3 เดือน'],[4,'ฟรี 4 เดือน'],[6,'ฟรี 6 เดือน']];
   function pEdit(id){ var x=null; (RT.promos||[]).forEach(function(y){ if(y.id===id) x=y; });
     var t=todayK(), m0=t.slice(0,7);
-    PE=x?JSON.parse(JSON.stringify(x)):{id:'p'+Date.now().toString(36),name:'',from:t,to:'',mFrom:m0,mTo:ymAdd(m0,2),rows:[{min:1,max:RT.cut,rate:0}],isNew:true};
+    PE=x?JSON.parse(JSON.stringify(x)):{id:'p'+Date.now().toString(36),name:'',from:t,to:'',mFrom:ymAdd(m0,1),mTo:ymAdd(m0,3),rows:[{min:1,max:RT.cut,rate:0}],isNew:true};
     $('irr-h').textContent=PE.isNew?'เพิ่มช่วงลดดอกเบี้ย':'แก้ไขช่วงลดดอกเบี้ย'; render(); try{ $('irr-modal').querySelector('.cv-pn').scrollTop=0; }catch(e){} }
   function pBack(){ PE=null; $('irr-h').textContent='กำหนดอัตราดอกเบี้ย'; render(); }
   function moOpts(sel){ return MF.map(function(n,i){ return '<option value="'+(i+1)+'"'+(i+1===sel?' selected':'')+'>'+n+'</option>'; }).join(''); }
@@ -369,7 +369,7 @@
       +'<div class="irr-q"><label for="irr-pre">แบบที่หน่วยงานสั่ง</label><select id="irr-pre" class="irr-sel"><option value="0">กำหนดเอง</option>'+PRESETS.map(function(p){ return '<option value="'+p[0]+'">'+p[1]+'</option>'; }).join('')+'</select></div>'
       +'<div class="irr-q"><label>ลดดอกเดือน</label><div class="irr-my"><small>ตั้งแต่</small><div class="pr"><select id="irr-mf" class="irr-sel" aria-label="เดือนเริ่ม">'+moOpts(+f[1])+'</select><select id="irr-yf" class="irr-sel" aria-label="ปีเริ่ม">'+yOpts(+f[0])+'</select></div>'
       +'<small>ถึง</small><div class="pr"><select id="irr-mt" class="irr-sel" aria-label="เดือนสุดท้าย">'+moOpts(+e[1])+'</select><select id="irr-yt" class="irr-sel" aria-label="ปีสุดท้าย">'+yOpts(+e[0])+'</select></div></div>'
-      +'<div class="irr-note">ดอกงวดที่ครบรอบในเดือนเหล่านี้ได้ลด · งวดเดือนอื่นคิดอัตราปกติ</div></div>'
+      +'<div class="irr-note">ดอกงวดที่ครบรอบในเดือนเหล่านี้ได้ลด · งวดเดือนอื่นคิดอัตราปกติ · เลือก "ฟรี N เดือน" ระบบเริ่มนับจากเดือนถัดจากวันที่ออกตั๋วให้เอง</div></div>'
       +'<div class="irr-q"><label>ยอดเงินและอัตราช่วงลด</label><small class="irr-sm">ใส่ 0% = ฟรีดอก · ยอดที่ไม่อยู่ในตาราง คิดอัตราปกติ</small>'
       +'<div class="irr-rows"><div class="irr-rh"><span>ยอดตั้งแต่</span><span></span><span>ถึง (บาท)</span><span>ดอก/เดือน</span><span></span></div><div id="irr-rl"></div><button type="button" class="irr-ra" id="irr-ra">+ เพิ่มแถวยอดเงิน</button></div></div>'
       +'<div class="irr-q"><label>ใช้กับตั๋วใหม่/ตั๋วต่อดอกที่ออกระหว่าง</label><div class="irr-dd"><div><input id="irr-pf" type="date" aria-label="ตั้งแต่วันที่"></div><b>ถึง</b><div><input id="irr-pt" type="date" aria-label="ถึงวันที่"></div></div></div>'
@@ -378,7 +378,9 @@
       +'<button type="button" class="irr-btn" id="irr-psave"></button>'+(PE.isNew?'':'<button type="button" class="irr-btn dng" id="irr-pdel">ลบช่วงลดนี้</button>')+'</div></div>';
     $('irr-pf').value=PE.from; $('irr-pt').value=PE.to; $('irr-pn').value=PE.name; $('irr-rl').innerHTML=rowsH(); pSync();
     $('irr-pback').onclick=pBack; $('irr-psave').onclick=pSave; if($('irr-pdel')) $('irr-pdel').onclick=pDel;
-    $('irr-pre').onchange=function(){ var n=+this.value; if(!n) return; PE.mTo=ymAdd(PE.mFrom,n-1); PE.rows.forEach(function(r){ r.rate=0; }); pSetMY(); $('irr-rl').innerHTML=rowsH(); pUpd(); };
+    /* ฟรี N เดือน: เริ่มนับจากเดือนถัดจากวันที่ออกตั๋ว "ตั้งแต่" (งวดแรกของตั๋วครบรอบเดือนถัดไป · ผู้ใช้เลือกแบบ ข. 2 ธ.ค. 69) */
+    function preApply(n){ var f=($('irr-pf').value||PE.from||todayK()).slice(0,7); PE.mFrom=ymAdd(f,1); PE.mTo=ymAdd(PE.mFrom,n-1); }
+    $('irr-pre').onchange=function(){ var n=+this.value; if(!n) return; preApply(n); PE.rows.forEach(function(r){ r.rate=0; }); pSetMY(); $('irr-rl').innerHTML=rowsH(); pUpd(); };
     ['irr-mf','irr-yf','irr-mt','irr-yt'].forEach(function(i){ $(i).onchange=function(){ var keep=PE.mFrom!==$('irr-yf').value+'-'+('0'+$('irr-mf').value).slice(-2)&&(i==='irr-mf'||i==='irr-yf'), n=ymN(PE.mFrom,PE.mTo);
       PE.mFrom=$('irr-yf').value+'-'+('0'+$('irr-mf').value).slice(-2); if(keep&&n>0) PE.mTo=ymAdd(PE.mFrom,n-1); else PE.mTo=$('irr-yt').value+'-'+('0'+$('irr-mt').value).slice(-2); pSetMY(); pUpd(); }; });
     $('irr-ra').onclick=function(){ var last=PE.rows[PE.rows.length-1], mn=last&&+last.max>0?+last.max+1:1; PE.rows.push({min:mn,max:Math.max(mn,100000),rate:0}); $('irr-rl').innerHTML=rowsH(); pUpd(); try{ $('irr-rl').lastChild.querySelector('.mx').focus(); }catch(e){} };
@@ -389,6 +391,7 @@
     $('irr-rl').addEventListener('change',function(ev){ var t=ev.target; if((t.classList.contains('mn')||t.classList.contains('mx'))&&t.value.trim()!=='') t.value=n2(num(t.value)); });   /* ใส่ลูกน้ำเมื่อกรอกเสร็จ */
     $('irr-rl').addEventListener('click',function(ev){ var d=ev.target.closest('.dl'); if(!d||d.disabled) return; PE.rows.splice(+d.parentNode.getAttribute('data-i'),1); $('irr-rl').innerHTML=rowsH(); pUpd(); });
     ['irr-pn','irr-pf','irr-pt'].forEach(function(i){ $(i).addEventListener('input',pUpd); $(i).addEventListener('change',pUpd); });
+    $('irr-pf').addEventListener('change',function(){ var n=+$('irr-pre').value; if(n){ preApply(n); pSetMY(); pUpd(); } });
     pUpd(); }
   function pSetMY(){ var f=PE.mFrom.split('-'), e=PE.mTo.split('-'); $('irr-mf').value=+f[1]; $('irr-yf').value=+f[0]; $('irr-mt').value=+e[1]; $('irr-yt').value=+e[0]; }
   function pSync(){ var n=ymN(PE.mFrom,PE.mTo), pre=PRESETS.some(function(p){ return p[0]===n; })&&allFree({rows:PE.rows.map(function(r){ return {rate:r.rate===''?1:r.rate}; })}); $('irr-pre').value=pre?String(n):'0'; }
@@ -433,7 +436,7 @@
         +'<div class="irr-hero" id="irr-hero"></div><div class="irr-tabs" id="irr-tabs" role="tablist"><button type="button" role="tab" data-t="promo" id="irr-tb-promo">ช่วงลด</button><button type="button" role="tab" data-t="base">อัตราปกติ</button><button type="button" role="tab" data-t="calc">ลองคิดดอก</button></div>'
         +'<div id="irr-body"></div></div></div>';
       document.body.appendChild(ov);
-      ov.addEventListener('click',function(e){ if(e.target===ov||e.target.closest('.cv-x')){ ov.classList.remove('on'); document.documentElement.style.overflow=''; } });
+      ov.addEventListener('click',function(e){ if(e.target===ov||e.target.closest('.cv-x')){ ov.classList.remove('on'); if(!document.querySelector('.cv-ov.on')) document.documentElement.style.overflow=''; } });
       [].forEach.call(ov.querySelectorAll('.irr-tabs button'),function(b){ b.onclick=function(){ TAB=b.getAttribute('data-t'); BE=false; render(); }; });
     }
     document.body.appendChild(ov);   /* ให้อยู่บนสุดเสมอ (เปิดจากหน้าตั๋วออนไลน์ได้) */
@@ -444,7 +447,7 @@
     [].slice.call(n.childNodes).forEach(function(c){ if(c!==ic) n.removeChild(c); }); n.appendChild(document.createTextNode(' กำหนดอัตราดอกเบี้ย'));
     b.parentNode.insertBefore(n,b.nextSibling); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',rMenu); else rMenu(); setTimeout(rMenu,1200);
-  document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ var rv=$('irr-modal'); if(rv&&rv.classList.contains('on')){ rv.classList.remove('on'); document.documentElement.style.overflow=''; } var ov=$('ir-modal'); if(ov&&ov.classList.contains('on')){ ov.classList.remove('on'); document.documentElement.style.overflow=''; } } });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ var rv=$('irr-modal'); if(rv&&rv.classList.contains('on')){ rv.classList.remove('on'); if(!document.querySelector('.cv-ov.on')) document.documentElement.style.overflow=''; e.stopImmediatePropagation(); return; } var ov=$('ir-modal'); if(ov&&ov.classList.contains('on')){ ov.classList.remove('on'); document.documentElement.style.overflow=''; } } },true);   /* capture: ปิดเฉพาะหน้านี้ก่อนตัวปิดรวมของ cv-ov (แก้บั๊ค 2 ธ.ค. 69) */
   /* เมนู ☰: ต่อจาก "ค้นหาตั๋ว" */
   function addMenu(){ if($('ir-menu')) return; var b=document.querySelector('.sb-item[onclick*="openGlobalSearch"]'); if(!b) return;
     var n=b.cloneNode(true); n.id='ir-menu'; n.setAttribute('onclick','sbClose();irOpen()'); var ic=n.querySelector('.sb-ic'); if(ic){ ic.style.setProperty('--c','#F59E0B'); ic.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>'; }
