@@ -10160,7 +10160,7 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
   var bootKeys={}; Object.keys(store).forEach(function(k){ bootKeys[k]=1; });
   function sameTk(a,b){ var ta=String(a[0]==null?'':a[0]).trim().replace(/^0+(?=\d)/,''), tb=String(b[0]==null?'':b[0]).trim().replace(/^0+(?=\d)/,''); if(!ta||ta!==tb) return false;
     var ba=String(a[2]||'').trim(), bb=String(b[2]||'').trim(); return !ba||!bb||ba===bb; }
-  function unionDay(cur,old){ var d=JSON.parse(JSON.stringify(cur)), add=0;
+  function unionDay(cur,old,k){ var d=JSON.parse(JSON.stringify(cur)), add=0;   /* k = วันที่ของวันนั้น (ใช้แทรกคอลัมน์เดือนตามลำดับ · แก้บั๊ค 2 ธ.ค. 69) */
     (old.m||[]).forEach(function(m,gi){ var oc=(old.r||[])[gi]||[], g=d.m.indexOf(m);
       if(g<0){ colIns(d,m,k,JSON.parse(JSON.stringify(oc))); add+=oc.filter(function(x){ return !tkEmpty(x); }).length; return; }
       var col=d.r[g];
@@ -10173,7 +10173,7 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
   window.__tkwIdbReady=(typeof indexedDB==='undefined')?Promise.resolve(0):idbGet().then(function(raw){ var o={}, n=0; try{ o=JSON.parse(raw||'{}')||{}; }catch(e){ o={}; }
       var fresh=[];
       Object.keys(o).forEach(function(k){ var l=o[k], m=store[k]; if(!l) return;
-        if(m&&!bootKeys[k]&&hasData(l)&&hasData(m)&&JSON.stringify(l)!==JSON.stringify(m)){ var u=unionDay(m,l); if(u.add){ store[k]=u.d; n++; fresh.push(k); } return; }
+        if(m&&!bootKeys[k]&&hasData(l)&&hasData(m)&&JSON.stringify(l)!==JSON.stringify(m)){ var u=unionDay(m,l,k); if(u.add){ store[k]=u.d; n++; fresh.push(k); } return; }
         if(!m||(l.u||0)>(m.u||0)){ store[k]=l; n++; } });
       if(n){ try{ restoreSync(); }catch(e){} save(); fresh.forEach(function(k){ try{ markDirty(k); }catch(e){} }); try{ if(key&&store[key]&&document.body.classList.contains('tkw-open')){ day=store[key]; render(); } }catch(e){} }
       return n; }).catch(function(){ return 0; });
@@ -13361,10 +13361,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน e42aec634a76 และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน 5190414e7368 และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='e42aec634a76'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='5190414e7368'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
@@ -14427,24 +14427,27 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
     var S=L.map(function(o){ return {o:o,st:stat(o,pay,DK)}; }), c={act:0,end:0,cx:0,dup:0,all:S.length};
     S.forEach(function(z){ if(z.st.act) c.act++; if(z.st.end&&!z.st.cx) c.end++; if(z.st.cx) c.cx++; if(z.st.dup) c.dup++; });
     var chips=[['act','ใช้อยู่'],['dup','คีย์ซ้ำ'],['end','จบแล้ว'],['cx','ยกเลิก'],['all','ทั้งหมด']].filter(function(f){ return f[0]!=='dup'||c.dup; });
-    var h='<div class="ol-srch"><input id="ol-q" type="search" inputmode="numeric" placeholder="ค้นเลขตั๋ว หรือ 4 ตัวท้ายเลขบัตร" value="'+esc(LF.q)+'" aria-label="ค้นหาตั๋วออนไลน์"></div>'
-      +'<div class="ol-chips" role="tablist">'+chips.map(function(f){ return '<button type="button" role="tab" data-f="'+f[0]+'" class="'+(LF.f===f[0]?'on':'')+(f[0]==='dup'?' warn':'')+'" aria-selected="'+(LF.f===f[0])+'">'+f[1]+' <em>'+c[f[0]]+'</em></button>'; }).join('')+'</div>';
-    var q=idClean(LF.q), F=S.filter(function(z){ var st=z.st, x=z.o.x;
+    if(!$('ol-q')){ host.innerHTML='<div class="ol-srch"><input id="ol-q" type="search" inputmode="numeric" placeholder="ค้นเลขตั๋ว หรือ 4 ตัวท้ายเลขบัตร" aria-label="ค้นหาตั๋วออนไลน์"></div><div id="ol-lb"></div>';
+      $('ol-q').value=LF.q; $('ol-q').addEventListener('input',function(){ LF.q=this.value; renderList(); }); }   /* ช่องค้นหาสร้างครั้งเดียว — พิมพ์แล้ววาดเฉพาะรายการ (คีย์บอร์ดมือถือไม่กระพริบ · แก้บั๊ค 2 ธ.ค. 69) */
+    var lb=$('ol-lb');
+    var h='<div class="ol-chips" role="tablist">'+chips.map(function(f){ return '<button type="button" role="tab" data-f="'+f[0]+'" class="'+(LF.f===f[0]?'on':'')+(f[0]==='dup'?' warn':'')+'" aria-selected="'+(LF.f===f[0])+'">'+f[1]+' <em>'+c[f[0]]+'</em></button>'; }).join('')+'</div>';
+    var q=idClean(LF.q), byId=q.length>=4&&S.some(function(z){ return idClean(z.o.x.pid).slice(-q.length)===q; }), qNote='';
+    if(q) qNote=byId?'ค้นจากเลขบัตรลงท้าย '+q:'ค้นจากเลขตั๋วที่ขึ้นต้นด้วย '+q;   /* 4 หลักขึ้นไปที่ตรงท้ายเลขบัตร = ค้นเลขบัตรอย่างเดียว ไม่ปนเลขตั๋ว (แก้บั๊ค 2 ธ.ค. 69) */
+    var F=S.filter(function(z){ var st=z.st, x=z.o.x;
       if(LF.f==='act'&&!st.act) return false; if(LF.f==='end'&&!(st.end&&!st.cx)) return false; if(LF.f==='cx'&&!st.cx) return false; if(LF.f==='dup'&&!st.dup) return false;
-      if(q){ var pid=idClean(x.pid); if(N(x.t).indexOf(N(q))!==0&&!(q.length>=4&&pid.slice(-q.length)===q)) return false; } return true; });
+      if(q){ if(byId) return idClean(x.pid).slice(-q.length)===q; return String(x.t).trim().indexOf(q)===0||N(x.t).indexOf(N(q))===0; } return true; });
     if(!L.length) h+='<div class="ol-none">ยังไม่มีตั๋วออนไลน์ — ไปที่แท็บ "คีย์ตั๋ว"</div>';
     else if(!F.length) h+='<div class="ol-none">ไม่พบตั๋วที่ตรงกับที่ค้น</div>';
     else { var grp={}, ord=[]; F.forEach(function(z){ var g=z.o.x.pid||'-'; if(!grp[g]){ grp[g]=[]; ord.push(g); } grp[g].push(z); });
       ord.sort(function(a,b){ return grp[b].length-grp[a].length; });
-      h+='<div class="ol-h"><b>'+F.length+' ใบ · ลูกค้า '+ord.length+' ราย</b><span>ดอกเบี้ย ณ '+dth(pay)+'</span></div>';
+      h+='<div class="ol-h"><b>'+F.length+' ใบ · ลูกค้า '+ord.length+' ราย</b><span>'+(qNote?esc(qNote)+' · ':'')+'ดอกเบี้ย ณ '+dth(pay)+'</span></div>';
       ord.forEach(function(g){ var arr=grp[g], sa=0, si=0, ni=0; arr.forEach(function(z){ if(z.st.act){ sa+=z.o.x.a; if(z.st.r){ si+=z.st.r.interest; ni++; } } });
         h+='<div class="ol-pc"><div class="ph"><b>'+(g!=='-'?'บัตร '+idShort(g):'ไม่มีเลขบัตร')+'</b><span>'+arr.length+' ใบ</span></div>'
           +(sa?'<div class="pt">เงินต้นรวม <b>'+f0(sa)+'</b>'+(ni?' · ดอกรวม <b>'+f2(Math.round(si*100)/100)+'</b>':'')+'</div>':'')
           +arr.map(function(z){ return rowH(z.o,z.st); }).join('')+'</div>'; }); }
-    host.innerHTML=h;
-    var qi=$('ol-q'); qi.oninput=function(){ LF.q=qi.value; var p=qi.selectionStart; renderList(); var n=$('ol-q'); n.focus(); try{ n.setSelectionRange(p,p); }catch(e){} };
-    [].forEach.call(host.querySelectorAll('.ol-chips button'),function(b){ b.onclick=function(){ LF.f=b.getAttribute('data-f'); renderList(); }; });
-    bindRows(host);
+    lb.innerHTML=h;
+    [].forEach.call(lb.querySelectorAll('.ol-chips button'),function(b){ b.onclick=function(){ LF.f=b.getAttribute('data-f'); renderList(); }; });
+    bindRows(lb);
     var tb=$('ol-tb-list'); if(tb) tb.innerHTML='รายการ <em>'+c.act+'</em>'; }
   function renderRecent(){ var host=$('ol-recent'); if(!host) return; var pay=today(), L=all(), DK=dupIdx(L);
     var R=L.slice().sort(function(a,b){ return (b.x.ed||b.x.at||0)-(a.x.ed||a.x.at||0); }).slice(0,5);
@@ -14488,7 +14491,7 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
       $('ol-e-t').value=st.nt; $('ol-e-b').value=String(rr.newBook||'').trim()||x.b||''; $('ol-e-a').value=f0(na>0?na:x.a); $('ol-e-d').value=st.end.k; em('ใส่ข้อมูลตั๋วใหม่ให้แล้ว — ตรวจแล้วกด "บันทึกการแก้ไข"','ok'); };
     $('ol-e-cx').onclick=function(){ var c=!x.cx; if(c&&!confirm('ลูกค้ายกเลิกตั๋วออนไลน์ '+x.t+' ?\nจะไม่นำไปหายอดโอน (คืนได้ภายหลัง)')) return; setCx(k,id,c); shClose(); renderList(); msg(c?'ยกเลิกตั๋วออนไลน์ '+x.t+' แล้ว':'คืนตั๋วออนไลน์ '+x.t+' แล้ว','ok'); };
     $('ol-e-del').onclick=function(){ if(!confirm('ลบตั๋ว '+x.t+' ออกถาวร?\n(ลูกค้าเลิกออนไลน์ ให้ใช้ "ลูกค้ายกเลิกออนไลน์" แทน จะยังดูย้อนได้)')) return; delRec(k,id); shClose(); renderList(); msg('ลบตั๋ว '+x.t+' แล้ว','ok'); };
-    setTimeout(function(){ try{ $('ol-e-a').focus(); }catch(e){} },40); }
+    setTimeout(function(){ try{ $('ol-sh-x').focus({preventScroll:true}); }catch(e){} },40); }   /* ไม่โฟกัสช่องกรอก → คีย์บอร์ดมือถือไม่เด้งตอนแค่เปิดดู (แก้บั๊ค 2 ธ.ค. 69) */
   function shClose(){ var sh=$('ol-sheet'); if(sh) sh.classList.remove('on'); }
 
   /* ===== จับคู่ยอดโอน ===== */
