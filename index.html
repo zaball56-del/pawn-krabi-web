@@ -8161,8 +8161,16 @@ html body #global-search-modal .gx-ol{display:flex;flex-direction:column;gap:2px
     var ver=sb.querySelector('.sb-ver');
     if(ver) sb.insertBefore(frag,ver); else sb.appendChild(frag);
   }
-  function go(){ try{ build(); }catch(e){} }
-  setTimeout(go,1500); setTimeout(go,4000);
+  /* ลำดับปุ่มที่ผู้ใช้กำหนด (2 ธ.ค. 69): ปุ่มที่โมดูลอื่นเพิ่มทีหลัง ย้ายไปต่อท้ายปุ่มที่กำหนด (ย้ายไปกลุ่มเดียวกันด้วย)
+     ตั๋วออนไลน์ → ต่อจากบัญชีรายวันเขียนตั๋ว · เบิก-คืนทรัพย์จำนำ → ต่อจากตั๋วออนไลน์
+     นำเข้าข้อมูลดิบ → ต่อจากทะเบียนทรัพย์รับจำนำ · กำหนดอัตราดอกเบี้ย → ต่อจากปฏิทินวันหยุด */
+  var ORDER=[['#ol-menu','[data-page="tkw"]'],['[onclick*="openCustodyModal"]','#ol-menu'],['#rb-sb','[onclick*="centralOpen"]'],['#irr-menu','[onclick*="holidayOpen"]']];
+  function place(){ var sb=document.getElementById('app-sidebar'); if(!sb) return;
+    ORDER.forEach(function(o){ var b=sb.querySelector('.sb-item'+o[0]), a=sb.querySelector('.sb-item'+o[1]); if(!b||!a||a.nextSibling===b) return; a.parentNode.insertBefore(b,a.nextSibling); });
+    [].forEach.call(sb.querySelectorAll('.sb-gw'),function(w){ var n=w.querySelector('.sb-grp .n'), body=w.querySelector('.sb-gb'); if(n&&body) n.textContent=[].filter.call(body.querySelectorAll('.sb-item'),function(b){ return b.style.display!=='none'; }).length; }); }
+  function go(){ try{ build(); }catch(e){} try{ place(); }catch(e){} }
+  window.sbPlace=place;
+  setTimeout(go,1500); setTimeout(go,2500); setTimeout(go,4000);
   var o=window.sbToggle; if(typeof o==='function'){ window.sbToggle=function(){ go(); return o.apply(this,arguments); }; }
 })();
 </script>
@@ -13374,10 +13382,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน c3942a37e373 และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน 366cc5abd114 และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='c3942a37e373'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='366cc5abd114'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
@@ -14106,6 +14114,20 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
 #ir-modal .ir-h{margin:16px 0 4px;font-size:14px;font-weight:800}
 #ir-modal .ir-none{padding:14px 0;color:#6B6658;font-size:13.5px}
 #ir-modal .ir-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#irr-modal .irr-p{margin:0 0 12px;font-size:13.5px;color:#6B6658;line-height:1.5}
+#irr-modal .irr-cl{display:inline-block;font-size:12px;font-weight:700;color:#6B6658}#irr-modal .irr-cl.ok{color:#2F7A52}#irr-modal .irr-cl.er{color:#B45309}
+#irr-modal .irr-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}#irr-modal .irr-g .w2{grid-column:1 / -1}
+#irr-modal label{display:block;font-size:13px;font-weight:700;color:#4A4636;margin-bottom:5px}
+#irr-modal input{width:100%;box-sizing:border-box;height:48px;border:1.5px solid #D9D2BE;border-radius:12px;padding:0 12px;font:800 20px Sarabun,sans-serif;color:#14213D;background:#fff}
+#irr-modal input:focus{outline:none;border-color:#2C5BA8;box-shadow:0 0 0 3px rgba(44,91,168,.18)}
+#irr-modal .irr-u{display:flex;align-items:center;gap:8px}#irr-modal .irr-u input{flex:1;min-width:0}#irr-modal .irr-u span{font-size:13px;color:#6B6658;white-space:nowrap}
+#irr-modal .irr-ex{margin:14px 0;padding:12px 14px;border-radius:14px;background:#F4F1E8;font-size:14px;font-variant-numeric:tabular-nums}
+#irr-modal .irr-ex>b{display:block;margin-bottom:6px;font-size:13px;color:#4A4636}#irr-modal .irr-ex div{display:flex;justify-content:space-between;padding:3px 0}
+#irr-modal .irr-ex .hf{display:block;margin-top:6px;padding-top:8px;border-top:1px solid #E4DDCB;color:#6B6658;font-size:12.5px}#irr-modal .irr-ex .bad{color:#B45309;font-weight:700}
+#irr-modal .irr-btn{display:block;width:100%;height:50px;border:0;border-radius:14px;background:#14213D;color:#F6F2E8;font:800 16px Sarabun,sans-serif;cursor:pointer}
+#irr-modal .irr-btn:disabled{background:#CFC8B5;color:#6B6658;cursor:default}
+#irr-modal .irr-btn.sec{margin-top:8px;height:44px;background:#fff;color:#14213D;border:1.5px solid #D9D2BE;font-size:14px}
+#irr-modal .irr-msg{margin-top:10px;font-size:13.5px;font-weight:700;color:#2F7A52;min-height:1em}
 @media (max-width:640px){#ir-modal .ir-form{grid-template-columns:1fr 1fr}#ir-modal .ir-form>div:first-child{grid-column:1 / -1}#ir-modal .ir-go{grid-column:1 / -1}}
 </style>
 <script id="ir-js">
@@ -14123,8 +14145,31 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
   function addM(d,n){ var t=new Date(d.getFullYear(),d.getMonth()+n,1,12), last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate(); return new Date(t.getFullYear(),t.getMonth(),Math.min(d.getDate(),last),12); }
   /* จำนวนเดือนที่คิดดอก: เดือนเต็ม + เศษ (≤15 วัน = 0.5 · >15 วัน = 1) */
   function months(startK,payK){ var s=pd(startK), p=pd(payK); if(p<s) return null; var m=0; while(addM(s,m+1)<=p) m++;
-    var rem=Math.round((p-addM(s,m))/864e5); return {m:m+(rem===0?0:(rem<=15?0.5:1)),full:m,rem:rem}; }
-  function rate(a){ return a<=5000?0.005:0.01; }
+    var rem=Math.round((p-addM(s,m))/864e5); return {m:m+(rem===0?0:(rem<=RT.half?0.5:1)),full:m,rem:rem}; }
+  /* อัตราดอกเบี้ย (ผู้ใช้ขอปุ่มกำหนดเอง 2 ธ.ค. 69) — ค่าเริ่มต้น = กติกาเดิม ไม่เปลี่ยนผลถ้าไม่แก้
+     cut = ยอดไม่เกินนี้ใช้ lo · เกินใช้ hi (ร้อยละต่อเดือน ทั้งยอด) · half = เศษไม่เกินกี่วันคิดครึ่งเดือน
+     เก็บในเครื่อง (pawn_ir_rates_v1) + ซิงก์ทุกเครื่องผ่านเอกสารเดียวกับปฏิทินวันหยุด (tkw/holidays ฟิลด์ irRates · ใหม่กว่าชนะ) */
+  var RKEY='pawn_ir_rates_v1', RDEF={cut:5000,lo:0.5,hi:1,half:15,u:0}, RT=JSON.parse(JSON.stringify(RDEF));
+  function rOk(o){ return o&&typeof o==='object'&&+o.cut>0&&+o.lo>=0&&+o.lo<=10&&+o.hi>=0&&+o.hi<=10&&+o.half>=1&&+o.half<=29; }
+  function rSet(o){ RT={cut:+o.cut,lo:+o.lo,hi:+o.hi,half:Math.round(+o.half),u:+o.u||0}; }
+  try{ var _r=JSON.parse(localStorage.getItem(RKEY)||'null'); if(rOk(_r)) rSet(_r); }catch(e){}
+  function rSave(){ try{ localStorage.setItem(RKEY,JSON.stringify(RT)); }catch(e){} }
+  var RC={doc:null,started:false,tries:0,denied:false,on:false};
+  function rPush(){ if(!RC.doc||RC.denied) return; try{ RC.doc.set({irRates:JSON.stringify(RT)},{merge:true}).then(function(){ rChip('☁ ซิงก์แล้ว','ok'); }).catch(function(err){ if(err&&err.code==='permission-denied'){ RC.denied=true; rChip('☁ ซิงก์ไม่ได้ (เก็บในเครื่องนี้)','er'); } else rChip('☁ ออฟไลน์ · จะซิงก์เมื่อกลับมา','er'); }); }catch(e){} }
+  function rChip(t,c){ var e=$('irr-cl'); if(e){ e.textContent=t; e.className='irr-cl '+(c||''); } }
+  function rSync(){ if(RC.started||RC.denied) return;
+    var fx=false, fr=false; try{ fx=typeof firebase!=='undefined'&&firebase.apps&&firebase.apps.length>0; fr=fx&&!!firebase.auth().currentUser; }catch(e){}
+    if(!fx){ rChip('☁ เก็บในเครื่องนี้เท่านั้น','er'); return; } if(!fr){ if(RC.tries++<20) setTimeout(rSync,1500); return; }
+    RC.started=true;
+    try{ RC.doc=firebase.firestore().collection('tkw').doc('holidays');
+      RC.doc.onSnapshot(function(snap){ var x=(snap.exists&&snap.data())||{}, c=null; try{ c=x.irRates?JSON.parse(x.irRates):null; }catch(e){}
+        if(rOk(c)&&(+c.u||0)>(RT.u||0)){ rSet(c); rSave(); if($('irr-modal')&&$('irr-modal').classList.contains('on')) rFill(); }
+        else if(!RC.on&&RT.u&&(!c||(+c.u||0)<RT.u)) rPush();
+        RC.on=true; rChip('☁ ซิงก์แล้ว','ok'); },function(err){ if(err&&err.code==='permission-denied'){ RC.denied=true; rChip('☁ ซิงก์ไม่ได้ (เก็บในเครื่องนี้)','er'); } });
+    }catch(e){} }
+  setTimeout(rSync,2500);
+  window.irRates=function(){ return {cut:RT.cut,lo:RT.lo,hi:RT.hi,half:RT.half}; };
+  function rate(a){ return a<=RT.cut?RT.lo/100:RT.hi/100; }
   /* วันหยุดสำนักงาน (เสาร์-อาทิตย์ + วันหยุดราชการในปฏิทินวันหยุด): ถ้าครบรอบคิดดอกเพิ่ม (ครบ 15 วัน/ครบเดือน) ตรงวันหยุด แล้วลูกค้ามาวันทำการถัดไป (เช่น จันทร์)
      → คิดเท่ากับวันทำการก่อนหยุด (ผู้ใช้กำหนด 1 ธ.ค. 69) · มาหลังวันทำการแรกคิดตามจริง */
   function dK(k,n){ var p=String(k).split('-'), d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+n)); return d.toISOString().slice(0,10); }
@@ -14210,7 +14255,47 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
     setTimeout(function(){ try{ $('ir-amt').focus(); }catch(e){} },40);
   }
   window.irOpen=open;
-  document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ var ov=$('ir-modal'); if(ov&&ov.classList.contains('on')){ ov.classList.remove('on'); document.documentElement.style.overflow=''; } } });
+  /* ===== หน้าต่าง "กำหนดอัตราดอกเบี้ย" ===== */
+  function n2(v){ return Number(v).toLocaleString('th-TH',{maximumFractionDigits:2}); }
+  function rFill(){ $('irr-cut').value=n2(RT.cut); $('irr-lo').value=RT.lo; $('irr-hi').value=RT.hi; $('irr-half').value=RT.half; rPrev(); }
+  function rRead(){ return {cut:num($('irr-cut').value),lo:parseFloat($('irr-lo').value),hi:parseFloat($('irr-hi').value),half:parseFloat($('irr-half').value)}; }
+  function rPrev(){ var o=rRead(), ok=rOk(o), h='';
+    $('irr-l1').textContent='ยอด 1–'+(o.cut>0?n2(o.cut):'…')+' บาท'; $('irr-l2').textContent='ยอดเกิน '+(o.cut>0?n2(o.cut):'…')+' บาท';
+    if(ok){ var ex=[1000,o.cut,o.cut+1,10000,50000].filter(function(v,i,a){ return v>0&&a.indexOf(v)===i; }).sort(function(a,b){ return a-b; });
+      h='<b>ตัวอย่าง ดอกต่อ 1 เดือน</b>'+ex.map(function(a){ var r=a<=o.cut?o.lo:o.hi; return '<div><span>ยอด '+n2(a)+'</span><span>'+r+'% = <b>'+f2(Math.round(a*r)/100)+'</b></span></div>'; }).join('')
+        +'<div class="hf">เศษ 1–'+o.half+' วัน คิดครึ่งเดือน · '+(o.half+1)+' วันขึ้นไป คิด 1 เดือน</div>'; }
+    else h='<span class="bad">ตรวจตัวเลขอีกครั้ง: ยอดต้องมากกว่า 0 · อัตรา 0–10% · วันเศษ 1–29 วัน</span>';
+    $('irr-ex').innerHTML=h; $('irr-save').disabled=!ok;
+    var same=ok&&o.cut===RT.cut&&o.lo===RT.lo&&o.hi===RT.hi&&Math.round(o.half)===RT.half; $('irr-save').textContent=same?'ไม่มีการเปลี่ยนแปลง':'บันทึกอัตรานี้'; if(same) $('irr-save').disabled=true;
+    $('irr-def').style.display=(RT.cut===RDEF.cut&&RT.lo===RDEF.lo&&RT.hi===RDEF.hi&&RT.half===RDEF.half)?'none':''; }
+  function rOpen(){ var ov=$('irr-modal');
+    if(!ov){ ov=document.createElement('div'); ov.id='irr-modal'; ov.className='cv-ov no-print'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-labelledby','irr-h');
+      ov.innerHTML='<div class="cv-pn"><div class="cv-hd"><h2 id="irr-h">กำหนดอัตราดอกเบี้ย</h2><button type="button" class="cv-x" aria-label="ปิด">×</button></div><div class="cv-sec">'
+        +'<p class="irr-p">ใช้คิดดอกในหน้าตั๋วออนไลน์ (คีย์ตั๋ว · รายการ · หายอดโอน) ทุกเครื่อง <span id="irr-cl" class="irr-cl"></span></p>'
+        +'<div class="irr-g"><div class="w2"><label for="irr-cut">แบ่งยอดที่ (บาท)</label><input id="irr-cut" inputmode="decimal" autocomplete="off"></div>'
+        +'<div><label for="irr-lo" id="irr-l1"></label><div class="irr-u"><input id="irr-lo" inputmode="decimal" autocomplete="off"><span>% ต่อเดือน</span></div></div>'
+        +'<div><label for="irr-hi" id="irr-l2"></label><div class="irr-u"><input id="irr-hi" inputmode="decimal" autocomplete="off"><span>% ต่อเดือน</span></div></div>'
+        +'<div class="w2"><label for="irr-half">เศษเดือนไม่เกินกี่วัน คิดครึ่งเดือน</label><div class="irr-u"><input id="irr-half" inputmode="numeric" autocomplete="off"><span>วัน</span></div></div></div>'
+        +'<div class="irr-ex" id="irr-ex" aria-live="polite"></div>'
+        +'<button type="button" class="irr-btn" id="irr-save">บันทึกอัตรานี้</button><button type="button" class="irr-btn sec" id="irr-def">กลับเป็นค่าเดิม (0.50% / 1% · แบ่งที่ 5,000 · 15 วัน)</button>'
+        +'<div class="irr-msg" id="irr-msg" role="status"></div></div></div>';
+      document.body.appendChild(ov);
+      ov.addEventListener('click',function(e){ if(e.target===ov||e.target.closest('.cv-x')){ ov.classList.remove('on'); document.documentElement.style.overflow=''; } });
+      ['irr-cut','irr-lo','irr-hi','irr-half'].forEach(function(i){ $(i).addEventListener('input',function(){ $('irr-msg').textContent=''; rPrev(); }); });
+      $('irr-save').onclick=function(){ var o=rRead(); if(!rOk(o)) return;
+        if(!confirm('เปลี่ยนอัตราดอกเบี้ยเป็น\nยอด 1–'+n2(o.cut)+' บาท: '+o.lo+'% ต่อเดือน\nยอดเกิน '+n2(o.cut)+' บาท: '+o.hi+'% ต่อเดือน\nเศษไม่เกิน '+Math.round(o.half)+' วัน คิดครึ่งเดือน\n\nดอกของตั๋วออนไลน์ทุกใบจะคิดตามอัตรานี้ (ทุกเครื่อง)')) return;
+        o.u=Date.now(); rSet(o); rSave(); rPush(); rPrev(); $('irr-msg').textContent='บันทึกแล้ว · ดอกของตั๋วออนไลน์คิดตามอัตรานี้'; };
+      $('irr-def').onclick=function(){ $('irr-cut').value=n2(RDEF.cut); $('irr-lo').value=RDEF.lo; $('irr-hi').value=RDEF.hi; $('irr-half').value=RDEF.half; rPrev(); $('irr-msg').textContent='ใส่ค่าเดิมให้แล้ว — กด "บันทึกอัตรานี้" เพื่อใช้'; };
+    }
+    $('irr-msg').textContent=''; rFill(); ov.classList.add('on'); document.documentElement.style.overflow='hidden'; rSync();
+    if(RC.denied) rChip('☁ ซิงก์ไม่ได้ (เก็บในเครื่องนี้)','er'); else if(RC.on) rChip('☁ ซิงก์แล้ว','ok'); }
+  window.irRateOpen=rOpen;
+  function rMenu(){ if($('irr-menu')) return; var b=document.querySelector('#app-sidebar .sb-item[onclick*="holidayOpen"]'); if(!b) return;
+    var n=b.cloneNode(true); n.id='irr-menu'; n.setAttribute('onclick','sbClose();irRateOpen()'); var ic=n.querySelector('.sb-ic'); if(ic){ ic.style.setProperty('--c','#EAB308'); ic.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>'; }
+    [].slice.call(n.childNodes).forEach(function(c){ if(c!==ic) n.removeChild(c); }); n.appendChild(document.createTextNode(' กำหนดอัตราดอกเบี้ย'));
+    b.parentNode.insertBefore(n,b.nextSibling); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',rMenu); else rMenu(); setTimeout(rMenu,1200);
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ var rv=$('irr-modal'); if(rv&&rv.classList.contains('on')){ rv.classList.remove('on'); document.documentElement.style.overflow=''; } var ov=$('ir-modal'); if(ov&&ov.classList.contains('on')){ ov.classList.remove('on'); document.documentElement.style.overflow=''; } } });
   /* เมนู ☰: ต่อจาก "ค้นหาตั๋ว" */
   function addMenu(){ if($('ir-menu')) return; var b=document.querySelector('.sb-item[onclick*="openGlobalSearch"]'); if(!b) return;
     var n=b.cloneNode(true); n.id='ir-menu'; n.setAttribute('onclick','sbClose();irOpen()'); var ic=n.querySelector('.sb-ic'); if(ic){ ic.style.setProperty('--c','#F59E0B'); ic.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>'; }

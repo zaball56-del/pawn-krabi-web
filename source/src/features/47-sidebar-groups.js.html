@@ -36,8 +36,16 @@
     var ver=sb.querySelector('.sb-ver');
     if(ver) sb.insertBefore(frag,ver); else sb.appendChild(frag);
   }
-  function go(){ try{ build(); }catch(e){} }
-  setTimeout(go,1500); setTimeout(go,4000);
+  /* ลำดับปุ่มที่ผู้ใช้กำหนด (2 ธ.ค. 69): ปุ่มที่โมดูลอื่นเพิ่มทีหลัง ย้ายไปต่อท้ายปุ่มที่กำหนด (ย้ายไปกลุ่มเดียวกันด้วย)
+     ตั๋วออนไลน์ → ต่อจากบัญชีรายวันเขียนตั๋ว · เบิก-คืนทรัพย์จำนำ → ต่อจากตั๋วออนไลน์
+     นำเข้าข้อมูลดิบ → ต่อจากทะเบียนทรัพย์รับจำนำ · กำหนดอัตราดอกเบี้ย → ต่อจากปฏิทินวันหยุด */
+  var ORDER=[['#ol-menu','[data-page="tkw"]'],['[onclick*="openCustodyModal"]','#ol-menu'],['#rb-sb','[onclick*="centralOpen"]'],['#irr-menu','[onclick*="holidayOpen"]']];
+  function place(){ var sb=document.getElementById('app-sidebar'); if(!sb) return;
+    ORDER.forEach(function(o){ var b=sb.querySelector('.sb-item'+o[0]), a=sb.querySelector('.sb-item'+o[1]); if(!b||!a||a.nextSibling===b) return; a.parentNode.insertBefore(b,a.nextSibling); });
+    [].forEach.call(sb.querySelectorAll('.sb-gw'),function(w){ var n=w.querySelector('.sb-grp .n'), body=w.querySelector('.sb-gb'); if(n&&body) n.textContent=[].filter.call(body.querySelectorAll('.sb-item'),function(b){ return b.style.display!=='none'; }).length; }); }
+  function go(){ try{ build(); }catch(e){} try{ place(); }catch(e){} }
+  window.sbPlace=place;
+  setTimeout(go,1500); setTimeout(go,2500); setTimeout(go,4000);
   var o=window.sbToggle; if(typeof o==='function'){ window.sbToggle=function(){ go(); return o.apply(this,arguments); }; }
 })();
 </script>
