@@ -13405,10 +13405,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน b1facc0be49b และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน 798d721f802a และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='b1facc0be49b'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='798d721f802a'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
@@ -14203,6 +14203,7 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
 #irr-modal .irr-note{font-size:12.5px;color:#6B6658;line-height:1.5;margin-top:10px}
 #irr-modal .irr-sel{width:100%;box-sizing:border-box;height:48px;border:1.5px solid #D9D2BE;border-radius:12px;padding:0 36px 0 12px;font:800 17px Sarabun,sans-serif;color:#14213D;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238A8474' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;-webkit-appearance:none;appearance:none;cursor:pointer}
 #irr-modal .irr-sel:focus{outline:none;border-color:#2C5BA8;box-shadow:0 0 0 3px rgba(44,91,168,.18)}
+#irr-modal .irr-ty{display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:8px}
 #irr-modal .irr-my small{display:block;font-size:12.5px;font-weight:700;color:#6B6658;margin:2px 0 5px}#irr-modal .irr-my .pr{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:8px;margin-bottom:8px}
 #irr-modal .irr-sm{display:block;font-size:12.5px;color:#6B6658;margin:-2px 0 8px}
 #irr-modal .irr-rows{background:#fff;border:1.5px solid #E4DDCB;border-radius:16px;overflow:hidden}
@@ -14473,17 +14474,17 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
     $('irr-h').textContent=PE.isNew?'เพิ่มช่วงลดดอกเบี้ย':'แก้ไขช่วงลดดอกเบี้ย'; render(); try{ $('irr-modal').querySelector('.cv-pn').scrollTop=0; }catch(e){} }
   function pBack(){ PE=null; $('irr-h').textContent='กำหนดอัตราดอกเบี้ย'; render(); }
   function moOpts(sel){ return MF.map(function(n,i){ return '<option value="'+(i+1)+'"'+(i+1===sel?' selected':'')+'>'+n+'</option>'; }).join(''); }
-  function yOpts(sel){ var y0=+todayK().slice(0,4), h=''; for(var y=y0-2;y<=y0+3;y++) h+='<option value="'+y+'"'+(y===sel?' selected':'')+'>'+(y+543)+'</option>'; return h; }
+  function yOpts(sel){ var y0=+todayK().slice(0,4), a=Math.min(y0-5,sel||y0), b=Math.max(y0+5,sel||y0), h=''; for(var y=a;y<=b;y++) h+='<option value="'+y+'"'+(y===sel?' selected':'')+'>'+(y+543)+'</option>'; return h; }   /* 5 ปีก่อน–5 ปีหน้า + ปีของช่วงลดเสมอ (ผู้ใช้ถาม 2 ธ.ค. 69) */
   function rowsH(){ return PE.rows.map(function(r,i){ return '<div class="irr-r" data-i="'+i+'"><input class="mn" inputmode="numeric" autocomplete="off" aria-label="ยอดตั้งแต่ แถว '+(i+1)+'" value="'+(r.min!==''&&r.min!=null?n2(r.min):'')+'"><span class="ds">–</span>'
       +'<input class="mx" inputmode="numeric" autocomplete="off" aria-label="ยอดถึง แถว '+(i+1)+'" value="'+(r.max!==''&&r.max!=null?n2(r.max):'')+'">'
       +'<div class="rt'+(+r.rate===0&&r.rate!==''?' free':'')+'"><input class="rr" inputmode="decimal" autocomplete="off" aria-label="ดอกต่อเดือน แถว '+(i+1)+'" value="'+(r.rate===''?'':r.rate)+'"><i>'+(+r.rate===0&&r.rate!==''?'% ฟรี':'%')+'</i></div>'
       +'<button type="button" class="dl" aria-label="ลบแถว '+(i+1)+'"'+(PE.rows.length<2?' disabled':'')+'>×</button></div>'; }).join(''); }
   function pView(){ var b=$('irr-body'), f=PE.mFrom.split('-'), e=PE.mTo.split('-');
     b.innerHTML='<div class="irr-ed"><div class="irr-L"><button type="button" class="irr-bk" id="irr-pback">‹ กลับไปรายการช่วงลด</button>'
-      +'<div class="irr-q"><label for="irr-pre">แบบที่หน่วยงานสั่ง</label><select id="irr-pre" class="irr-sel"><option value="0">กำหนดเอง</option>'+PRESETS.map(function(p){ return '<option value="'+p[0]+'">'+p[1]+'</option>'; }).join('')+'</select></div>'
+      +'<div class="irr-q"><label for="irr-pty">แบบที่หน่วยงานสั่ง</label><div class="irr-ty"><select id="irr-pty" class="irr-sel" aria-label="แบบ"><option value="free">ฟรีดอก</option><option value="custom">กำหนดเอง</option></select><select id="irr-pnm" class="irr-sel" aria-label="จำนวนเดือน">'+(function(){ var h=''; for(var i=1;i<=24;i++) h+='<option value="'+i+'">'+i+' เดือน</option>'; return h; })()+'</select></div></div>'
       +'<div class="irr-q"><label>ลดดอกเดือน</label><div class="irr-my"><small>ตั้งแต่</small><div class="pr"><select id="irr-mf" class="irr-sel" aria-label="เดือนเริ่ม">'+moOpts(+f[1])+'</select><select id="irr-yf" class="irr-sel" aria-label="ปีเริ่ม">'+yOpts(+f[0])+'</select></div>'
       +'<small>ถึง</small><div class="pr"><select id="irr-mt" class="irr-sel" aria-label="เดือนสุดท้าย">'+moOpts(+e[1])+'</select><select id="irr-yt" class="irr-sel" aria-label="ปีสุดท้าย">'+yOpts(+e[0])+'</select></div></div>'
-      +'<div class="irr-note">ดอกงวดที่ครบรอบในเดือนเหล่านี้ได้ลด · งวดเดือนอื่นคิดอัตราปกติ · เลือก "ฟรี N เดือน" ระบบเริ่มนับจากเดือนถัดจากวันที่ออกตั๋วให้เอง</div></div>'
+      +'<div class="irr-note">ดอกงวดที่ครบรอบในเดือนเหล่านี้ได้ลด · งวดเดือนอื่นคิดอัตราปกติ · เลือก "ฟรีดอก" ระบบเริ่มนับจากเดือนถัดจากวันที่ออกตั๋วให้เอง</div></div>'
       +'<div class="irr-q"><label>ยอดเงินและอัตราช่วงลด</label><small class="irr-sm">ใส่ 0% = ฟรีดอก · ยอดที่ไม่อยู่ในตาราง คิดอัตราปกติ</small>'
       +'<div class="irr-rows"><div class="irr-rh"><span>ยอดตั้งแต่</span><span></span><span>ถึง (บาท)</span><span>ดอก/เดือน</span><span></span></div><div id="irr-rl"></div><button type="button" class="irr-ra" id="irr-ra">+ เพิ่มแถวยอดเงิน</button></div></div>'
       +'<div class="irr-q"><label>ใช้กับตั๋วใหม่/ตั๋วต่อดอกที่ออกระหว่าง</label><div class="irr-dd"><div><input id="irr-pf" type="date" aria-label="ตั้งแต่วันที่"></div><b>ถึง</b><div><input id="irr-pt" type="date" aria-label="ถึงวันที่"></div></div></div>'
@@ -14494,21 +14495,26 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
     $('irr-pback').onclick=pBack; $('irr-psave').onclick=pSave; if($('irr-pdel')) $('irr-pdel').onclick=pDel;
     /* ฟรี N เดือน: เริ่มนับจากเดือนถัดจากวันที่ออกตั๋ว "ตั้งแต่" (งวดแรกของตั๋วครบรอบเดือนถัดไป · ผู้ใช้เลือกแบบ ข. 2 ธ.ค. 69) */
     function preApply(n){ var f=($('irr-pf').value||PE.from||todayK()).slice(0,7); PE.mFrom=ymAdd(f,1); PE.mTo=ymAdd(PE.mFrom,n-1); }
-    $('irr-pre').onchange=function(){ var n=+this.value; if(!n) return; preApply(n); PE.rows.forEach(function(r){ r.rate=0; }); pSetMY(); $('irr-rl').innerHTML=rowsH(); pUpd(); };
+    /* แบบที่หน่วยงานสั่ง: ช่องแบบ (ฟรีดอก/กำหนดเอง) + ช่องจำนวนเดือน แยกกัน (ผู้ใช้ขอ 2 ธ.ค. 69) */
+    function isFree(){ return $('irr-pty').value==='free'; }
+    function tyShow(){ $('irr-pnm').style.display=isFree()?'':'none'; }
+    $('irr-pty').onchange=function(){ if(isFree()){ preApply(+$('irr-pnm').value); PE.rows.forEach(function(r){ r.rate=0; }); pSetMY(); $('irr-rl').innerHTML=rowsH(); } tyShow(); pUpd(); };
+    $('irr-pnm').onchange=function(){ if(!isFree()) return; preApply(+this.value); pSetMY(); pUpd(); };
     ['irr-mf','irr-yf','irr-mt','irr-yt'].forEach(function(i){ $(i).onchange=function(){ var keep=PE.mFrom!==$('irr-yf').value+'-'+('0'+$('irr-mf').value).slice(-2)&&(i==='irr-mf'||i==='irr-yf'), n=ymN(PE.mFrom,PE.mTo);
-      PE.mFrom=$('irr-yf').value+'-'+('0'+$('irr-mf').value).slice(-2); if(keep&&n>0) PE.mTo=ymAdd(PE.mFrom,n-1); else PE.mTo=$('irr-yt').value+'-'+('0'+$('irr-mt').value).slice(-2); pSetMY(); pUpd(); }; });
+      PE.mFrom=$('irr-yf').value+'-'+('0'+$('irr-mf').value).slice(-2); if(keep&&n>0) PE.mTo=ymAdd(PE.mFrom,n-1); else PE.mTo=$('irr-yt').value+'-'+('0'+$('irr-mt').value).slice(-2); pSetMY(); var nn=ymN(PE.mFrom,PE.mTo); if(nn>=1&&nn<=24) $('irr-pnm').value=String(nn); pUpd(); }; });
     $('irr-ra').onclick=function(){ var last=PE.rows[PE.rows.length-1], mn=last&&+last.max>0?+last.max+1:1; PE.rows.push({min:mn,max:Math.max(mn,100000),rate:0}); $('irr-rl').innerHTML=rowsH(); pUpd(); try{ $('irr-rl').lastChild.querySelector('.mx').focus(); }catch(e){} };
     $('irr-rl').addEventListener('input',function(ev){ var row=ev.target.closest('.irr-r'); if(!row) return; var r=PE.rows[+row.getAttribute('data-i')], t=ev.target;
       if(t.classList.contains('mn')) r.min=t.value.trim()===''?'':num(t.value); else if(t.classList.contains('mx')) r.max=t.value.trim()===''?'':num(t.value);
       else if(t.classList.contains('rr')){ r.rate=t.value.trim()===''?'':parseFloat(t.value); var w=t.parentNode, fr=+r.rate===0&&r.rate!==''; w.classList.toggle('free',fr); w.querySelector('i').textContent=fr?'% ฟรี':'%'; }
-      $('irr-pre').value='0'; pUpd(); });
+      if(t.classList.contains('rr')&&r.rate!==''&&+r.rate!==0&&isFree()){ $('irr-pty').value='custom'; tyShow(); } pUpd(); });
     $('irr-rl').addEventListener('change',function(ev){ var t=ev.target; if((t.classList.contains('mn')||t.classList.contains('mx'))&&t.value.trim()!=='') t.value=n2(num(t.value)); });   /* ใส่ลูกน้ำเมื่อกรอกเสร็จ */
     $('irr-rl').addEventListener('click',function(ev){ var d=ev.target.closest('.dl'); if(!d||d.disabled) return; PE.rows.splice(+d.parentNode.getAttribute('data-i'),1); $('irr-rl').innerHTML=rowsH(); pUpd(); });
     ['irr-pn','irr-pf','irr-pt'].forEach(function(i){ $(i).addEventListener('input',pUpd); $(i).addEventListener('change',pUpd); });
-    $('irr-pf').addEventListener('change',function(){ var n=+$('irr-pre').value; if(n){ preApply(n); pSetMY(); pUpd(); } });
+    $('irr-pf').addEventListener('change',function(){ if(isFree()){ preApply(+$('irr-pnm').value); pSetMY(); pUpd(); } });
+    tyShow();
     pUpd(); }
   function pSetMY(){ var f=PE.mFrom.split('-'), e=PE.mTo.split('-'); $('irr-mf').value=+f[1]; $('irr-yf').value=+f[0]; $('irr-mt').value=+e[1]; $('irr-yt').value=+e[0]; }
-  function pSync(){ var n=ymN(PE.mFrom,PE.mTo), pre=PRESETS.some(function(p){ return p[0]===n; })&&allFree({rows:PE.rows.map(function(r){ return {rate:r.rate===''?1:r.rate}; })}); $('irr-pre').value=pre?String(n):'0'; }
+  function pSync(){ var n=ymN(PE.mFrom,PE.mTo), fr=allFree({rows:PE.rows.map(function(r){ return {rate:r.rate===''?1:r.rate}; })}); $('irr-pty').value=fr?'free':'custom'; $('irr-pnm').value=String(Math.max(1,Math.min(24,n))); }
   function pRead(){ return {id:PE.id,name:$('irr-pn').value.trim(),from:$('irr-pf').value,to:$('irr-pt').value,mFrom:PE.mFrom,mTo:PE.mTo,rows:PE.rows.map(function(r){ return {min:r.min,max:r.max,rate:r.rate}; })}; }
   function ovl(a,b){ return a.some(function(r){ return b.some(function(q){ return r.min<=q.max&&q.min<=r.max; }); }); }
   function pClash(x){ var c=null; (RT.promos||[]).forEach(function(y){ if(c||y.id===x.id) return; if(x.from<=y.to&&y.from<=x.to&&ovl(x.rows,y.rows)) c=y; }); return c; }
