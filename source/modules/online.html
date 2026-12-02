@@ -225,7 +225,7 @@
   function refreshGot(){ var dw=$('ol-dw'), d=$('ol-d').value, a=num($('ol-a').value), gw=$('ol-gdw');
     if(dw.style.display==='none'&&d){ gw.style.display=''; $('ol-gd').textContent=dth(d); } else { gw.style.display='none'; if(!d&&dw.style.display==='none'&&$('ol-t').value.trim()&&!lastFill) dw.style.display=''; }
     if(d&&d>today()){ $('ol-gi').textContent='⚠ วันออกตั๋ว '+dth(d)+' เกินวันนี้ — ตรวจวันที่'; return; }   /* แก้บั๊ค 2 ธ.ค. 69 */
-    var r=(a>0&&d)?window.irInterest(a,d,today()):null; $('ol-gi').textContent=r?('ดอก ณ '+dth(today()).replace(/ \d+$/,'')+' '+f2(r.interest)+' ('+f0(r.months)+' เดือน'+(r.grace?' · ตรงวันหยุด':'')+') · แตะตัวเลขเพื่อแก้'):''; }
+    var r=(a>0&&d)?window.irInterest(a,d,today()):null; $('ol-gi').textContent=r?('ดอก ณ '+dth(today()).replace(/ \d+$/,'')+' '+f2(r.interest)+' ('+f0(r.months)+' เดือน'+(r.grace?' · ตรงวันหยุด':'')+(r.promo?' · '+r.promo:'')+') · แตะตัวเลขเพื่อแก้'):''; }
   /* แถบ "กำลังคีย์ให้" + สถานะเลขบัตร + ป้ายปุ่มบันทึก (ใบที่ N) */
   function whoUpd(){ var el=$('ol-id'); if(!el) return; var p=idClean(el.value), st=$('ol-idst'), w=$('ol-who'), sv=$('ol-save'), ok=p.length===13&&idOk(p);
     st.className='idst '+(ok?'ok':(p.length===13?'bad':'n')); st.textContent=ok?'✓ ถูกต้อง':(p.length===13?'เลขไม่ถูกต้อง':(p.length?p.length+'/13 หลัก':''));
@@ -274,7 +274,7 @@
     else p='<span class="ol-pl act">ใช้อยู่</span>';
     if(st.dup) p+='<span class="ol-pl dup">คีย์ซ้ำ</span>';
     return '<button type="button" class="ol-row'+(st.act?'':' off')+'"'+da+' aria-label="แก้ไขตั๋ว '+esc(x.t)+'">'
-      +'<span class="l"><b>'+esc(x.t)+'</b><i> / '+esc(x.b||'-')+'</i><span class="sm">'+(x.d?'ออกตั๋ว '+dth(x.d)+(st.r?' · '+f0(st.r.months)+' เดือน'+(st.r.grace?' (ตรงวันหยุด)':''):''):'ยังไม่ใส่วันออกตั๋ว')+'</span><span class="ps">'+p+'</span></span>'
+      +'<span class="l"><b>'+esc(x.t)+'</b><i> / '+esc(x.b||'-')+'</i><span class="sm">'+(x.d?'ออกตั๋ว '+dth(x.d)+(st.r?' · '+f0(st.r.months)+' เดือน'+(st.r.grace?' (ตรงวันหยุด)':'')+(st.r.promo?' · '+esc(st.r.promo):''):''):'ยังไม่ใส่วันออกตั๋ว')+'</span><span class="ps">'+p+'</span></span>'
       +'<span class="r"><b>'+f0(x.a)+'</b>'+(st.r?'<span class="i">ดอก <b>'+f2(st.r.interest)+'</b></span>':'<span class="sm">เงินต้น</span>')+'</span>'
       +'<span class="go" aria-hidden="true">›</span></button>'; }
   function bindRows(host){ [].forEach.call(host.querySelectorAll('.ol-row'),function(b){ b.onclick=function(){ sheet(b.getAttribute('data-k'),b.getAttribute('data-id')); }; }); }
@@ -382,7 +382,7 @@
   function match(){ IDX=null; var want=num($('ol-x').value), pay=$('ol-xd').value||today(), host=$('ol-res');
     if(!(want>0)){ host.innerHTML='<div class="ol-none">ใส่ยอดที่ลูกค้าโอน</div>'; return; }
     var noD=all().filter(function(o){ return !o.x.d&&!o.x.cx; }).length;
-    var L=all().filter(function(o){ return !o.x.cx&&o.x.d&&o.x.d<=pay; }).map(function(o){ var fw=follow(o.x,pay); if(!fw) return null; var x=fw.x, r=window.irInterest(x.a,x.d,pay); return r?{x:x,via:fw.via,i:r.interest,mo:r.months,red:Math.round((x.a+r.interest)*100)/100,g:r.grace}:null; }).filter(Boolean);
+    var L=all().filter(function(o){ return !o.x.cx&&o.x.d&&o.x.d<=pay; }).map(function(o){ var fw=follow(o.x,pay); if(!fw) return null; var x=fw.x, r=window.irInterest(x.a,x.d,pay); return r?{x:x,via:fw.via,i:r.interest,mo:r.months,red:Math.round((x.a+r.interest)*100)/100,g:r.grace,pr:r.promo}:null; }).filter(Boolean);
     var hits=[], tol=0.005, byAll={}, noDP={};
     L.forEach(function(o){ if(o.x.pid) (byAll[o.x.pid]=byAll[o.x.pid]||[]).push(o); });
     all().forEach(function(o){ if(!o.x.d&&!o.x.cx&&o.x.pid) noDP[o.x.pid]=(noDP[o.x.pid]||0)+1; });
@@ -411,7 +411,7 @@
       return h+others(list)+'</div>'; }
     function groups(arr){ var g={}, ord=[]; arr.forEach(function(hh,i){ var q=hh.items[0].x.pid||('_'+i); if(!g[q]){ g[q]=[]; ord.push(q); } g[q].push(hh); }); return ord.map(function(q){ return g[q]; }); }
     /* ใบอื่นของลูกค้ารายเดียวกัน (เลขบัตรเดียวกัน) + ยอดรวมทุกใบ (ผู้ใช้ขอ 1 ธ.ค. 69) */
-    function row(o,sub){ return '<tr><td><b>'+esc(o.x.t)+'</b> / '+esc(o.x.b||'-')+'<span class="sm">'+(o.via?'ตั๋วใหม่จาก '+esc(o.via)+' · ':'')+'ออกตั๋ว '+dth(o.x.d)+' · '+f0(o.mo)+' ด.'+(o.g?' (ตรงวันหยุด ไม่คิดเพิ่ม)':'')+'</span></td><td>'+f0(o.x.a)+'<span class="sm">ยอดเงิน</span></td><td><b>'+f2(o.i)+'</b><span class="sm">'+(sub||'ดอกเบี้ย')+'</span></td></tr>'; }
+    function row(o,sub){ return '<tr><td><b>'+esc(o.x.t)+'</b> / '+esc(o.x.b||'-')+'<span class="sm">'+(o.via?'ตั๋วใหม่จาก '+esc(o.via)+' · ':'')+'ออกตั๋ว '+dth(o.x.d)+' · '+f0(o.mo)+' ด.'+(o.g?' (ตรงวันหยุด ไม่คิดเพิ่ม)':'')+(o.pr?' · '+esc(o.pr):'')+'</span></td><td>'+f0(o.x.a)+'<span class="sm">ยอดเงิน</span></td><td><b>'+f2(o.i)+'</b><span class="sm">'+(sub||'ดอกเบี้ย')+'</span></td></tr>'; }
     function others(list){ var p=list[0].items[0].x.pid; if(!p) return ''; var all1=byAll[p]||[], rest=all1.filter(function(o){ return !list.some(function(hh){ return hh.items.indexOf(o)>=0; }); });
       var nx=(noDP[p]||0), h='';
       if(rest.length) h+='<details class="ol-oth"><summary>ดูอีก '+rest.length+' ใบของลูกค้ารายนี้ ›</summary><div class="ol-wrap"><table><tbody>'+rest.map(function(o){ return row(o); }).join('')+'</tbody></table></div></details>';

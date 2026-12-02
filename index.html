@@ -13382,10 +13382,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน 366cc5abd114 และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน 916095aabfd1 และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='366cc5abd114'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='916095aabfd1'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
@@ -14114,20 +14114,72 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
 #ir-modal .ir-h{margin:16px 0 4px;font-size:14px;font-weight:800}
 #ir-modal .ir-none{padding:14px 0;color:#6B6658;font-size:13.5px}
 #ir-modal .ir-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-#irr-modal .irr-p{margin:0 0 12px;font-size:13.5px;color:#6B6658;line-height:1.5}
-#irr-modal .irr-cl{display:inline-block;font-size:12px;font-weight:700;color:#6B6658}#irr-modal .irr-cl.ok{color:#2F7A52}#irr-modal .irr-cl.er{color:#B45309}
-#irr-modal .irr-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}#irr-modal .irr-g .w2{grid-column:1 / -1}
-#irr-modal label{display:block;font-size:13px;font-weight:700;color:#4A4636;margin-bottom:5px}
-#irr-modal input{width:100%;box-sizing:border-box;height:48px;border:1.5px solid #D9D2BE;border-radius:12px;padding:0 12px;font:800 20px Sarabun,sans-serif;color:#14213D;background:#fff}
+/* หน้ากำหนดอัตราดอกเบี้ย (ออกแบบใหม่ 2 ธ.ค. 69: ดูง่าย กดน้อย) */
+#irr-modal .cv-sec{padding-top:12px}
+#irr-modal .irr-hero{border-radius:18px;background:#14213D;color:#F6F2E8;padding:14px 16px 12px;margin-bottom:14px}
+#irr-modal .irr-hero .k{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#C9C3B3;font-weight:700}
+#irr-modal .irr-hero .k span{font-weight:600;font-size:11.5px}
+#irr-modal .irr-tiers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+#irr-modal .irr-tiers div{background:rgba(255,255,255,.08);border-radius:12px;padding:9px 11px}
+#irr-modal .irr-tiers small{display:block;font-size:12px;color:#C9C3B3}
+#irr-modal .irr-tiers b{font-size:22px;font-weight:800;letter-spacing:-.01em}#irr-modal .irr-tiers i{font-style:normal;font-size:12px;color:#C9C3B3;margin-left:3px}
+#irr-modal .irr-tiers .pz{display:block;margin-top:3px;font-size:12px;font-weight:800;color:#E8C872}
+#irr-modal .irr-hero .ft{margin-top:9px;font-size:12px;color:#C9C3B3;line-height:1.45}
+#irr-modal .irr-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:14px;background:#EFEADF;margin-bottom:14px}
+#irr-modal .irr-tabs button{height:42px;border:0;border-radius:11px;background:none;font:800 14px Sarabun,sans-serif;color:#6B6658;cursor:pointer}
+#irr-modal .irr-tabs button.on{background:#fff;color:#14213D;box-shadow:0 1px 3px rgba(20,33,61,.12)}
+#irr-modal .irr-tabs em{font-style:normal;font-size:11.5px;margin-left:4px;padding:0 6px;border-radius:99px;background:#E8C872;color:#14213D}
+#irr-modal label{display:block;font-size:13px;font-weight:700;color:#4A4636;margin:0 0 6px}
+#irr-modal input{width:100%;box-sizing:border-box;height:48px;border:1.5px solid #D9D2BE;border-radius:12px;padding:0 12px;font:800 19px Sarabun,sans-serif;color:#14213D;background:#fff}
+#irr-modal input[type=date]{font-size:16px;font-weight:700}
 #irr-modal input:focus{outline:none;border-color:#2C5BA8;box-shadow:0 0 0 3px rgba(44,91,168,.18)}
+#irr-modal .irr-btn{display:block;width:100%;height:52px;border:0;border-radius:14px;background:#14213D;color:#F6F2E8;font:800 16px Sarabun,sans-serif;cursor:pointer}
+#irr-modal .irr-btn:disabled{background:#CFC8B5;color:#6B6658;cursor:default}
+#irr-modal .irr-btn.sec{margin-top:8px;height:44px;background:#fff;color:#14213D;border:1.5px solid #D9D2BE;font-size:14.5px}
+#irr-modal .irr-btn.dng{margin-top:8px;height:44px;background:#fff;color:#B42318;border:1.5px solid #F3C4BE;font-size:14px}
+#irr-modal .irr-msg{margin-top:10px;font-size:13.5px;font-weight:700;color:#2F7A52;min-height:1em}
+#irr-modal .irr-cl{font-size:12px;font-weight:700;color:#6B6658}#irr-modal .irr-cl.ok{color:#2F7A52}#irr-modal .irr-cl.er{color:#B45309}
+#irr-modal .irr-add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:54px;border:0;border-radius:16px;background:#E8C872;color:#14213D;font:800 16px Sarabun,sans-serif;cursor:pointer;margin-bottom:14px}
+#irr-modal .irr-add span{font-size:22px;line-height:1}
+#irr-modal .irr-grp{margin:2px 0 8px;font-size:13px;font-weight:800;color:#6B6658}
+#irr-modal .irr-pc{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid #E4DDCB;border-radius:16px;padding:12px 14px;margin-bottom:10px;font:inherit;color:#14213D;cursor:pointer}
+#irr-modal .irr-pc.on{border-color:#E8C872;background:#FFFBEF}
+#irr-modal .irr-pc .t{display:flex;justify-content:space-between;align-items:center;gap:8px}#irr-modal .irr-pc .t b{font-size:16px}
+#irr-modal .irr-pc .t i{font-style:normal;font-size:18px;color:#B3AB97}
+#irr-modal .irr-pc .sm{display:block;margin-top:3px;font-size:12.5px;color:#6B6658;line-height:1.45}
+#irr-modal .tag{display:inline-block;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 9px;margin-right:6px;vertical-align:1px}#irr-modal .tag.on{background:#DCF2E4;color:#22603F}#irr-modal .tag.end{background:#ECE6D6;color:#6B6658}#irr-modal .tag.soon{background:#E3ECFA;color:#2C5BA8}
+#irr-modal .irr-tl{display:flex;gap:3px;margin-top:9px}
+#irr-modal .irr-tl span{flex:1;min-width:0;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;background:#EFEADF;color:#6B6658;white-space:nowrap;overflow:hidden}
+#irr-modal .irr-tl span.f{background:#CDEBD8;color:#1E5A3A}#irr-modal .irr-tl span.h{background:#FFE9A8;color:#6B4E00}#irr-modal .irr-tl span.rest{flex:1.6}
+#irr-modal .irr-none{padding:16px;border-radius:16px;background:#F4F1E8;font-size:14px;color:#6B6658;text-align:center;line-height:1.5}
+#irr-modal details.irr-old>summary{cursor:pointer;font-size:13px;font-weight:800;color:#6B6658;padding:6px 0;list-style:none}#irr-modal details.irr-old>summary::-webkit-details-marker{display:none}
+#irr-modal .irr-card{background:#fff;border:1.5px solid #E4DDCB;border-radius:16px;padding:14px;margin-bottom:12px}
+#irr-modal .irr-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;font-size:14.5px}
+#irr-modal .irr-row+.irr-row{border-top:1px solid #F0EBDF}#irr-modal .irr-row.st{display:block}#irr-modal .irr-row.st .sm{display:block;margin-top:2px}#irr-modal .irr-row b{font-size:17px}#irr-modal .irr-row .sm{font-size:12.5px;color:#6B6658}
+#irr-modal .irr-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}#irr-modal .irr-g .w2{grid-column:1 / -1}
 #irr-modal .irr-u{display:flex;align-items:center;gap:8px}#irr-modal .irr-u input{flex:1;min-width:0}#irr-modal .irr-u span{font-size:13px;color:#6B6658;white-space:nowrap}
 #irr-modal .irr-ex{margin:14px 0;padding:12px 14px;border-radius:14px;background:#F4F1E8;font-size:14px;font-variant-numeric:tabular-nums}
-#irr-modal .irr-ex>b{display:block;margin-bottom:6px;font-size:13px;color:#4A4636}#irr-modal .irr-ex div{display:flex;justify-content:space-between;padding:3px 0}
+#irr-modal .irr-ex>b{display:block;margin-bottom:6px;font-size:13px;color:#4A4636}#irr-modal .irr-ex div{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
 #irr-modal .irr-ex .hf{display:block;margin-top:6px;padding-top:8px;border-top:1px solid #E4DDCB;color:#6B6658;font-size:12.5px}#irr-modal .irr-ex .bad{color:#B45309;font-weight:700}
-#irr-modal .irr-btn{display:block;width:100%;height:50px;border:0;border-radius:14px;background:#14213D;color:#F6F2E8;font:800 16px Sarabun,sans-serif;cursor:pointer}
-#irr-modal .irr-btn:disabled{background:#CFC8B5;color:#6B6658;cursor:default}
-#irr-modal .irr-btn.sec{margin-top:8px;height:44px;background:#fff;color:#14213D;border:1.5px solid #D9D2BE;font-size:14px}
-#irr-modal .irr-msg{margin-top:10px;font-size:13.5px;font-weight:700;color:#2F7A52;min-height:1em}
+#irr-modal .irr-ex .tot{margin-top:4px;padding-top:7px;border-top:1px solid #E4DDCB;font-weight:800;font-size:16px}
+#irr-modal .irr-q{margin-bottom:16px}
+#irr-modal .irr-q>label{font-size:14px;color:#14213D;font-weight:800;margin-bottom:8px}
+#irr-modal .irr-chips{display:flex;flex-wrap:wrap;gap:8px}
+#irr-modal .irr-chips button{height:42px;padding:0 14px;border:1.5px solid #D9D2BE;border-radius:999px;background:#fff;font:700 14px Sarabun,sans-serif;color:#14213D;cursor:pointer}
+#irr-modal .irr-chips button.a{background:#14213D;border-color:#14213D;color:#F6F2E8}
+#irr-modal .irr-seg{display:flex;border:1.5px solid #D9D2BE;border-radius:12px;overflow:hidden}
+#irr-modal .irr-seg button{flex:1;min-width:0;height:46px;border:0;background:#fff;font:700 13.5px Sarabun,sans-serif;color:#14213D;cursor:pointer}
+#irr-modal .irr-seg button+button{border-left:1.5px solid #D9D2BE}#irr-modal .irr-seg button.a{background:#14213D;color:#F6F2E8}
+#irr-modal .irr-stp{display:flex;align-items:center;gap:10px}
+#irr-modal .irr-stp button{flex:none;width:48px;height:48px;border:1.5px solid #D9D2BE;border-radius:12px;background:#fff;font:800 22px Sarabun,sans-serif;color:#14213D;cursor:pointer}
+#irr-modal .irr-stp input{text-align:center}#irr-modal .irr-stp span{font-size:14px;color:#6B6658;white-space:nowrap}
+#irr-modal .irr-dd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}#irr-modal .irr-dd>div,#irr-modal .irr-g>div{min-width:0}#irr-modal input[type=date]{min-width:0;max-width:100%;padding:0 8px}#irr-modal .irr-dd small{display:block;font-size:12px;font-weight:700;color:#6B6658;margin-bottom:4px}
+#irr-modal .irr-sum{padding:12px 14px;border-radius:14px;background:#FFFBEF;border:1.5px solid #E8C872;font-size:14.5px;line-height:1.55;margin-bottom:12px}
+#irr-modal .irr-sum b{font-weight:800}#irr-modal .irr-sum.bad{background:#FFF4ED;border-color:#F3C4A8;color:#9A3412}
+#irr-modal .irr-bk{display:inline-flex;align-items:center;gap:6px;border:0;background:none;font:700 14px Sarabun,sans-serif;color:#2C5BA8;padding:0;margin-bottom:12px;cursor:pointer}
+#irr-modal .irr-note{font-size:12.5px;color:#6B6658;line-height:1.5;margin-top:10px}
+#irr-modal button:focus-visible{outline:3px solid #2C5BA8;outline-offset:2px}
+@media (max-width:360px){#irr-modal input[type=date]{font-size:14.5px}#irr-modal .irr-seg button{font-size:12.5px}#irr-modal .irr-tiers b{font-size:19px}#irr-modal .irr-tabs button{font-size:13px}}
 @media (max-width:640px){#ir-modal .ir-form{grid-template-columns:1fr 1fr}#ir-modal .ir-form>div:first-child{grid-column:1 / -1}#ir-modal .ir-go{grid-column:1 / -1}}
 </style>
 <script id="ir-js">
@@ -14149,9 +14201,15 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
   /* อัตราดอกเบี้ย (ผู้ใช้ขอปุ่มกำหนดเอง 2 ธ.ค. 69) — ค่าเริ่มต้น = กติกาเดิม ไม่เปลี่ยนผลถ้าไม่แก้
      cut = ยอดไม่เกินนี้ใช้ lo · เกินใช้ hi (ร้อยละต่อเดือน ทั้งยอด) · half = เศษไม่เกินกี่วันคิดครึ่งเดือน
      เก็บในเครื่อง (pawn_ir_rates_v1) + ซิงก์ทุกเครื่องผ่านเอกสารเดียวกับปฏิทินวันหยุด (tkw/holidays ฟิลด์ irRates · ใหม่กว่าชนะ) */
-  var RKEY='pawn_ir_rates_v1', RDEF={cut:5000,lo:0.5,hi:1,half:15,u:0}, RT=JSON.parse(JSON.stringify(RDEF));
+  var RKEY='pawn_ir_rates_v1', RDEF={cut:5000,lo:0.5,hi:1,half:15,u:0,promos:[]}, RT=JSON.parse(JSON.stringify(RDEF));
   function rOk(o){ return o&&typeof o==='object'&&+o.cut>0&&+o.lo>=0&&+o.lo<=10&&+o.hi>=0&&+o.hi<=10&&+o.half>=1&&+o.half<=29; }
-  function rSet(o){ RT={cut:+o.cut,lo:+o.lo,hi:+o.hi,half:Math.round(+o.half),u:+o.u||0}; }
+  /* ช่วงลดดอกเบี้ย (ผู้ใช้ 2 ธ.ค. 69): ใช้กับตั๋วใหม่/ตั๋วต่อดอกที่ "ออก" ระหว่าง from–to · tier lo=ยอดไม่เกินจุดแบ่ง hi=เกิน all=ทุกยอด
+     n เดือนแรกของตั๋วคิด rate% (0 = ฟรี) แล้วคิดอัตราปกติ · ช่วงลดไม่ซ้อนกัน (หน่วยงานสั่งทีละอย่าง) */
+  function pOk(x){ return x&&typeof x==='object'&&/^\d{4}-\d\d-\d\d$/.test(x.from)&&/^\d{4}-\d\d-\d\d$/.test(x.to)&&x.from<=x.to&&/^(lo|hi|all)$/.test(x.tier)&&+x.n>=1&&+x.n<=36&&+x.rate>=0&&+x.rate<=10; }
+  function pClean(a){ return (Array.isArray(a)?a:[]).filter(pOk).map(function(x){ return {id:String(x.id||('p'+Date.now().toString(36))),name:String(x.name||'').slice(0,60),from:x.from,to:x.to,tier:x.tier,n:Math.round(+x.n),rate:+x.rate}; }).sort(function(a,b){ return a.from<b.from?-1:a.from>b.from?1:0; }); }
+  function rSet(o){ RT={cut:+o.cut,lo:+o.lo,hi:+o.hi,half:Math.round(+o.half),u:+o.u||0,promos:pClean(o.promos!==undefined?o.promos:RT.promos)}; }
+  function tierHit(t,a){ return t==='all'||(t==='lo'?a<=RT.cut:a>RT.cut); }
+  function promoFor(a,startK){ var P=RT.promos||[]; for(var i=0;i<P.length;i++){ var x=P[i]; if(startK>=x.from&&startK<=x.to&&tierHit(x.tier,a)) return x; } return null; }
   try{ var _r=JSON.parse(localStorage.getItem(RKEY)||'null'); if(rOk(_r)) rSet(_r); }catch(e){}
   function rSave(){ try{ localStorage.setItem(RKEY,JSON.stringify(RT)); }catch(e){} }
   var RC={doc:null,started:false,tries:0,denied:false,on:false};
@@ -14163,12 +14221,12 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
     RC.started=true;
     try{ RC.doc=firebase.firestore().collection('tkw').doc('holidays');
       RC.doc.onSnapshot(function(snap){ var x=(snap.exists&&snap.data())||{}, c=null; try{ c=x.irRates?JSON.parse(x.irRates):null; }catch(e){}
-        if(rOk(c)&&(+c.u||0)>(RT.u||0)){ rSet(c); rSave(); if($('irr-modal')&&$('irr-modal').classList.contains('on')) rFill(); }
+        if(rOk(c)&&(+c.u||0)>(RT.u||0)){ rSet(c); rSave(); if($('irr-modal')&&$('irr-modal').classList.contains('on')){ hero(); if(!PE&&!BE) render(); } }
         else if(!RC.on&&RT.u&&(!c||(+c.u||0)<RT.u)) rPush();
-        RC.on=true; rChip('☁ ซิงก์แล้ว','ok'); },function(err){ if(err&&err.code==='permission-denied'){ RC.denied=true; rChip('☁ ซิงก์ไม่ได้ (เก็บในเครื่องนี้)','er'); } });
+        RC.on=true; rChip('☁ ซิงก์ทุกเครื่องแล้ว','ok'); },function(err){ if(err&&err.code==='permission-denied'){ RC.denied=true; rChip('☁ ซิงก์ไม่ได้ (เก็บในเครื่องนี้)','er'); } });
     }catch(e){} }
   setTimeout(rSync,2500);
-  window.irRates=function(){ return {cut:RT.cut,lo:RT.lo,hi:RT.hi,half:RT.half}; };
+  window.irRates=function(){ return {cut:RT.cut,lo:RT.lo,hi:RT.hi,half:RT.half,promos:JSON.parse(JSON.stringify(RT.promos||[]))}; };
   function rate(a){ return a<=RT.cut?RT.lo/100:RT.hi/100; }
   /* วันหยุดสำนักงาน (เสาร์-อาทิตย์ + วันหยุดราชการในปฏิทินวันหยุด): ถ้าครบรอบคิดดอกเพิ่ม (ครบ 15 วัน/ครบเดือน) ตรงวันหยุด แล้วลูกค้ามาวันทำการถัดไป (เช่น จันทร์)
      → คิดเท่ากับวันทำการก่อนหยุด (ผู้ใช้กำหนด 1 ธ.ค. 69) · มาหลังวันทำการแรกคิดตามจริง */
@@ -14180,7 +14238,9 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
     var m=mo.m, grace=0, L=dK(payK,-1);
     if(closed(L)){ var F=L; while(closed(F)) F=dK(F,-1);
       if(F>=startK){ var mL=months(startK,L), mF=months(startK,F); if(mL&&mF&&mL.m>mF.m){ grace=mL.m-mF.m; m=mo.m-grace; } } }
-    return {months:m,full:mo.full,rem:mo.rem,rate:rate(a),grace:grace,interest:Math.round(a*rate(a)*m*100)/100}; };
+    var pr=promoFor(a,startK), base=rate(a), pm=0, I;
+    if(pr){ pm=Math.min(m,pr.n); I=a*(pm*pr.rate/100+Math.max(0,m-pr.n)*base); } else I=a*base*m;
+    return {months:m,full:mo.full,rem:mo.rem,rate:base,grace:grace,promo:pr?(pr.name||'ช่วงลดดอกเบี้ย'):'',pm:pm,prate:pr?pr.rate:null,interest:Math.round(I*100)/100}; };
 
   /* ตั๋วที่ยังอยู่ ณ วันที่จ่าย: ข้อมูลดิบ (ยังไม่จบ) + ตั๋วใหม่ที่ออกในบัญชี/สธ.2 ที่ยังไม่มีรายการตามมา */
   function tickets(payK){
@@ -14255,40 +14315,150 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
     setTimeout(function(){ try{ $('ir-amt').focus(); }catch(e){} },40);
   }
   window.irOpen=open;
-  /* ===== หน้าต่าง "กำหนดอัตราดอกเบี้ย" ===== */
+  /* ===== หน้าต่าง "กำหนดอัตราดอกเบี้ย" (ออกแบบใหม่ 2 ธ.ค. 69) =====
+     บนสุด: ดอกเบี้ย ณ วันนี้ (อัตราปกติ + ช่วงลดที่ใช้อยู่) · แท็บ: ช่วงลดดอกเบี้ย | อัตราปกติ | ลองคิดดอก
+     ช่วงลด: ปุ่มลัด (ฟรี 1/2/3 เดือน · ลดเหลือ 0.25%) · ปุ่ม − + จำนวนเดือน · สรุปเป็นประโยค + ตัวอย่างก่อนบันทึก */
   function n2(v){ return Number(v).toLocaleString('th-TH',{maximumFractionDigits:2}); }
+  function pc(v){ return (+v===0?'ฟรี':n2(v)+'%'); }
+  function tierTxt(t){ return t==='all'?'ทุกยอด':(t==='lo'?'ยอด 1–'+n2(RT.cut):'ยอด '+n2(RT.cut+1)+'–100,000'); }
+  function todayK(){ try{ return String(currentDate); }catch(e){ return new Date().toISOString().slice(0,10); } }
+  function eom(k,add){ var p=String(k).split('-'), d=new Date(Date.UTC(+p[0],+p[1]-1+(add||0)+1,0)); return d.toISOString().slice(0,10); }
+  function pName(x){ return x.name||(+x.rate===0?'ฟรีดอก '+x.n+' เดือน':'ลดดอกเหลือ '+n2(x.rate)+'% '+x.n+' เดือน'); }
+  function baseOf(t){ return t==='hi'?RT.hi:(t==='lo'?RT.lo:null); }
+  var TAB='promo', PE=null, BE=false;
+  function commit(o,msgT){ o.u=Date.now(); rSet(o); rSave(); rPush(); hero(); var m=$('irr-msg'); if(m) m.textContent=msgT||''; }
+  function activeFor(t){ var k=todayK(), P=RT.promos||[]; for(var i=0;i<P.length;i++){ var x=P[i]; if(k>=x.from&&k<=x.to&&(x.tier==='all'||x.tier===t)) return x; } return null; }
+  function hero(){ var h=$('irr-hero'); if(!h) return; var a=activeFor('lo'), b=activeFor('hi');
+    h.innerHTML='<div class="k">ดอกเบี้ย ณ '+dth(todayK())+'<span id="irr-cl" class="irr-cl"></span></div><div class="irr-tiers">'
+      +'<div><small>ยอด 1–'+n2(RT.cut)+'</small><b>'+n2(RT.lo)+'%</b><i>/เดือน</i>'+(a?'<span class="pz">ตั๋วใหม่: '+esc(pName(a))+'</span>':'')+'</div>'
+      +'<div><small>ยอด '+n2(RT.cut+1)+'–100,000</small><b>'+n2(RT.hi)+'%</b><i>/เดือน</i>'+(b?'<span class="pz">ตั๋วใหม่: '+esc(pName(b))+'</span>':'')+'</div></div>'
+      +'<div class="ft">เศษ 1–'+RT.half+' วันคิดครึ่งเดือน · '+(RT.half+1)+' วันขึ้นไปคิด 1 เดือน · ครบรอบตรงวันหยุด มาวันทำการถัดไปไม่คิดเพิ่ม</div>';
+    if(RC.denied) rChip('☁ ซิงก์ไม่ได้ (เก็บในเครื่องนี้)','er'); else if(RC.on) rChip('☁ ซิงก์ทุกเครื่องแล้ว','ok'); else rChip('','');
+    var np=(RT.promos||[]).filter(function(x){ return todayK()<=x.to; }).length, tb=$('irr-tb-promo'); if(tb) tb.innerHTML='ช่วงลด'+(np?'<em>'+np+'</em>':''); }
+  function tl(x){ var base=baseOf(x.tier), h='<div class="irr-tl" aria-hidden="true">', c=+x.rate===0?'f':'h';
+    if(x.n<=6){ for(var i=1;i<=x.n;i++) h+='<span class="'+c+'">ด.'+i+' '+pc(x.rate)+'</span>'; }
+    else h+='<span class="'+c+'" style="flex:'+Math.min(x.n,8)+'">เดือน 1–'+x.n+' · '+pc(x.rate)+'</span>';
+    return h+'<span class="rest">ด.'+(x.n+1)+'+ '+(base!=null?n2(base)+'%':'ปกติ')+'</span></div>'; }
+  function pState(x){ var t=todayK(); return t<x.from?['soon','เริ่ม '+dth(x.from)]:(t>x.to?['end','หมดช่วงแล้ว']:['on','กำลังใช้']); }
+  function card(x){ var st=pState(x); return '<button type="button" class="irr-pc '+st[0]+'" data-id="'+esc(x.id)+'" aria-label="แก้ไข '+esc(pName(x))+'"><span class="t"><b>'+esc(pName(x))+'</b><i aria-hidden="true">›</i></span>'
+      +'<span class="sm"><span class="tag '+st[0]+'">'+st[1]+'</span>'+tierTxt(x.tier)+' · ตั๋วที่ออก '+dth(x.from)+' – '+dth(x.to)+'</span>'+tl(x)
+      +(st[0]==='end'?'<span class="sm">ตั๋วที่ออกในช่วงนั้นยังคิดตามช่วงลดนี้</span>':'')+'</button>'; }
+  function vPromo(){ var P=RT.promos||[], t=todayK(), now=P.filter(function(x){ return t>=x.from&&t<=x.to; }), soon=P.filter(function(x){ return t<x.from; }), old=P.filter(function(x){ return t>x.to; }).reverse();
+    var h='<button type="button" class="irr-add" id="irr-padd"><span aria-hidden="true">+</span>เพิ่มช่วงลดดอกเบี้ย</button>';
+    if(!P.length) h+='<div class="irr-none">ยังไม่มีช่วงลดดอกเบี้ย<br>ตอนนี้คิดอัตราปกติทุกใบ</div>';
+    if(now.length) h+='<div class="irr-grp">กำลังใช้</div>'+now.map(card).join('');
+    if(soon.length) h+='<div class="irr-grp">จะเริ่ม</div>'+soon.map(card).join('');
+    if(old.length) h+='<details class="irr-old"'+(now.length||soon.length?'':' open')+'><summary>หมดช่วงแล้ว ('+old.length+') ›</summary>'+old.map(card).join('')+'</details>';
+    return h+'<div class="irr-note">ช่วงลดใช้กับตั๋วใหม่และตั๋วต่อดอกที่ออกในช่วงวันที่ที่กำหนด พ้นจำนวนเดือนที่ลดแล้วคิดอัตราปกติ · ใช้ได้ทีละช่วง (วันที่ห้ามทับกัน)</div><div class="irr-msg" id="irr-msg" role="status"></div>'; }
+  function vBase(){ if(BE) return '<div class="irr-card"><div class="irr-g"><div class="w2"><label for="irr-cut">แบ่งยอดที่ (บาท)</label><input id="irr-cut" inputmode="decimal" autocomplete="off"></div>'
+      +'<div><label for="irr-lo" id="irr-l1"></label><div class="irr-u"><input id="irr-lo" inputmode="decimal" autocomplete="off"><span>%</span></div></div>'
+      +'<div><label for="irr-hi" id="irr-l2"></label><div class="irr-u"><input id="irr-hi" inputmode="decimal" autocomplete="off"><span>%</span></div></div>'
+      +'<div class="w2"><label for="irr-half">เศษไม่เกินกี่วัน คิดครึ่งเดือน</label><div class="irr-u"><input id="irr-half" inputmode="numeric" autocomplete="off"><span>วัน</span></div></div></div></div>'
+      +'<div class="irr-ex" id="irr-ex" aria-live="polite"></div><button type="button" class="irr-btn" id="irr-save">บันทึกอัตราปกติ</button><button type="button" class="irr-btn sec" id="irr-bx">ยกเลิก</button>'
+      +'<button type="button" class="irr-btn sec" id="irr-def">ใส่ค่าเดิม (0.50% / 1% · แบ่งที่ 5,000 · 15 วัน)</button><div class="irr-msg" id="irr-msg" role="status"></div>';
+    return '<div class="irr-card"><div class="irr-row"><span>ยอด 1–'+n2(RT.cut)+' บาท</span><b>'+n2(RT.lo)+'% <span class="sm">ต่อเดือน</span></b></div>'
+      +'<div class="irr-row"><span>ยอด '+n2(RT.cut+1)+'–100,000 บาท</span><b>'+n2(RT.hi)+'% <span class="sm">ต่อเดือน</span></b></div>'
+      +'<div class="irr-row st"><span>เศษเดือน</span><span class="sm">1–'+RT.half+' วัน = ครึ่งเดือน · '+(RT.half+1)+' วันขึ้นไป = 1 เดือน</span></div>'
+      +'<div class="irr-row st"><span>ครบรอบตรงวันหยุด</span><span class="sm">มาวันทำการถัดไป ไม่คิดเพิ่ม</span></div></div>'
+      +'<button type="button" class="irr-btn sec" id="irr-be">แก้อัตราปกติ</button><div class="irr-note">อัตราปกติเปลี่ยนเมื่อหน่วยงานประกาศเท่านั้น · ถ้าเป็นการลดชั่วคราว ให้ใช้ "ช่วงลด" แทน</div><div class="irr-msg" id="irr-msg" role="status"></div>'; }
+  function vCalc(){ return '<div class="irr-card"><div class="irr-g"><div class="w2"><label for="irr-ca">ยอดเงินในตั๋ว (บาท)</label><input id="irr-ca" inputmode="decimal" autocomplete="off" placeholder="เช่น 3,000"></div>'
+      +'<div><label for="irr-cs">วันที่ออกตั๋ว</label><input id="irr-cs" type="date"></div><div><label for="irr-cp">วันที่มาส่งดอก</label><input id="irr-cp" type="date"></div></div></div><div class="irr-ex" id="irr-cr" aria-live="polite"></div>'; }
+  function cRun(){ var a=num($('irr-ca').value), s=$('irr-cs').value, p=$('irr-cp').value, o=$('irr-cr');
+    if(!(a>0)||!s||!p){ o.innerHTML='<span class="sm" style="color:#6B6658">ใส่ยอดเงินและวันที่ เพื่อดูดอกที่ต้องเก็บ</span>'; return; }
+    if(p<s){ o.innerHTML='<span class="bad">วันที่มาส่งดอกต้องไม่ก่อนวันที่ออกตั๋ว</span>'; return; }
+    var r=window.irInterest(a,s,p); if(!r){ o.innerHTML=''; return; } var base=r.rate*100, h='<b>ตั๋ว '+n2(a)+' บาท · '+n2(r.months)+' เดือน'+(r.grace?' (ตรงวันหยุด ไม่คิดเพิ่ม '+n2(r.grace)+' เดือน)':'')+'</b>';
+    if(r.promo&&r.pm>0){ h+='<div><span>'+n2(r.pm)+' เดือน · '+pc(r.prate)+' ('+esc(r.promo)+')</span><span>'+f2(Math.round(a*r.prate*r.pm)/100)+'</span></div>'; if(r.months>r.pm) h+='<div><span>'+n2(r.months-r.pm)+' เดือน · '+n2(base)+'%</span><span>'+f2(Math.round(a*base*(r.months-r.pm))/100)+'</span></div>'; }
+    else h+='<div><span>'+n2(r.months)+' เดือน · '+n2(base)+'%</span><span>'+f2(r.interest)+'</span></div>';
+    o.innerHTML=h+'<div class="tot"><span>ดอกเบี้ย</span><span>'+f2(r.interest)+'</span></div>'; }
+  function render(){ var b=$('irr-body'); if(!b) return; [].forEach.call(document.querySelectorAll('#irr-modal .irr-tabs button'),function(x){ var on=x.getAttribute('data-t')===TAB; x.classList.toggle('on',on); x.setAttribute('aria-selected',on); });
+    $('irr-tabs').style.display=PE?'none':''; $('irr-hero').style.display=PE?'none':'';
+    if(PE){ pView(); return; }
+    b.innerHTML=TAB==='promo'?vPromo():(TAB==='base'?vBase():vCalc());
+    if(TAB==='promo'){ $('irr-padd').onclick=function(){ pEdit(null); }; [].forEach.call(b.querySelectorAll('.irr-pc'),function(x){ x.onclick=function(){ pEdit(x.getAttribute('data-id')); }; }); }
+    else if(TAB==='base'){ if(BE){ rFill(); ['irr-cut','irr-lo','irr-hi','irr-half'].forEach(function(i){ $(i).addEventListener('input',function(){ $('irr-msg').textContent=''; rPrev(); }); });
+        $('irr-save').onclick=function(){ var o=rRead(); if(!rOk(o)) return;
+          if(!confirm('เปลี่ยนอัตราปกติเป็น\nยอด 1–'+n2(o.cut)+' บาท: '+o.lo+'% ต่อเดือน\nยอดเกิน '+n2(o.cut)+' บาท: '+o.hi+'% ต่อเดือน\nเศษไม่เกิน '+Math.round(o.half)+' วัน คิดครึ่งเดือน\n\nดอกของตั๋วออนไลน์ทุกใบจะคิดตามอัตรานี้ (ทุกเครื่อง)')) return;
+          o.promos=RT.promos; BE=false; commit(o); render(); $('irr-msg').textContent='บันทึกอัตราปกติแล้ว'; };
+        $('irr-bx').onclick=function(){ BE=false; render(); };
+        $('irr-def').onclick=function(){ $('irr-cut').value=n2(RDEF.cut); $('irr-lo').value=RDEF.lo; $('irr-hi').value=RDEF.hi; $('irr-half').value=RDEF.half; rPrev(); $('irr-msg').textContent='ใส่ค่าเดิมให้แล้ว — กด "บันทึกอัตราปกติ" เพื่อใช้'; };
+        try{ $('irr-cut').focus(); }catch(e){} }
+      else $('irr-be').onclick=function(){ BE=true; render(); }; }
+    else { $('irr-cs').value=todayK(); $('irr-cp').value=todayK(); ['irr-ca','irr-cs','irr-cp'].forEach(function(i){ $(i).addEventListener('input',cRun); $(i).addEventListener('change',cRun); }); cRun(); } }
   function rFill(){ $('irr-cut').value=n2(RT.cut); $('irr-lo').value=RT.lo; $('irr-hi').value=RT.hi; $('irr-half').value=RT.half; rPrev(); }
   function rRead(){ return {cut:num($('irr-cut').value),lo:parseFloat($('irr-lo').value),hi:parseFloat($('irr-hi').value),half:parseFloat($('irr-half').value)}; }
   function rPrev(){ var o=rRead(), ok=rOk(o), h='';
-    $('irr-l1').textContent='ยอด 1–'+(o.cut>0?n2(o.cut):'…')+' บาท'; $('irr-l2').textContent='ยอดเกิน '+(o.cut>0?n2(o.cut):'…')+' บาท';
+    $('irr-l1').textContent='ยอด 1–'+(o.cut>0?n2(o.cut):'…'); $('irr-l2').textContent='ยอดเกิน '+(o.cut>0?n2(o.cut):'…');
     if(ok){ var ex=[1000,o.cut,o.cut+1,10000,50000].filter(function(v,i,a){ return v>0&&a.indexOf(v)===i; }).sort(function(a,b){ return a-b; });
       h='<b>ตัวอย่าง ดอกต่อ 1 เดือน</b>'+ex.map(function(a){ var r=a<=o.cut?o.lo:o.hi; return '<div><span>ยอด '+n2(a)+'</span><span>'+r+'% = <b>'+f2(Math.round(a*r)/100)+'</b></span></div>'; }).join('')
         +'<div class="hf">เศษ 1–'+o.half+' วัน คิดครึ่งเดือน · '+(o.half+1)+' วันขึ้นไป คิด 1 เดือน</div>'; }
     else h='<span class="bad">ตรวจตัวเลขอีกครั้ง: ยอดต้องมากกว่า 0 · อัตรา 0–10% · วันเศษ 1–29 วัน</span>';
-    $('irr-ex').innerHTML=h; $('irr-save').disabled=!ok;
-    var same=ok&&o.cut===RT.cut&&o.lo===RT.lo&&o.hi===RT.hi&&Math.round(o.half)===RT.half; $('irr-save').textContent=same?'ไม่มีการเปลี่ยนแปลง':'บันทึกอัตรานี้'; if(same) $('irr-save').disabled=true;
-    $('irr-def').style.display=(RT.cut===RDEF.cut&&RT.lo===RDEF.lo&&RT.hi===RDEF.hi&&RT.half===RDEF.half)?'none':''; }
+    $('irr-ex').innerHTML=h; var same=ok&&o.cut===RT.cut&&o.lo===RT.lo&&o.hi===RT.hi&&Math.round(o.half)===RT.half;
+    $('irr-save').disabled=!ok||same; $('irr-save').textContent=same?'ยังไม่ได้แก้ตัวเลข':'บันทึกอัตราปกติ'; }
+  /* ===== เพิ่ม/แก้ช่วงลด ===== */
+  function pEdit(id){ var x=null; (RT.promos||[]).forEach(function(y){ if(y.id===id) x=y; });
+    PE=x?JSON.parse(JSON.stringify(x)):{id:'p'+Date.now().toString(36),name:'',from:todayK(),to:eom(todayK(),0),tier:'lo',n:3,rate:0,isNew:true};
+    PE.other=[0,0.25].indexOf(+PE.rate)<0; $('irr-h').textContent=PE.isNew?'เพิ่มช่วงลดดอกเบี้ย':'แก้ไขช่วงลดดอกเบี้ย'; render(); try{ $('irr-modal').querySelector('.cv-pn').scrollTop=0; }catch(e){} }
+  function pBack(){ PE=null; $('irr-h').textContent='กำหนดอัตราดอกเบี้ย'; render(); }
+  function pView(){ var b=$('irr-body');
+    b.innerHTML='<button type="button" class="irr-bk" id="irr-pback">‹ กลับไปรายการช่วงลด</button>'
+      +'<div class="irr-q"><label>เลือกแบบที่หน่วยงานสั่ง</label><div class="irr-chips" id="irr-pre"><button type="button" data-n="1" data-r="0">ฟรี 1 เดือน</button><button type="button" data-n="2" data-r="0">ฟรี 2 เดือน</button><button type="button" data-n="3" data-r="0">ฟรี 3 เดือน</button><button type="button" data-n="2" data-r="0.25">ลดเหลือ 0.25%</button></div></div>'
+      +'<div class="irr-q"><label>ยอดเงินที่ได้ลด</label><div class="irr-seg" id="irr-ptier" role="group" aria-label="ยอดเงินที่ได้ลด"><button type="button" data-t="lo">1–'+n2(RT.cut)+'</button><button type="button" data-t="hi">'+n2(RT.cut+1)+'–100,000</button><button type="button" data-t="all">ทุกยอด</button></div></div>'
+      +'<div class="irr-q"><label for="irr-pm">ลดกี่เดือนแรก</label><div class="irr-stp"><button type="button" id="irr-pmd" aria-label="ลดจำนวนเดือน">−</button><input id="irr-pm" inputmode="numeric" autocomplete="off"><button type="button" id="irr-pmu" aria-label="เพิ่มจำนวนเดือน">+</button><span>เดือน</span></div></div>'
+      +'<div class="irr-q"><label>คิดดอกช่วงลด</label><div class="irr-chips" id="irr-prc"><button type="button" data-r="0">ฟรี (0%)</button><button type="button" data-r="0.25">0.25%</button><button type="button" data-r="x">อื่น ๆ</button></div>'
+      +'<div class="irr-u" id="irr-prw" style="margin-top:8px"><input id="irr-pr" inputmode="decimal" autocomplete="off" aria-label="อัตราช่วงลด"><span>% ต่อเดือน</span></div></div>'
+      +'<div class="irr-q"><label>ใช้กับตั๋วใหม่/ตั๋วต่อดอกที่ออกระหว่าง</label><div class="irr-dd"><div><small>ตั้งแต่</small><input id="irr-pf" type="date" aria-label="ตั้งแต่วันที่"></div><div><small>ถึง</small><input id="irr-pt" type="date" aria-label="ถึงวันที่"></div></div>'
+      +'<div class="irr-chips" style="margin-top:8px"><button type="button" id="irr-pt0"></button><button type="button" id="irr-pt1"></button><button type="button" id="irr-pt2"></button></div></div>'
+      +'<div class="irr-q"><label for="irr-pn">ชื่อ (ไม่ใส่ก็ได้)</label><input id="irr-pn" autocomplete="off" style="font-size:17px;font-weight:700"></div>'
+      +'<div class="irr-sum" id="irr-psum" aria-live="polite"></div><div id="irr-ptl"></div><div class="irr-ex" id="irr-pex"></div>'
+      +'<button type="button" class="irr-btn" id="irr-psave"></button>'+(PE.isNew?'':'<button type="button" class="irr-btn dng" id="irr-pdel">ลบช่วงลดนี้</button>');
+    $('irr-pm').value=PE.n; $('irr-pr').value=PE.rate; $('irr-pf').value=PE.from; $('irr-pt').value=PE.to; $('irr-pn').value=PE.name;
+    $('irr-pback').onclick=pBack; $('irr-psave').onclick=pSave; if($('irr-pdel')) $('irr-pdel').onclick=pDel;
+    [].forEach.call(b.querySelectorAll('#irr-pre button'),function(x){ x.onclick=function(){ $('irr-pm').value=x.getAttribute('data-n'); $('irr-pr').value=x.getAttribute('data-r'); PE.other=false; pUpd(); }; });
+    [].forEach.call(b.querySelectorAll('#irr-ptier button'),function(x){ x.onclick=function(){ PE.tier=x.getAttribute('data-t'); pUpd(); }; });
+    [].forEach.call(b.querySelectorAll('#irr-prc button'),function(x){ x.onclick=function(){ var r=x.getAttribute('data-r'); if(r==='x'){ PE.other=true; pUpd(); try{ $('irr-pr').focus(); $('irr-pr').select(); }catch(e){} return; } PE.other=false; $('irr-pr').value=r; pUpd(); }; });
+    $('irr-pmd').onclick=function(){ var v=Math.max(1,(parseInt($('irr-pm').value,10)||1)-1); $('irr-pm').value=v; pUpd(); };
+    $('irr-pmu').onclick=function(){ var v=Math.min(36,(parseInt($('irr-pm').value,10)||0)+1); $('irr-pm').value=v; pUpd(); };
+    [0,1,2].forEach(function(i){ $('irr-pt'+i).onclick=function(){ $('irr-pt').value=eom($('irr-pf').value||todayK(),i); pUpd(); }; });
+    ['irr-pn','irr-pf','irr-pt','irr-pm','irr-pr'].forEach(function(i){ $(i).addEventListener('input',pUpd); $(i).addEventListener('change',pUpd); });
+    pUpd(); }
+  function pRead(){ return {id:PE.id,name:$('irr-pn').value.trim(),from:$('irr-pf').value,to:$('irr-pt').value,tier:PE.tier,n:parseFloat($('irr-pm').value),rate:parseFloat($('irr-pr').value)}; }
+  function pClash(x){ var c=null; (RT.promos||[]).forEach(function(y){ if(c||y.id===x.id) return; var tiers=x.tier==='all'||y.tier==='all'||x.tier===y.tier; if(tiers&&x.from<=y.to&&y.from<=x.to) c=y; }); return c; }
+  function pErr(x){ if(!/^\d{4}-\d\d-\d\d$/.test(x.from)||!/^\d{4}-\d\d-\d\d$/.test(x.to)) return 'ใส่วันที่เริ่มและวันที่สิ้นสุด';
+    if(x.from>x.to) return 'วันที่สิ้นสุดต้องไม่ก่อนวันที่เริ่ม';
+    if(!(x.n>=1&&x.n<=36&&Math.round(x.n)===x.n)) return 'จำนวนเดือนที่ลด 1–36 เดือน';
+    if(!(x.rate>=0&&x.rate<=10)) return 'อัตราช่วงลด 0–10% (0 = ฟรี)';
+    var cl=pClash(x); if(cl) return 'วันที่ทับกับ "'+pName(cl)+'" ('+dth(cl.from)+' – '+dth(cl.to)+') — ช่วงลดใช้ได้ทีละช่วง ให้แก้วันที่หรือแก้ช่วงเดิม';
+    return ''; }
+  function pUpd(){ var x=pRead(), err=pErr(x), b=$('irr-body');
+    [0,1,2].forEach(function(i){ var e=eom(x.from||todayK(),i), q=$('irr-pt'+i); q.textContent='ถึง '+dth(e).replace(/ \d+$/,''); q.classList.toggle('a',x.to===e); });
+    [].forEach.call(b.querySelectorAll('#irr-ptier button'),function(e){ var on=e.getAttribute('data-t')===PE.tier; e.classList.toggle('a',on); e.setAttribute('aria-pressed',on); });
+    [].forEach.call(b.querySelectorAll('#irr-pre button'),function(e){ var on=+e.getAttribute('data-n')===x.n&&+e.getAttribute('data-r')===x.rate&&!PE.other; e.classList.toggle('a',on); });
+    [].forEach.call(b.querySelectorAll('#irr-prc button'),function(e){ var r=e.getAttribute('data-r'), on=r==='x'?(PE.other||[0,0.25].indexOf(x.rate)<0):(!PE.other&&+r===x.rate); e.classList.toggle('a',on); });
+    $('irr-prw').style.display=(PE.other||[0,0.25].indexOf(x.rate)<0)?'':'none';
+    $('irr-pn').placeholder=pName({name:'',n:x.n||'…',rate:isFinite(x.rate)?x.rate:0});
+    var s=$('irr-psum'), base=baseOf(x.tier);
+    if(err){ s.className='irr-sum bad'; s.textContent=err; $('irr-ptl').innerHTML=''; $('irr-pex').style.display='none'; }
+    else { s.className='irr-sum'; s.innerHTML='ตั๋ว<b>'+tierTxt(x.tier)+'</b> ที่ออก <b>'+dth(x.from)+' – '+dth(x.to)+'</b><br>'+x.n+' เดือนแรก '+(+x.rate===0?'<b>ฟรีดอก</b>':'คิด <b>'+n2(x.rate)+'%</b>')+' · เดือนที่ '+(x.n+1)+' ขึ้นไปคิด'+(base!=null?' <b>'+n2(base)+'%</b>':'อัตราปกติ');
+      $('irr-ptl').innerHTML=tl(x);
+      var exA=x.tier==='hi'?[Math.max(RT.cut+1,10000)]:(x.tier==='lo'?[Math.min(3000,RT.cut)]:[Math.min(3000,RT.cut),Math.max(RT.cut+1,10000)]), h='<b>ตัวอย่าง ดอกที่เก็บ</b>';
+      exA.forEach(function(a){ var bs=a<=RT.cut?RT.lo:RT.hi; [x.n,x.n+1].forEach(function(m){ var pm=Math.min(m,x.n), I=a*(pm*x.rate/100+Math.max(0,m-x.n)*bs/100); h+='<div><span>ยอด '+n2(a)+' · มาส่งตอน '+m+' เดือน</span><b>'+f2(Math.round(I*100)/100)+'</b></div>'; }); });
+      $('irr-pex').innerHTML=h; $('irr-pex').style.display=''; }
+    $('irr-psave').disabled=!!err; $('irr-psave').textContent=PE.isNew?'บันทึกช่วงลดนี้':'บันทึกการแก้ไข'; }
+  function pSave(){ var x=pRead(); if(pErr(x)) return; if(!x.name) x.name=pName(x);
+    if(!confirm((PE.isNew?'เพิ่ม':'บันทึก')+'ช่วงลด "'+x.name+'"\nตั๋ว'+tierTxt(x.tier)+' ที่ออก '+dth(x.from)+' – '+dth(x.to)+'\n'+x.n+' เดือนแรก '+pc(x.rate)+' แล้วคิดอัตราปกติ\n\nดอกของตั๋วออนไลน์ที่เข้าช่วงนี้จะคิดตามนี้ทันที (ทุกเครื่อง)')) return;
+    var P=(RT.promos||[]).filter(function(y){ return y.id!==x.id; }); P.push(x); var o=JSON.parse(JSON.stringify(RT)); o.promos=P; PE=null; $('irr-h').textContent='กำหนดอัตราดอกเบี้ย'; TAB='promo'; commit(o); render(); $('irr-msg').textContent='บันทึก "'+x.name+'" แล้ว'; }
+  function pDel(){ var x=pRead(); if(!confirm('ลบช่วงลด "'+pName(x)+'" ?\nตั๋วที่ออกในช่วงนี้จะกลับไปคิดอัตราปกติ')) return;
+    var o=JSON.parse(JSON.stringify(RT)); o.promos=(RT.promos||[]).filter(function(y){ return y.id!==PE.id; }); PE=null; $('irr-h').textContent='กำหนดอัตราดอกเบี้ย'; commit(o); render(); $('irr-msg').textContent='ลบช่วงลดแล้ว'; }
   function rOpen(){ var ov=$('irr-modal');
     if(!ov){ ov=document.createElement('div'); ov.id='irr-modal'; ov.className='cv-ov no-print'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-labelledby','irr-h');
       ov.innerHTML='<div class="cv-pn"><div class="cv-hd"><h2 id="irr-h">กำหนดอัตราดอกเบี้ย</h2><button type="button" class="cv-x" aria-label="ปิด">×</button></div><div class="cv-sec">'
-        +'<p class="irr-p">ใช้คิดดอกในหน้าตั๋วออนไลน์ (คีย์ตั๋ว · รายการ · หายอดโอน) ทุกเครื่อง <span id="irr-cl" class="irr-cl"></span></p>'
-        +'<div class="irr-g"><div class="w2"><label for="irr-cut">แบ่งยอดที่ (บาท)</label><input id="irr-cut" inputmode="decimal" autocomplete="off"></div>'
-        +'<div><label for="irr-lo" id="irr-l1"></label><div class="irr-u"><input id="irr-lo" inputmode="decimal" autocomplete="off"><span>% ต่อเดือน</span></div></div>'
-        +'<div><label for="irr-hi" id="irr-l2"></label><div class="irr-u"><input id="irr-hi" inputmode="decimal" autocomplete="off"><span>% ต่อเดือน</span></div></div>'
-        +'<div class="w2"><label for="irr-half">เศษเดือนไม่เกินกี่วัน คิดครึ่งเดือน</label><div class="irr-u"><input id="irr-half" inputmode="numeric" autocomplete="off"><span>วัน</span></div></div></div>'
-        +'<div class="irr-ex" id="irr-ex" aria-live="polite"></div>'
-        +'<button type="button" class="irr-btn" id="irr-save">บันทึกอัตรานี้</button><button type="button" class="irr-btn sec" id="irr-def">กลับเป็นค่าเดิม (0.50% / 1% · แบ่งที่ 5,000 · 15 วัน)</button>'
-        +'<div class="irr-msg" id="irr-msg" role="status"></div></div></div>';
+        +'<div class="irr-hero" id="irr-hero"></div><div class="irr-tabs" id="irr-tabs" role="tablist"><button type="button" role="tab" data-t="promo" id="irr-tb-promo">ช่วงลด</button><button type="button" role="tab" data-t="base">อัตราปกติ</button><button type="button" role="tab" data-t="calc">ลองคิดดอก</button></div>'
+        +'<div id="irr-body"></div></div></div>';
       document.body.appendChild(ov);
       ov.addEventListener('click',function(e){ if(e.target===ov||e.target.closest('.cv-x')){ ov.classList.remove('on'); document.documentElement.style.overflow=''; } });
-      ['irr-cut','irr-lo','irr-hi','irr-half'].forEach(function(i){ $(i).addEventListener('input',function(){ $('irr-msg').textContent=''; rPrev(); }); });
-      $('irr-save').onclick=function(){ var o=rRead(); if(!rOk(o)) return;
-        if(!confirm('เปลี่ยนอัตราดอกเบี้ยเป็น\nยอด 1–'+n2(o.cut)+' บาท: '+o.lo+'% ต่อเดือน\nยอดเกิน '+n2(o.cut)+' บาท: '+o.hi+'% ต่อเดือน\nเศษไม่เกิน '+Math.round(o.half)+' วัน คิดครึ่งเดือน\n\nดอกของตั๋วออนไลน์ทุกใบจะคิดตามอัตรานี้ (ทุกเครื่อง)')) return;
-        o.u=Date.now(); rSet(o); rSave(); rPush(); rPrev(); $('irr-msg').textContent='บันทึกแล้ว · ดอกของตั๋วออนไลน์คิดตามอัตรานี้'; };
-      $('irr-def').onclick=function(){ $('irr-cut').value=n2(RDEF.cut); $('irr-lo').value=RDEF.lo; $('irr-hi').value=RDEF.hi; $('irr-half').value=RDEF.half; rPrev(); $('irr-msg').textContent='ใส่ค่าเดิมให้แล้ว — กด "บันทึกอัตรานี้" เพื่อใช้'; };
+      [].forEach.call(ov.querySelectorAll('.irr-tabs button'),function(b){ b.onclick=function(){ TAB=b.getAttribute('data-t'); BE=false; render(); }; });
     }
-    $('irr-msg').textContent=''; rFill(); ov.classList.add('on'); document.documentElement.style.overflow='hidden'; rSync();
-    if(RC.denied) rChip('☁ ซิงก์ไม่ได้ (เก็บในเครื่องนี้)','er'); else if(RC.on) rChip('☁ ซิงก์แล้ว','ok'); }
+    PE=null; BE=false; TAB='promo'; $('irr-h').textContent='กำหนดอัตราดอกเบี้ย'; hero(); render(); ov.classList.add('on'); document.documentElement.style.overflow='hidden'; rSync(); }
   window.irRateOpen=rOpen;
   function rMenu(){ if($('irr-menu')) return; var b=document.querySelector('#app-sidebar .sb-item[onclick*="holidayOpen"]'); if(!b) return;
     var n=b.cloneNode(true); n.id='irr-menu'; n.setAttribute('onclick','sbClose();irRateOpen()'); var ic=n.querySelector('.sb-ic'); if(ic){ ic.style.setProperty('--c','#EAB308'); ic.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>'; }
@@ -14532,7 +14702,7 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
   function refreshGot(){ var dw=$('ol-dw'), d=$('ol-d').value, a=num($('ol-a').value), gw=$('ol-gdw');
     if(dw.style.display==='none'&&d){ gw.style.display=''; $('ol-gd').textContent=dth(d); } else { gw.style.display='none'; if(!d&&dw.style.display==='none'&&$('ol-t').value.trim()&&!lastFill) dw.style.display=''; }
     if(d&&d>today()){ $('ol-gi').textContent='⚠ วันออกตั๋ว '+dth(d)+' เกินวันนี้ — ตรวจวันที่'; return; }   /* แก้บั๊ค 2 ธ.ค. 69 */
-    var r=(a>0&&d)?window.irInterest(a,d,today()):null; $('ol-gi').textContent=r?('ดอก ณ '+dth(today()).replace(/ \d+$/,'')+' '+f2(r.interest)+' ('+f0(r.months)+' เดือน'+(r.grace?' · ตรงวันหยุด':'')+') · แตะตัวเลขเพื่อแก้'):''; }
+    var r=(a>0&&d)?window.irInterest(a,d,today()):null; $('ol-gi').textContent=r?('ดอก ณ '+dth(today()).replace(/ \d+$/,'')+' '+f2(r.interest)+' ('+f0(r.months)+' เดือน'+(r.grace?' · ตรงวันหยุด':'')+(r.promo?' · '+r.promo:'')+') · แตะตัวเลขเพื่อแก้'):''; }
   /* แถบ "กำลังคีย์ให้" + สถานะเลขบัตร + ป้ายปุ่มบันทึก (ใบที่ N) */
   function whoUpd(){ var el=$('ol-id'); if(!el) return; var p=idClean(el.value), st=$('ol-idst'), w=$('ol-who'), sv=$('ol-save'), ok=p.length===13&&idOk(p);
     st.className='idst '+(ok?'ok':(p.length===13?'bad':'n')); st.textContent=ok?'✓ ถูกต้อง':(p.length===13?'เลขไม่ถูกต้อง':(p.length?p.length+'/13 หลัก':''));
@@ -14581,7 +14751,7 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
     else p='<span class="ol-pl act">ใช้อยู่</span>';
     if(st.dup) p+='<span class="ol-pl dup">คีย์ซ้ำ</span>';
     return '<button type="button" class="ol-row'+(st.act?'':' off')+'"'+da+' aria-label="แก้ไขตั๋ว '+esc(x.t)+'">'
-      +'<span class="l"><b>'+esc(x.t)+'</b><i> / '+esc(x.b||'-')+'</i><span class="sm">'+(x.d?'ออกตั๋ว '+dth(x.d)+(st.r?' · '+f0(st.r.months)+' เดือน'+(st.r.grace?' (ตรงวันหยุด)':''):''):'ยังไม่ใส่วันออกตั๋ว')+'</span><span class="ps">'+p+'</span></span>'
+      +'<span class="l"><b>'+esc(x.t)+'</b><i> / '+esc(x.b||'-')+'</i><span class="sm">'+(x.d?'ออกตั๋ว '+dth(x.d)+(st.r?' · '+f0(st.r.months)+' เดือน'+(st.r.grace?' (ตรงวันหยุด)':'')+(st.r.promo?' · '+esc(st.r.promo):''):''):'ยังไม่ใส่วันออกตั๋ว')+'</span><span class="ps">'+p+'</span></span>'
       +'<span class="r"><b>'+f0(x.a)+'</b>'+(st.r?'<span class="i">ดอก <b>'+f2(st.r.interest)+'</b></span>':'<span class="sm">เงินต้น</span>')+'</span>'
       +'<span class="go" aria-hidden="true">›</span></button>'; }
   function bindRows(host){ [].forEach.call(host.querySelectorAll('.ol-row'),function(b){ b.onclick=function(){ sheet(b.getAttribute('data-k'),b.getAttribute('data-id')); }; }); }
@@ -14689,7 +14859,7 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
   function match(){ IDX=null; var want=num($('ol-x').value), pay=$('ol-xd').value||today(), host=$('ol-res');
     if(!(want>0)){ host.innerHTML='<div class="ol-none">ใส่ยอดที่ลูกค้าโอน</div>'; return; }
     var noD=all().filter(function(o){ return !o.x.d&&!o.x.cx; }).length;
-    var L=all().filter(function(o){ return !o.x.cx&&o.x.d&&o.x.d<=pay; }).map(function(o){ var fw=follow(o.x,pay); if(!fw) return null; var x=fw.x, r=window.irInterest(x.a,x.d,pay); return r?{x:x,via:fw.via,i:r.interest,mo:r.months,red:Math.round((x.a+r.interest)*100)/100,g:r.grace}:null; }).filter(Boolean);
+    var L=all().filter(function(o){ return !o.x.cx&&o.x.d&&o.x.d<=pay; }).map(function(o){ var fw=follow(o.x,pay); if(!fw) return null; var x=fw.x, r=window.irInterest(x.a,x.d,pay); return r?{x:x,via:fw.via,i:r.interest,mo:r.months,red:Math.round((x.a+r.interest)*100)/100,g:r.grace,pr:r.promo}:null; }).filter(Boolean);
     var hits=[], tol=0.005, byAll={}, noDP={};
     L.forEach(function(o){ if(o.x.pid) (byAll[o.x.pid]=byAll[o.x.pid]||[]).push(o); });
     all().forEach(function(o){ if(!o.x.d&&!o.x.cx&&o.x.pid) noDP[o.x.pid]=(noDP[o.x.pid]||0)+1; });
@@ -14718,7 +14888,7 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
       return h+others(list)+'</div>'; }
     function groups(arr){ var g={}, ord=[]; arr.forEach(function(hh,i){ var q=hh.items[0].x.pid||('_'+i); if(!g[q]){ g[q]=[]; ord.push(q); } g[q].push(hh); }); return ord.map(function(q){ return g[q]; }); }
     /* ใบอื่นของลูกค้ารายเดียวกัน (เลขบัตรเดียวกัน) + ยอดรวมทุกใบ (ผู้ใช้ขอ 1 ธ.ค. 69) */
-    function row(o,sub){ return '<tr><td><b>'+esc(o.x.t)+'</b> / '+esc(o.x.b||'-')+'<span class="sm">'+(o.via?'ตั๋วใหม่จาก '+esc(o.via)+' · ':'')+'ออกตั๋ว '+dth(o.x.d)+' · '+f0(o.mo)+' ด.'+(o.g?' (ตรงวันหยุด ไม่คิดเพิ่ม)':'')+'</span></td><td>'+f0(o.x.a)+'<span class="sm">ยอดเงิน</span></td><td><b>'+f2(o.i)+'</b><span class="sm">'+(sub||'ดอกเบี้ย')+'</span></td></tr>'; }
+    function row(o,sub){ return '<tr><td><b>'+esc(o.x.t)+'</b> / '+esc(o.x.b||'-')+'<span class="sm">'+(o.via?'ตั๋วใหม่จาก '+esc(o.via)+' · ':'')+'ออกตั๋ว '+dth(o.x.d)+' · '+f0(o.mo)+' ด.'+(o.g?' (ตรงวันหยุด ไม่คิดเพิ่ม)':'')+(o.pr?' · '+esc(o.pr):'')+'</span></td><td>'+f0(o.x.a)+'<span class="sm">ยอดเงิน</span></td><td><b>'+f2(o.i)+'</b><span class="sm">'+(sub||'ดอกเบี้ย')+'</span></td></tr>'; }
     function others(list){ var p=list[0].items[0].x.pid; if(!p) return ''; var all1=byAll[p]||[], rest=all1.filter(function(o){ return !list.some(function(hh){ return hh.items.indexOf(o)>=0; }); });
       var nx=(noDP[p]||0), h='';
       if(rest.length) h+='<details class="ol-oth"><summary>ดูอีก '+rest.length+' ใบของลูกค้ารายนี้ ›</summary><div class="ol-wrap"><table><tbody>'+rest.map(function(o){ return row(o); }).join('')+'</tbody></table></div></details>';
