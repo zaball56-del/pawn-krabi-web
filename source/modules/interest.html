@@ -130,7 +130,7 @@
     RC.started=true;
     try{ RC.doc=firebase.firestore().collection('tkw').doc('holidays');
       RC.doc.onSnapshot(function(snap){ var x=(snap.exists&&snap.data())||{}, c=null; try{ c=x.irRates?JSON.parse(x.irRates):null; }catch(e){}
-        if(rOk(c)&&(+c.u||0)>(RT.u||0)){ rSet(c); rSave(); if($('irr-modal')&&$('irr-modal').classList.contains('on')){ hero(); if(!PE&&!BE) render(); } }
+        if(rOk(c)&&(+c.u||0)>(RT.u||0)){ rSet(c); rSave(); try{ window.dispatchEvent(new Event('ir-rates')); }catch(e){} if($('irr-modal')&&$('irr-modal').classList.contains('on')){ hero(); if(!PE&&!BE) render(); } }
         else if(!RC.on&&RT.u&&(!c||(+c.u||0)<RT.u)) rPush();
         RC.on=true; rChip('☁ ซิงก์ทุกเครื่องแล้ว','ok'); },function(err){ if(err&&err.code==='permission-denied'){ RC.denied=true; rChip('☁ ซิงก์ไม่ได้ (เก็บในเครื่องนี้)','er'); } });
     }catch(e){} }
@@ -235,7 +235,8 @@
   function pName(x){ return x.name||(+x.rate===0?'ฟรีดอก '+x.n+' เดือน':'ลดดอกเหลือ '+n2(x.rate)+'% '+x.n+' เดือน'); }
   function baseOf(t){ return t==='hi'?RT.hi:(t==='lo'?RT.lo:null); }
   var TAB='promo', PE=null, BE=false;
-  function commit(o,msgT){ o.u=Date.now(); rSet(o); rSave(); rPush(); hero(); var m=$('irr-msg'); if(m) m.textContent=msgT||''; }
+  function fire(){ try{ window.dispatchEvent(new Event('ir-rates')); }catch(e){} }
+  function commit(o,msgT){ o.u=Date.now(); rSet(o); rSave(); rPush(); hero(); fire(); var m=$('irr-msg'); if(m) m.textContent=msgT||''; }
   function activeFor(t){ var k=todayK(), P=RT.promos||[]; for(var i=0;i<P.length;i++){ var x=P[i]; if(k>=x.from&&k<=x.to&&(x.tier==='all'||x.tier===t)) return x; } return null; }
   function hero(){ var h=$('irr-hero'); if(!h) return; var a=activeFor('lo'), b=activeFor('hi');
     h.innerHTML='<div class="k">ดอกเบี้ย ณ '+dth(todayK())+'<span id="irr-cl" class="irr-cl"></span></div><div class="irr-tiers">'
@@ -367,6 +368,7 @@
       ov.addEventListener('click',function(e){ if(e.target===ov||e.target.closest('.cv-x')){ ov.classList.remove('on'); document.documentElement.style.overflow=''; } });
       [].forEach.call(ov.querySelectorAll('.irr-tabs button'),function(b){ b.onclick=function(){ TAB=b.getAttribute('data-t'); BE=false; render(); }; });
     }
+    document.body.appendChild(ov);   /* ให้อยู่บนสุดเสมอ (เปิดจากหน้าตั๋วออนไลน์ได้) */
     PE=null; BE=false; TAB='promo'; $('irr-h').textContent='กำหนดอัตราดอกเบี้ย'; hero(); render(); ov.classList.add('on'); document.documentElement.style.overflow='hidden'; rSync(); }
   window.irRateOpen=rOpen;
   function rMenu(){ if($('irr-menu')) return; var b=document.querySelector('#app-sidebar .sb-item[onclick*="holidayOpen"]'); if(!b) return;

@@ -3,6 +3,10 @@
    แล้วใส่ยอดที่ลูกค้าโอน → หาว่าเป็นของใบไหน (ดอกเบี้ย / ไถ่ถอน = เงินต้น+ดอก) รวมหลายใบของคนเดียวกัน (เลขบัตรเดียวกัน)
    เก็บใน db[วันที่คีย์].onl (ซิงก์ไปกับบัญชีวันนั้น) · ไม่แตะยอดบัญชี/สูตร/ยอดยกมา/งานพิมพ์ */
 /* หน้าตาใหม่ 2 ธ.ค. 69 (ผู้ใช้ดูภาพจำลองแล้ว): แท็บแบบแถบเดียว · คีย์ตั๋วมีปุ่มสแกนใหญ่ + กรอบข้อมูลที่ดึงมา · หายอดโอนช่องยอดใหญ่ + ปุ่มวันที่ · รายการกล่องสรุป */
+#ol-modal .ol-rate{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 12px;padding:9px 12px;border:1.5px solid #E4DDCB;border-radius:12px;background:#FBF8F1;font:600 13px Sarabun,sans-serif;color:#4A4636;text-align:left;cursor:pointer;flex-wrap:wrap}
+#ol-modal .ol-rate .k{font-weight:700;color:#6B6658}#ol-modal .ol-rate .v{font-weight:800;font-size:14.5px;color:#14213D}#ol-modal .ol-rate .v i{font-style:normal;color:#B3AB97;margin:0 2px}
+#ol-modal .ol-rate .p{font-weight:800;font-size:12px;color:#6B4E00;background:#FFE9A8;border-radius:99px;padding:2px 9px}#ol-modal .ol-rate .n{font-size:12px;color:#8A8474}
+#ol-modal .ol-rate .go{margin-left:auto;font-weight:700;font-size:12.5px;color:#2C5BA8;white-space:nowrap}
 #ol-modal .ol-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:14px;padding:4px;border-radius:14px;background:#F1EDE2}
 #ol-modal .ol-tabs button{height:40px;border-radius:11px;border:0;background:none;color:#5B5444;font:700 14.5px Sarabun,sans-serif;cursor:pointer}
 #ol-modal .ol-tabs button.on{background:#14213D;color:#F6F2E8}
@@ -325,7 +329,7 @@
         h+='<div class="ol-pc'+(op?' open':'')+'"><button type="button" class="ph" data-g="'+esc(g)+'" aria-expanded="'+op+'"><span class="av" aria-hidden="true">'+(gid?esc(gid.slice(10,12)):'–')+'</span><span class="pn"><b>'+(g!=='-'?idShort(g):'ไม่มีเลขบัตร')+'</b>'
           +'<span class="pt">'+arr.length+' ใบ'+(sa?' · เงินต้น '+f0(sa):' · ไม่มีใบที่ใช้อยู่')+'</span>'
           +((nod||dp)?'<span class="ps">'+(nod?'<span class="ol-pl nod">ไม่ทราบวันที่ '+nod+'</span>':'')+(dp?'<span class="ol-pl dup">คีย์ซ้ำ '+dp+'</span>':'')+'</span>':'')+'</span>'
-          +(sa?'<span class="pr"><b>'+(ni&&si>0?f2(Math.round(si*100)/100):(ni?'0.00':'–'))+'</b><span>'+(ni&&si>0?'ดอกรวม':(ni?'ยังไม่ถึงรอบ':'ไม่ทราบวันที่'))+'</span></span>':'')+'<span class="cv" aria-hidden="true">›</span></button>'
+          +(sa?'<span class="pr"><b>'+(ni&&si>0?f2(Math.round(si*100)/100):(ni?'0.00':'–'))+'</b><span>'+(ni&&si>0?'ดอกรวม':(ni?(arr.some(function(z){ return z.st.r&&z.st.r.promo&&z.st.r.months>0; })?'ฟรีดอก (ช่วงลด)':'ยังไม่ถึงรอบ'):'ไม่ทราบวันที่'))+'</span></span>':'')+'<span class="cv" aria-hidden="true">›</span></button>'
           +(op?'<div class="rows">'+arr.map(function(z){ return rowH(z.o,z.st); }).join('')+'</div>':'')+'</div>'; }); }
     lb.innerHTML=h;
     var gn=$('ol-gonod'); if(gn) gn.onclick=function(){ LF.f='nod'; renderList(); };
@@ -439,6 +443,7 @@
     if(!ov){ ov=document.createElement('div'); ov.id='ol-modal'; ov.className='cv-ov no-print'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');
       ov.innerHTML='<div class="cv-pn"><div class="cv-hd"><h2>ตั๋วออนไลน์</h2><button type="button" class="cv-x" aria-label="ปิด">×</button></div><div class="cv-sec">'
         +'<div class="ol-tabs" role="tablist"><button type="button" id="ol-tb-key" class="on">คีย์ตั๋ว</button><button type="button" id="ol-tb-list">รายการ</button><button type="button" id="ol-tb-match">หายอดโอน</button></div>'
+        +'<button type="button" class="ol-rate" id="ol-rate" aria-label="อัตราดอกเบี้ยที่ใช้คิด แตะเพื่อตั้งค่า"></button>'
         +'<div id="ol-p-key"><div id="ol-who" class="ol-who" style="display:none"></div>'
         +'<button type="button" class="ol-scanb" id="ol-scanb"><span class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M8 8v8M11 8v8M14 8v8M17 8v8"/></svg></span><span><b id="ol-scanl">สแกนบาร์โค้ดตั๋ว</b><small>ได้เลขตั๋ว เล่ม ยอด และวันที่ในครั้งเดียว</small></span></button>'
         +'<div class="ol-or" id="ol-or">หรือพิมพ์เอง</div>'
@@ -463,6 +468,7 @@
         +'</div></div>';
       document.body.appendChild(ov);
       ov.addEventListener('click',function(e){ if(e.target.closest('#ol-sheet')) return; if(e.target===ov||e.target.closest('.cv-x')){ ov.classList.remove('on'); document.documentElement.style.overflow=''; } });
+      $('ol-rate').onclick=function(){ if(typeof window.irRateOpen==='function') window.irRateOpen(); };
       $('ol-tb-key').onclick=function(){ tab('key'); }; $('ol-tb-list').onclick=function(){ shClose(); tab('list'); }; $('ol-tb-match').onclick=function(){ tab('match'); };
       $('ol-save').onclick=addFromForm;
       $('ol-cam').onclick=function(){ if(typeof window.__camOpen==='function') window.__camOpen('ol-t','สแกนตั๋วออนไลน์'); else msg('เครื่องนี้เปิดกล้องสแกนไม่ได้ — ใช้เครื่องยิงบาร์โค้ดหรือพิมพ์เลขตั๋ว','warn'); };
@@ -488,9 +494,16 @@
       ['ol-t','ol-b','ol-a','ol-d','ol-id'].forEach(function(i){ $(i).addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); if(i==='ol-id') addFromForm(); else { var f=['ol-t','ol-b','ol-a','ol-d','ol-id'].filter(function(q){ return q!=='ol-d'||$('ol-dw').style.display!=='none'; }), n=$(f[f.indexOf(i)+1]); if(n) n.focus(); } } }); });
     }
     try{ $('ol-xd').value=today(); dchUpd(); }catch(e){}   /* วันที่โอนเริ่มที่วันที่เปิดบัญชีทุกครั้ง (เดิมค้างค่าเก่า) */
-    try{ msg(''); whoUpd(); refreshGot(); }catch(e){}
+    try{ msg(''); whoUpd(); refreshGot(); rateBar(); }catch(e){}
     ov.classList.add('on'); document.documentElement.style.overflow='hidden'; tab('key');
   }
+  /* แถบอัตราดอกเบี้ยที่ใช้คิด (ผู้ใช้ขอ 2 ธ.ค. 69) — แตะเปิดหน้ากำหนดอัตราดอกเบี้ย · ตั้งค่าแล้วหน้านี้คิดใหม่เอง */
+  function rateBar(){ var el=$('ol-rate'); if(!el) return; var R={}; try{ R=window.irRates()||{}; }catch(e){}
+    var k=today(), P=(R.promos||[]).filter(function(x){ return k>=x.from&&k<=x.to; });
+    el.innerHTML='<span class="k">อัตราดอก</span><span class="v">'+f0(R.lo!=null?R.lo:0.5)+'% <i>/</i> '+f0(R.hi!=null?R.hi:1)+'%</span>'
+      +(P.length?'<span class="p">'+P.map(function(x){ return esc(x.name||'ช่วงลด'); }).join(' · ')+'</span>':'<span class="n">ไม่มีช่วงลด</span>')+'<span class="go" aria-hidden="true">ตั้งค่า ›</span>'; }
+  window.addEventListener('ir-rates',function(){ var ov=$('ol-modal'); if(!ov||!ov.classList.contains('on')) return; IDX=null;
+    try{ rateBar(); refreshGot(); renderList(); if($('ol-p-match').style.display!=='none'&&$('ol-x').value) match(); }catch(e){} });
   window.olOpen=open;
   window.olTickets=function(){ return all().map(function(o){ return o.x; }); };
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ var sh=$('ol-sheet'); if(sh&&sh.classList.contains('on')){ shClose(); e.stopImmediatePropagation(); return; } var ov=$('ol-modal'); if(ov&&ov.classList.contains('on')){ ov.classList.remove('on'); document.documentElement.style.overflow=''; } } });
