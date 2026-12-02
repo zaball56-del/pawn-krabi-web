@@ -13361,10 +13361,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน 4342c3e3425f และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน a6c2e6ddff0f และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='4342c3e3425f'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='a6c2e6ddff0f'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
@@ -14443,13 +14443,18 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
     var lb=$('ol-lb');
     var h='<div class="ol-chips" role="tablist">'+chips.map(function(f){ return '<button type="button" role="tab" data-f="'+f[0]+'" class="'+(LF.f===f[0]?'on':'')+(f[0]==='dup'?' warn':'')+'" aria-selected="'+(LF.f===f[0])+'">'+f[1]+' <em>'+c[f[0]]+'</em></button>'; }).join('')+'</div>';
     /* ค้นเลขบัตร (ผู้ใช้ขอ 2 ธ.ค. 69): ครบ 13 หลัก = ตรงทั้งเลข · 4 หลักขึ้นไป = มีเลขชุดนี้อยู่ในเลขบัตร (ต้น/กลาง/ท้าย) · ไม่ตรงใครเลย → ค้นเลขตั๋ว */
-    var q=idClean(LF.q), idHit=function(x){ var p=idClean(x.pid); return q.length===13?p===q:p.indexOf(q)>=0; }, byId=q.length>=4&&S.some(function(z){ return idHit(z.o.x); }), qNote='';
-    if(q) qNote=byId?(q.length===13?'ค้นจากเลขบัตร':'ค้นจากเลขบัตรที่มี '+q):'ค้นจากเลขตั๋วที่ขึ้นต้นด้วย '+q;
+    /* แก้บั๊ค 2 ธ.ค. 69: เดิมเลขชุดที่บังเอิญอยู่ในเลขบัตรของใคร = ค้นแต่เลขบัตร → ตั๋วเลขนั้นหาไม่เจอ
+       ตอนนี้โชว์ทั้ง "เลขตั๋วขึ้นต้นด้วย q" (ตรงตัว ไม่ตัดศูนย์นำหน้า) และ "เลขบัตรมี q" (≥4 หลัก) */
+    var q=idClean(LF.q), idHit=function(x){ if(q.length<4) return false; var p=idClean(x.pid); return q.length===13?p===q:p.indexOf(q)>=0; },
+      tkHit=function(x){ var t=String(x.t==null?'':x.t).trim(); return t.indexOf(q)===0||(q[0]!=='0'&&N(t).indexOf(q)===0); },
+      nT=0, nI=0, qNote='';
+    if(q){ S.forEach(function(z){ if(tkHit(z.o.x)) nT++; else if(idHit(z.o.x)) nI++; });
+      qNote=q.length===13?'ค้นจากเลขบัตร':(q.length>=4?'ค้นจากเลขตั๋วหรือเลขบัตร '+q+' (เลขตั๋ว '+nT+' · เลขบัตร '+nI+')':'ค้นจากเลขตั๋วที่ขึ้นต้นด้วย '+q); }
     if(LF.mo) qNote=(qNote?qNote+' · ':'')+'ออกตั๋ว '+moLabel(LF.mo);   /* 4 หลักขึ้นไปที่ตรงท้ายเลขบัตร = ค้นเลขบัตรอย่างเดียว ไม่ปนเลขตั๋ว (แก้บั๊ค 2 ธ.ค. 69) */
     var F=S.filter(function(z){ var st=z.st, x=z.o.x;
       if(LF.f==='act'&&!st.act) return false; if(LF.f==='end'&&!(st.end&&!st.cx)) return false; if(LF.f==='cx'&&!st.cx) return false; if(LF.f==='dup'&&!st.dup) return false;
       if(LF.mo&&moKey(x)!==LF.mo) return false;
-      if(q){ if(byId) return idHit(x); return String(x.t).trim().indexOf(q)===0||N(x.t).indexOf(N(q))===0; } return true; });
+      if(q){ if(q.length===13) return idHit(x); return tkHit(x)||idHit(x); } return true; });
     if(!L.length) h+='<div class="ol-none">ยังไม่มีตั๋วออนไลน์ — ไปที่แท็บ "คีย์ตั๋ว"</div>';
     else if(!F.length) h+='<div class="ol-none">ไม่พบตั๋วที่ตรงกับที่ค้น</div>';
     else { var grp={}, ord=[]; F.forEach(function(z){ var g=z.o.x.pid||'-'; if(!grp[g]){ grp[g]=[]; ord.push(g); } grp[g].push(z); });
