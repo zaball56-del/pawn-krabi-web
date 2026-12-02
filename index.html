@@ -13361,10 +13361,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน 5190414e7368 และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน 4342c3e3425f และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='5190414e7368'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='4342c3e3425f'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
@@ -14252,7 +14252,9 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
 #ol-modal .ol-opt{margin:10px 0 2px;font-size:13px;font-weight:700;color:#2C5BA8}
 #ol-modal .ol-alt{margin:6px 0 2px;padding:6px 10px;border-radius:10px;background:#FFF4D6;color:#7A5A00;font-size:13px}
 #ol-modal .ol-tabs button em,#ol-modal .ol-chips em{font-style:normal;font-size:12px;opacity:.75;margin-left:2px}
-#ol-modal .ol-srch input{height:44px}
+#ol-modal .ol-srch{display:flex;gap:8px}#ol-modal .ol-srch input{height:44px;flex:1;min-width:0}
+#ol-modal .ol-srch select{flex:none;width:9.5em;height:44px;border:1.5px solid #D9D2BE;border-radius:12px;padding:0 8px;font:700 14px Sarabun,sans-serif;color:#14213D;background:#fff}
+@media (max-width:360px){ #ol-modal .ol-srch{flex-wrap:wrap} #ol-modal .ol-srch select{width:100%} }
 #ol-modal .ol-chips{display:flex;gap:6px;overflow-x:auto;margin:10px 0 2px;padding-bottom:2px;-webkit-overflow-scrolling:touch}
 #ol-modal .ol-chips button{flex:none;height:34px;padding:0 12px;border-radius:999px;border:1.5px solid #D9D2BE;background:#fff;color:#14213D;font:700 13.5px Sarabun,sans-serif;cursor:pointer}
 #ol-modal .ol-chips button.on{background:#14213D;border-color:#14213D;color:#F6F2E8}
@@ -14406,7 +14408,9 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
   /* ===== รายการ (ผู้ใช้ 2 ธ.ค. 69: ทำให้แก้ไข/ดูรายการเข้าใจง่าย) =====
      แท็บ "รายการ": ค้นเลขตั๋ว/4 ตัวท้ายเลขบัตร + ตัวกรองสถานะ · การ์ดต่อลูกค้า (เงินต้น/ดอกรวม) · แตะแถว = หน้าต่างแก้ไขของใบนั้น
      แท็บ "คีย์ตั๋ว": แสดงเฉพาะ 5 ใบที่คีย์ล่าสุด */
-  var LF={q:'',f:'act'};
+  var LF={q:'',f:'act',mo:''};
+  function moKey(x){ return x.d?String(x.d).slice(0,7):(x.m?'m'+x.m:''); }   /* เดือนที่ออกตั๋ว (ปี-เดือน) · ไม่มีวันที่ = ใช้เดือนของตั๋ว */
+  function moLabel(q){ if(!q) return 'ไม่ทราบเดือน'; if(q[0]==='m') return TM[+q.slice(1)-1]+' (ไม่ทราบวันออกตั๋ว)'; var p=q.split('-'); return TM[+p[1]-1]+' '+(+p[0]+543); }
   function stat(o,pay,DK){ var x=o.x, st={cx:!!x.cx}; if(!st.cx&&x.d){ var ei=endedInfo(x,pay); if(ei){ st.end=ei; st.nt=String(ei.r&&ei.r.newTicket||'').trim(); } }
     if(!st.cx&&!st.end&&x.d) st.r=window.irInterest(x.a,x.d,pay);
     if(!st.cx&&DK){ var a=DK[N(x.t)+'|'+(x.m||'')]||[]; st.dup=a.some(function(y){ return y!==x&&(!N(y.b)||!N(x.b)||N(y.b)===N(x.b)); }); }
@@ -14427,15 +14431,25 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
     var S=L.map(function(o){ return {o:o,st:stat(o,pay,DK)}; }), c={act:0,end:0,cx:0,dup:0,all:S.length};
     S.forEach(function(z){ if(z.st.act) c.act++; if(z.st.end&&!z.st.cx) c.end++; if(z.st.cx) c.cx++; if(z.st.dup) c.dup++; });
     var chips=[['act','ใช้อยู่'],['dup','คีย์ซ้ำ'],['end','จบแล้ว'],['cx','ยกเลิก'],['all','ทั้งหมด']].filter(function(f){ return f[0]!=='dup'||c.dup; });
-    if(!$('ol-q')){ host.innerHTML='<div class="ol-srch"><input id="ol-q" type="search" inputmode="numeric" placeholder="ค้นเลขตั๋ว หรือ 4 ตัวท้ายเลขบัตร" aria-label="ค้นหาตั๋วออนไลน์"></div><div id="ol-lb"></div>';
-      $('ol-q').value=LF.q; $('ol-q').addEventListener('input',function(){ LF.q=this.value; renderList(); }); }   /* ช่องค้นหาสร้างครั้งเดียว — พิมพ์แล้ววาดเฉพาะรายการ (คีย์บอร์ดมือถือไม่กระพริบ · แก้บั๊ค 2 ธ.ค. 69) */
+    if(!$('ol-q')){ host.innerHTML='<div class="ol-srch"><input id="ol-q" type="search" inputmode="numeric" placeholder="ค้นเลขตั๋ว หรือเลขบัตรประชาชน" aria-label="ค้นหาตั๋วออนไลน์ด้วยเลขตั๋วหรือเลขบัตรประชาชน">'
+        +'<select id="ol-mo" aria-label="เดือนที่ออกตั๋ว"></select></div><div id="ol-lb"></div>';
+      $('ol-q').value=LF.q; $('ol-q').addEventListener('input',function(){ LF.q=this.value; renderList(); });
+      $('ol-mo').addEventListener('change',function(){ LF.mo=this.value; renderList(); }); }
+    /* เลือกเดือนที่ออกตั๋ว (ผู้ใช้ขอ 2 ธ.ค. 69) — ตัวเลือกจากข้อมูลจริง เรียงใหม่ → เก่า */
+    var MC={}; L.forEach(function(o){ var q=moKey(o.x); MC[q]=(MC[q]||0)+1; });
+    var mks=Object.keys(MC).sort(function(a,b){ var A=a[0]==='m'?'0':a, B=b[0]==='m'?'0':b; return A<B?1:A>B?-1:0; });
+    if(LF.mo&&!MC[LF.mo]) LF.mo='';
+    $('ol-mo').innerHTML='<option value="">ทุกเดือน</option>'+mks.map(function(q){ return '<option value="'+esc(q)+'"'+(q===LF.mo?' selected':'')+'>'+esc(moLabel(q))+' ('+MC[q]+')</option>'; }).join('');   /* ช่องค้นหาสร้างครั้งเดียว — พิมพ์แล้ววาดเฉพาะรายการ (คีย์บอร์ดมือถือไม่กระพริบ · แก้บั๊ค 2 ธ.ค. 69) */
     var lb=$('ol-lb');
     var h='<div class="ol-chips" role="tablist">'+chips.map(function(f){ return '<button type="button" role="tab" data-f="'+f[0]+'" class="'+(LF.f===f[0]?'on':'')+(f[0]==='dup'?' warn':'')+'" aria-selected="'+(LF.f===f[0])+'">'+f[1]+' <em>'+c[f[0]]+'</em></button>'; }).join('')+'</div>';
-    var q=idClean(LF.q), byId=q.length>=4&&S.some(function(z){ return idClean(z.o.x.pid).slice(-q.length)===q; }), qNote='';
-    if(q) qNote=byId?'ค้นจากเลขบัตรลงท้าย '+q:'ค้นจากเลขตั๋วที่ขึ้นต้นด้วย '+q;   /* 4 หลักขึ้นไปที่ตรงท้ายเลขบัตร = ค้นเลขบัตรอย่างเดียว ไม่ปนเลขตั๋ว (แก้บั๊ค 2 ธ.ค. 69) */
+    /* ค้นเลขบัตร (ผู้ใช้ขอ 2 ธ.ค. 69): ครบ 13 หลัก = ตรงทั้งเลข · 4 หลักขึ้นไป = มีเลขชุดนี้อยู่ในเลขบัตร (ต้น/กลาง/ท้าย) · ไม่ตรงใครเลย → ค้นเลขตั๋ว */
+    var q=idClean(LF.q), idHit=function(x){ var p=idClean(x.pid); return q.length===13?p===q:p.indexOf(q)>=0; }, byId=q.length>=4&&S.some(function(z){ return idHit(z.o.x); }), qNote='';
+    if(q) qNote=byId?(q.length===13?'ค้นจากเลขบัตร':'ค้นจากเลขบัตรที่มี '+q):'ค้นจากเลขตั๋วที่ขึ้นต้นด้วย '+q;
+    if(LF.mo) qNote=(qNote?qNote+' · ':'')+'ออกตั๋ว '+moLabel(LF.mo);   /* 4 หลักขึ้นไปที่ตรงท้ายเลขบัตร = ค้นเลขบัตรอย่างเดียว ไม่ปนเลขตั๋ว (แก้บั๊ค 2 ธ.ค. 69) */
     var F=S.filter(function(z){ var st=z.st, x=z.o.x;
       if(LF.f==='act'&&!st.act) return false; if(LF.f==='end'&&!(st.end&&!st.cx)) return false; if(LF.f==='cx'&&!st.cx) return false; if(LF.f==='dup'&&!st.dup) return false;
-      if(q){ if(byId) return idClean(x.pid).slice(-q.length)===q; return String(x.t).trim().indexOf(q)===0||N(x.t).indexOf(N(q))===0; } return true; });
+      if(LF.mo&&moKey(x)!==LF.mo) return false;
+      if(q){ if(byId) return idHit(x); return String(x.t).trim().indexOf(q)===0||N(x.t).indexOf(N(q))===0; } return true; });
     if(!L.length) h+='<div class="ol-none">ยังไม่มีตั๋วออนไลน์ — ไปที่แท็บ "คีย์ตั๋ว"</div>';
     else if(!F.length) h+='<div class="ol-none">ไม่พบตั๋วที่ตรงกับที่ค้น</div>';
     else { var grp={}, ord=[]; F.forEach(function(z){ var g=z.o.x.pid||'-'; if(!grp[g]){ grp[g]=[]; ord.push(g); } grp[g].push(z); });
