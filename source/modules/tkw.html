@@ -199,7 +199,7 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
 </div>
 <script id="tkw-js">
 (function(){ try{
-  var KEY='pawn_tkw_v1', DEF=7, MIN=60, MAXG=12;
+  var KEY='pawn_tkw_v1', DEF=5, MIN=60, MAXG=12;   /* วันใหม่เริ่มที่ 5 เดือน: 4 เดือนก่อน + เดือนนี้ (ผู้ใช้ตั้ง 2 ธ.ค. 69 · เดิม 7 คอลัมน์ ก.ค.–ม.ค. เกินเดือนถัดไป 1 เดือน) */
   var MN=['','มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
   var MS=['','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
   var P=document.getElementById('tkw-page'); if(!P) return;
@@ -249,7 +249,7 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
   function shift(k,n){ var p=k.split('-'); var d=new Date(+p[0],+p[1]-1,+p[2]+n); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
   function dayName(k){ var p=k.split('-'); var d=new Date(+p[0],+p[1]-1,+p[2]); return ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'][d.getDay()]; }
   function emptyCol(){ var a=[]; for(var i=0;i<MIN;i++) a.push(['','']); return a; }
-  function blank(k){ var m=+k.split('-')[1], ms=[], r=[]; for(var g=0;g<DEF;g++){ ms.push(((m-6+g)%12+12)%12+1); r.push(emptyCol()); } return {m:ms,r:r}; }
+  function blank(k){ var m=+k.split('-')[1], ms=[], r=[]; for(var g=0;g<DEF;g++){ ms.push(((m-DEF+g)%12+12)%12+1); r.push(emptyCol()); } return {m:ms,r:r}; }
   function get(k){ var d=store[k]; if(!d||!d.r||!d.m||!d.m.length||d.r.length!==d.m.length) d=blank(k); return d; }
   function NG(){ return day.m.length; }
   /* แทรกคอลัมน์เดือนตามลำดับ (เก่าซ้าย → ใหม่ขวา) แทนการต่อท้าย · อายุ = เดือนของวัน − เดือนตั๋ว (เดือนที่มากกว่าเดือนของวัน = ปีก่อน)

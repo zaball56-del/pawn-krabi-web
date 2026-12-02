@@ -19,11 +19,11 @@ async function run(mode,dest){ dest=dest||{L:true,T:true}; const b=await chromiu
  if(mode!=='native'){ for(let i=0;i<4;i++){ const ok=await pg.$('#ui-dialog button:has-text("ยืนยัน"), #ui-dialog button:has-text("ตกลง")'); if(!ok) break; await ok.click(); await sleep(400); } }
  await sleep(500);
  const r=await pg.evaluate(K=>{ const d=db[K]; const L=['กันยายน','ตุลาคม','พฤศจิกายน'].map(m=>(d.data[m]||[]).filter(x=>x&&x.ticket).map(x=>x.ticket).join('/')).join(' | ');
-   let T=''; try{ const t=JSON.parse(localStorage.getItem('pawn_tkw_v1')||'{}'); const day=t[K]||(t.days&&t.days[K]); T=day?JSON.stringify(day.r.map(c=>c.filter(x=>x[0]).map(x=>x[0]))):'(ไม่มีวันนี้)'; }catch(e){ T='err '+e; }
+   let T=''; try{ const t=JSON.parse(localStorage.getItem('pawn_tkw_v1')||'{}'); const day=t[K]||(t.days&&t.days[K]); T=day?JSON.stringify(day.m.map((m,i)=>[m,day.r[i].filter(x=>x[0]).map(x=>x[0])]).filter(z=>z[1].length)):'(ไม่มีวันนี้)';   /* เทียบตามเดือน ไม่ขึ้นกับจำนวนคอลัมน์เริ่มต้น (วันใหม่ 5 เดือน · 2 ธ.ค. 69) */ }catch(e){ T='err '+e; }
    return {ledger:L,tkw:T}; },K);
  r.errs=errs; await b.close(); return r; }
 (async()=>{
-  const T2='[[],[],[],[],["5102"],["5101"],[]]', L2=' | 5102 | 5101';
+  const T2='[[10,["5102"]],[11,["5101"]]]', L2=' | 5102 | 5101';
   let r=await run('native'); ok(r.ledger===L2&&r.tkw===T2&&!r.errs.length,'1 กล่องยืนยันของเบราว์เซอร์: ลงทั้งรักษาของและเขียนตั๋ว '+JSON.stringify(r));
   r=await run('blocked'); ok(r.ledger===L2&&r.tkw===T2&&!r.errs.length,'2 เบราว์เซอร์บล็อกกล่องยืนยัน (ถามในหน้า): ลงทั้งสองตาราง ไม่ซ้ำ '+JSON.stringify(r));
   r=await run('blocked',{L:false,T:true}); ok(r.ledger===' |  | '&&r.tkw===T2,'3 ถามในหน้า + ติ๊กเฉพาะเขียนตั๋ว: ลงเฉพาะเขียนตั๋ว '+JSON.stringify(r));
