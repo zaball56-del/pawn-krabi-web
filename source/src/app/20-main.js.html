@@ -2157,11 +2157,13 @@
 
         function clearCurrentDayData() {
             if (confirm('คุณต้องการล้างข้อมูลทั้งหมดของวันที่ ' + currentDate + ' ใช่หรือไม่?')) {
+                const keepOnl = db[currentDate] && Array.isArray(db[currentDate].onl) && db[currentDate].onl.length ? db[currentDate].onl : null; // ตั๋วออนไลน์เก็บไว้ (แก้บั๊ค 2 ธ.ค. 69)
                 delete db[currentDate];
                 getCurrentDayData();
+                if (keepOnl && db[currentDate]) db[currentDate].onl = keepOnl;
                 saveDB();
                 renderTable();
-                showToast('ล้างข้อมูลวันนี้เรียบร้อย');
+                showToast('ล้างข้อมูลวันนี้เรียบร้อย' + (keepOnl ? ' (ตั๋วออนไลน์ยังอยู่)' : ''));
             }
         }
 

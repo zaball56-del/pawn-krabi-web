@@ -28,7 +28,8 @@
         flush(); var s=stk(k), src=dir<0?s.undo:s.redo; if(!src.length){ toast(dir<0?'ไม่มีรายการให้เลิกทำ':'ไม่มีรายการให้ทำซ้ำ'); return; }
         if(lockedNow(k)){ window.__askUnlock&&window.__askUnlock(null,k); return; }
         var e=src.pop(); applying=true;
-        try{ db[k]=JSON.parse(dir<0?e.before:e.after); (dir<0?s.redo:s.undo).push(e);
+        try{ var keepOnl=db[k]&&db[k].onl;   /* ตั๋วออนไลน์ไม่ใช่ข้อมูลตาราง → เลิกทำ/ทำซ้ำไม่ย้อนตั๋วออนไลน์ (แก้บั๊ค 2 ธ.ค. 69: เดิมตั๋วที่เพิ่งคีย์หาย) */
+            db[k]=JSON.parse(dir<0?e.before:e.after); if(keepOnl!==undefined) db[k].onl=keepOnl; else delete db[k].onl; (dir<0?s.redo:s.undo).push(e);
             /* ฉบับที่เก็บไว้อาจมียอดยกมา/ย/ม เก่า (ถ้าวันก่อนหน้าถูกแก้หลังจากนั้น) → คิดยกมา ย/ม คงเหลือของวันนี้ใหม่จากวันก่อนหน้า ก่อนส่งต่อวันถัดไป */
             try{ syncBroughtForwardForDate(k,true); if(typeof recomputeStoredBalance==='function') recomputeStoredBalance(k); }catch(x){}
             last[k]=full(k); sigs[k]=sigOf(k);

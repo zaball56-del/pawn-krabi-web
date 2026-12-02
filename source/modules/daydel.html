@@ -38,7 +38,8 @@
       toast('ลบแล้ว '+n+' รายการ ('+be(k)+')',function(){ var b=$('tkw-undo'); if(b&&!b.disabled) b.click(); });
     } else {
       var bak=JSON.stringify(db[k]);
-      delete db[k]; getCurrentDayData(); saveDB(); renderTable();
+      var keepOnl=db[k]&&Array.isArray(db[k].onl)&&db[k].onl.length?db[k].onl:null;   /* ลบเฉพาะตาราง — ตั๋วออนไลน์ของวันนี้เก็บไว้ (แก้บั๊ค 2 ธ.ค. 69) */
+      delete db[k]; getCurrentDayData(); if(keepOnl&&db[k]) db[k].onl=keepOnl; saveDB(); renderTable();
       toast('ลบแล้ว '+n+' รายการ ('+be(k)+')',function(){ db[k]=JSON.parse(bak); saveDB(); renderTable(); showToast('กู้คืนข้อมูลแล้ว'); });
     }
   }

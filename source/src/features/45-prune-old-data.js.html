@@ -88,7 +88,11 @@
         arcWhere='ไฟล์ดาวน์โหลด '+arcName;
       }
       var anc=window.__pruneAnchorPrep?window.__pruneAnchorPrep(ks):null;
+      /* ตั๋วออนไลน์ในวันที่ถูกลบ → ย้ายไปเก็บที่วันแรกที่เหลืออยู่ (จำวันที่คีย์เดิมไว้ใน kd) ไม่หายไปกับข้อมูลเก่า (แก้บั๊ค 2 ธ.ค. 69) */
+      var movOnl=[]; ks.forEach(function(k){ var d=db[k]; if(d&&Array.isArray(d.onl)) d.onl.forEach(function(x){ if(x){ if(!x.kd) x.kd=k; movOnl.push(x); } }); });
       ks.forEach(function(k){ delete db[k]; });
+      if(movOnl.length){ try{ var rest=Object.keys(db).filter(function(k){ return /^\d{4}-\d\d-\d\d$/.test(k)&&db[k]&&db[k].months; }).sort(), tk=rest[0];
+        var T=tk?db[tk]:getCurrentDayData(); if(!Array.isArray(T.onl)) T.onl=[]; T.onl=T.onl.concat(movOnl); }catch(e){ console.warn('prune onl',e); } }
       if(anc) window.__pruneAnchorApply(anc);
       try{ saveDB(); }catch(e){ console.warn(e); }
       try{ if(window.__audit) window.__audit('ลบข้อมูลเก่า','ลบ '+ks.length+' วัน ('+ks[0]+' ถึง '+ks[ks.length-1]+') · สำเนาถาวร: '+arcWhere); }catch(e){}

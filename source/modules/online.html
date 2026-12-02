@@ -282,7 +282,7 @@
       +(st.nt?'<button type="button" class="ol-btn sec wide" id="ol-e-new">ใช้ตั๋วใหม่ '+esc(st.nt)+(st.end.r.newBook?' / '+esc(st.end.r.newBook):'')+' (ลูกค้าทำออนไลน์ต่อ)</button>':'')
       +'<div class="ol-sb"><button type="button" class="ol-btn sec" id="ol-e-cx">'+(x.cx?'คืนเป็นตั๋วออนไลน์':'ลูกค้ายกเลิกออนไลน์')+'</button><button type="button" class="ol-btn dng" id="ol-e-del">ลบใบนี้ (คีย์ผิด)</button></div>'
       +(hist.length?'<div class="ol-hist"><b>ประวัติแก้ไข</b>'+hist.map(function(h){ return '<div>เดิม '+esc(h.t)+' / '+esc(h.b||'-')+' · '+f0(h.a)+(h.d?' · ออกตั๋ว '+dth(h.d):'')+'</div>'; }).join('')+'</div>':'')
-      +'<div class="ol-meta">คีย์เมื่อ '+dth(k)+(x.ed?' · แก้ล่าสุด '+new Date(x.ed).toLocaleDateString('th-TH',{day:'numeric',month:'short'}):'')+'</div></div>';
+      +'<div class="ol-meta">คีย์เมื่อ '+dth(x.kd||k)+(x.ed?' · แก้ล่าสุด '+new Date(x.ed).toLocaleDateString('th-TH',{day:'numeric',month:'short'}):'')+'</div></div>';
     sh.classList.add('on'); var em=function(t,c){ var m=$('ol-e-msg'); m.textContent=t; m.className='ol-msg'+(c?' '+c:''); };
     $('ol-sh-x').onclick=shClose;
     $('ol-e-id').oninput=function(){ var v=idClean(this.value).slice(0,13); if(this.value!==v) this.value=v; this.classList.remove('bad'); };

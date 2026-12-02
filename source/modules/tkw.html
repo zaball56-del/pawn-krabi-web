@@ -439,6 +439,9 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
   function colsSorted(){ return order().every(function(v,i){ return v===i; }); }
   function sortCols(){ if(colsSorted()) return; snap(); var o=order(), cm=day.m[cur];
     day.m=o.map(function(i){ return day.m[i]; }); day.r=o.map(function(i){ return day.r[i]; }); cur=Math.max(0,day.m.indexOf(cm)); commit(); render(); msg('เรียงเดือนแล้ว (เก่า → ใหม่) · ตัวเลขไม่เปลี่ยน','ok'); }
+  /* เดือนก่อนหน้าคอลัมน์ที่เก่าที่สุด (ผู้ใช้ 2 ธ.ค. 69: วันใหม่ 5 เดือน ปุ่มเดิมเพิ่มได้แต่เดือนถัดไป) */
+  function prevM(){ var old=null, a=-99; day.m.forEach(function(m){ var x=mAge(key,m); if(x>a){ a=x; old=m; } }); if(old==null) return 0; var p=(old+10)%12+1; return day.m.indexOf(p)>=0?0:p; }
+  function addPrevCol(){ var p=prevM(); if(!p||NG()>=MAXG) return; snap(); cur=colIns(day,p,key); commit(); render(); }
   function addColNow(){ if(NG()>=MAXG) return; snap(); var last=day.m[NG()-1]; day.m.push(last%12+1); day.r.push(emptyCol()); cur=NG()-1; commit(); render(); }
   /* เมนูรวม เพิ่ม/ลบเดือน */
   var CM=null;
@@ -447,12 +450,13 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
     if(!day) return;
     if(!CM){ CM=document.createElement('div'); CM.id='tkw-colmenu'; CM.setAttribute('role','menu'); document.body.appendChild(CM);
       CM.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b||b.disabled) return; cmClose();
-        if(b.dataset.act==='add') addColNow(); else if(b.dataset.act==='sort') sortCols(); else if(b.dataset.del!=null) delCol(+b.dataset.del); });
+        if(b.dataset.act==='add') addColNow(); else if(b.dataset.act==='addp') addPrevCol(); else if(b.dataset.act==='sort') sortCols(); else if(b.dataset.del!=null) delCol(+b.dataset.del); });
       document.addEventListener('mousedown',function(e){ if(CM.classList.contains('on')&&!CM.contains(e.target)&&e.target!==$('tkw-addcol')) cmClose(); },true);
       document.addEventListener('touchstart',function(e){ if(CM.classList.contains('on')&&!CM.contains(e.target)&&e.target!==$('tkw-addcol')) cmClose(); },{capture:true,passive:true});
       document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&CM.classList.contains('on')){ e.stopPropagation(); cmClose(); $('tkw-addcol').focus(); } },true);
       window.addEventListener('resize',cmClose); }
-    var G=NG(), h='<button type="button" role="menuitem" data-act="add"'+(G>=MAXG?' disabled':'')+'>＋ เพิ่มเดือน'+(G<MAXG?' <small>'+MN[day.m[G-1]%12+1]+'</small>':' <small>ครบ '+MAXG+' เดือนแล้ว</small>')+'</button>';
+    var G=NG(), pm=prevM(), h=(G<MAXG&&pm?'<button type="button" role="menuitem" data-act="addp">＋ เพิ่มเดือนก่อนหน้า <small>'+MN[pm]+'</small></button>':'')
+      +'<button type="button" role="menuitem" data-act="add"'+(G>=MAXG?' disabled':'')+'>＋ เพิ่มเดือนถัดไป'+(G<MAXG?' <small>'+MN[day.m[G-1]%12+1]+'</small>':' <small>ครบ '+MAXG+' เดือนแล้ว</small>')+'</button>';
     h+='<button type="button" role="menuitem" data-act="sort"'+(colsSorted()?' disabled':'')+'>⇄ เรียงเดือน <small>'+(colsSorted()?'เรียงแล้ว':'เก่า → ใหม่')+'</small></button>';
     h+='<div class="sep">ลบเดือน'+(G<=1?' (ต้องเหลืออย่างน้อย 1 เดือน)':'')+'</div>';
     for(var g=0;g<G;g++){ var n=totals(g).c; h+='<button type="button" role="menuitem" class="del" data-del="'+g+'"'+(G<=1?' disabled':'')+'>🗑 '+MN[day.m[g]]+' <small>'+(n?n+' ใบ':'ว่าง')+'</small></button>'; }

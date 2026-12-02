@@ -3941,11 +3941,13 @@ html body.app-shell:not(.page-home) header > div > div:nth-child(1){margin-right
 
         function clearCurrentDayData() {
             if (confirm('คุณต้องการล้างข้อมูลทั้งหมดของวันที่ ' + currentDate + ' ใช่หรือไม่?')) {
+                const keepOnl = db[currentDate] && Array.isArray(db[currentDate].onl) && db[currentDate].onl.length ? db[currentDate].onl : null; // ตั๋วออนไลน์เก็บไว้ (แก้บั๊ค 2 ธ.ค. 69)
                 delete db[currentDate];
                 getCurrentDayData();
+                if (keepOnl && db[currentDate]) db[currentDate].onl = keepOnl;
                 saveDB();
                 renderTable();
-                showToast('ล้างข้อมูลวันนี้เรียบร้อย');
+                showToast('ล้างข้อมูลวันนี้เรียบร้อย' + (keepOnl ? ' (ตั๋วออนไลน์ยังอยู่)' : ''));
             }
         }
 
@@ -6593,7 +6595,8 @@ html body.app-shell:not(.page-home) header > div > div:nth-child(1){margin-right
         flush(); var s=stk(k), src=dir<0?s.undo:s.redo; if(!src.length){ toast(dir<0?'ไม่มีรายการให้เลิกทำ':'ไม่มีรายการให้ทำซ้ำ'); return; }
         if(lockedNow(k)){ window.__askUnlock&&window.__askUnlock(null,k); return; }
         var e=src.pop(); applying=true;
-        try{ db[k]=JSON.parse(dir<0?e.before:e.after); (dir<0?s.redo:s.undo).push(e);
+        try{ var keepOnl=db[k]&&db[k].onl;   /* ตั๋วออนไลน์ไม่ใช่ข้อมูลตาราง → เลิกทำ/ทำซ้ำไม่ย้อนตั๋วออนไลน์ (แก้บั๊ค 2 ธ.ค. 69: เดิมตั๋วที่เพิ่งคีย์หาย) */
+            db[k]=JSON.parse(dir<0?e.before:e.after); if(keepOnl!==undefined) db[k].onl=keepOnl; else delete db[k].onl; (dir<0?s.redo:s.undo).push(e);
             /* ฉบับที่เก็บไว้อาจมียอดยกมา/ย/ม เก่า (ถ้าวันก่อนหน้าถูกแก้หลังจากนั้น) → คิดยกมา ย/ม คงเหลือของวันนี้ใหม่จากวันก่อนหน้า ก่อนส่งต่อวันถัดไป */
             try{ syncBroughtForwardForDate(k,true); if(typeof recomputeStoredBalance==='function') recomputeStoredBalance(k); }catch(x){}
             last[k]=full(k); sigs[k]=sigOf(k);
@@ -8086,7 +8089,11 @@ html body #global-search-modal .gx-ol{display:flex;flex-direction:column;gap:2px
         arcWhere='ไฟล์ดาวน์โหลด '+arcName;
       }
       var anc=window.__pruneAnchorPrep?window.__pruneAnchorPrep(ks):null;
+      /* ตั๋วออนไลน์ในวันที่ถูกลบ → ย้ายไปเก็บที่วันแรกที่เหลืออยู่ (จำวันที่คีย์เดิมไว้ใน kd) ไม่หายไปกับข้อมูลเก่า (แก้บั๊ค 2 ธ.ค. 69) */
+      var movOnl=[]; ks.forEach(function(k){ var d=db[k]; if(d&&Array.isArray(d.onl)) d.onl.forEach(function(x){ if(x){ if(!x.kd) x.kd=k; movOnl.push(x); } }); });
       ks.forEach(function(k){ delete db[k]; });
+      if(movOnl.length){ try{ var rest=Object.keys(db).filter(function(k){ return /^\d{4}-\d\d-\d\d$/.test(k)&&db[k]&&db[k].months; }).sort(), tk=rest[0];
+        var T=tk?db[tk]:getCurrentDayData(); if(!Array.isArray(T.onl)) T.onl=[]; T.onl=T.onl.concat(movOnl); }catch(e){ console.warn('prune onl',e); } }
       if(anc) window.__pruneAnchorApply(anc);
       try{ saveDB(); }catch(e){ console.warn(e); }
       try{ if(window.__audit) window.__audit('ลบข้อมูลเก่า','ลบ '+ks.length+' วัน ('+ks[0]+' ถึง '+ks[ks.length-1]+') · สำเนาถาวร: '+arcWhere); }catch(e){}
@@ -10372,6 +10379,9 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
   function colsSorted(){ return order().every(function(v,i){ return v===i; }); }
   function sortCols(){ if(colsSorted()) return; snap(); var o=order(), cm=day.m[cur];
     day.m=o.map(function(i){ return day.m[i]; }); day.r=o.map(function(i){ return day.r[i]; }); cur=Math.max(0,day.m.indexOf(cm)); commit(); render(); msg('เรียงเดือนแล้ว (เก่า → ใหม่) · ตัวเลขไม่เปลี่ยน','ok'); }
+  /* เดือนก่อนหน้าคอลัมน์ที่เก่าที่สุด (ผู้ใช้ 2 ธ.ค. 69: วันใหม่ 5 เดือน ปุ่มเดิมเพิ่มได้แต่เดือนถัดไป) */
+  function prevM(){ var old=null, a=-99; day.m.forEach(function(m){ var x=mAge(key,m); if(x>a){ a=x; old=m; } }); if(old==null) return 0; var p=(old+10)%12+1; return day.m.indexOf(p)>=0?0:p; }
+  function addPrevCol(){ var p=prevM(); if(!p||NG()>=MAXG) return; snap(); cur=colIns(day,p,key); commit(); render(); }
   function addColNow(){ if(NG()>=MAXG) return; snap(); var last=day.m[NG()-1]; day.m.push(last%12+1); day.r.push(emptyCol()); cur=NG()-1; commit(); render(); }
   /* เมนูรวม เพิ่ม/ลบเดือน */
   var CM=null;
@@ -10380,12 +10390,13 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
     if(!day) return;
     if(!CM){ CM=document.createElement('div'); CM.id='tkw-colmenu'; CM.setAttribute('role','menu'); document.body.appendChild(CM);
       CM.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b||b.disabled) return; cmClose();
-        if(b.dataset.act==='add') addColNow(); else if(b.dataset.act==='sort') sortCols(); else if(b.dataset.del!=null) delCol(+b.dataset.del); });
+        if(b.dataset.act==='add') addColNow(); else if(b.dataset.act==='addp') addPrevCol(); else if(b.dataset.act==='sort') sortCols(); else if(b.dataset.del!=null) delCol(+b.dataset.del); });
       document.addEventListener('mousedown',function(e){ if(CM.classList.contains('on')&&!CM.contains(e.target)&&e.target!==$('tkw-addcol')) cmClose(); },true);
       document.addEventListener('touchstart',function(e){ if(CM.classList.contains('on')&&!CM.contains(e.target)&&e.target!==$('tkw-addcol')) cmClose(); },{capture:true,passive:true});
       document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&CM.classList.contains('on')){ e.stopPropagation(); cmClose(); $('tkw-addcol').focus(); } },true);
       window.addEventListener('resize',cmClose); }
-    var G=NG(), h='<button type="button" role="menuitem" data-act="add"'+(G>=MAXG?' disabled':'')+'>＋ เพิ่มเดือน'+(G<MAXG?' <small>'+MN[day.m[G-1]%12+1]+'</small>':' <small>ครบ '+MAXG+' เดือนแล้ว</small>')+'</button>';
+    var G=NG(), pm=prevM(), h=(G<MAXG&&pm?'<button type="button" role="menuitem" data-act="addp">＋ เพิ่มเดือนก่อนหน้า <small>'+MN[pm]+'</small></button>':'')
+      +'<button type="button" role="menuitem" data-act="add"'+(G>=MAXG?' disabled':'')+'>＋ เพิ่มเดือนถัดไป'+(G<MAXG?' <small>'+MN[day.m[G-1]%12+1]+'</small>':' <small>ครบ '+MAXG+' เดือนแล้ว</small>')+'</button>';
     h+='<button type="button" role="menuitem" data-act="sort"'+(colsSorted()?' disabled':'')+'>⇄ เรียงเดือน <small>'+(colsSorted()?'เรียงแล้ว':'เก่า → ใหม่')+'</small></button>';
     h+='<div class="sep">ลบเดือน'+(G<=1?' (ต้องเหลืออย่างน้อย 1 เดือน)':'')+'</div>';
     for(var g=0;g<G;g++){ var n=totals(g).c; h+='<button type="button" role="menuitem" class="del" data-del="'+g+'"'+(G<=1?' disabled':'')+'>🗑 '+MN[day.m[g]]+' <small>'+(n?n+' ใบ':'ว่าง')+'</small></button>'; }
@@ -11988,7 +11999,8 @@ body.tbl-lock #ledger-tbody td,body.tbl-lock #tkw-table td{cursor:not-allowed}
       toast('ลบแล้ว '+n+' รายการ ('+be(k)+')',function(){ var b=$('tkw-undo'); if(b&&!b.disabled) b.click(); });
     } else {
       var bak=JSON.stringify(db[k]);
-      delete db[k]; getCurrentDayData(); saveDB(); renderTable();
+      var keepOnl=db[k]&&Array.isArray(db[k].onl)&&db[k].onl.length?db[k].onl:null;   /* ลบเฉพาะตาราง — ตั๋วออนไลน์ของวันนี้เก็บไว้ (แก้บั๊ค 2 ธ.ค. 69) */
+      delete db[k]; getCurrentDayData(); if(keepOnl&&db[k]) db[k].onl=keepOnl; saveDB(); renderTable();
       toast('ลบแล้ว '+n+' รายการ ('+be(k)+')',function(){ db[k]=JSON.parse(bak); saveDB(); renderTable(); showToast('กู้คืนข้อมูลแล้ว'); });
     }
   }
@@ -13361,10 +13373,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน e5e643161817 และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน 0f2e42175ba7 และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='e5e643161817'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='0f2e42175ba7'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
@@ -14491,7 +14503,7 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
       +(st.nt?'<button type="button" class="ol-btn sec wide" id="ol-e-new">ใช้ตั๋วใหม่ '+esc(st.nt)+(st.end.r.newBook?' / '+esc(st.end.r.newBook):'')+' (ลูกค้าทำออนไลน์ต่อ)</button>':'')
       +'<div class="ol-sb"><button type="button" class="ol-btn sec" id="ol-e-cx">'+(x.cx?'คืนเป็นตั๋วออนไลน์':'ลูกค้ายกเลิกออนไลน์')+'</button><button type="button" class="ol-btn dng" id="ol-e-del">ลบใบนี้ (คีย์ผิด)</button></div>'
       +(hist.length?'<div class="ol-hist"><b>ประวัติแก้ไข</b>'+hist.map(function(h){ return '<div>เดิม '+esc(h.t)+' / '+esc(h.b||'-')+' · '+f0(h.a)+(h.d?' · ออกตั๋ว '+dth(h.d):'')+'</div>'; }).join('')+'</div>':'')
-      +'<div class="ol-meta">คีย์เมื่อ '+dth(k)+(x.ed?' · แก้ล่าสุด '+new Date(x.ed).toLocaleDateString('th-TH',{day:'numeric',month:'short'}):'')+'</div></div>';
+      +'<div class="ol-meta">คีย์เมื่อ '+dth(x.kd||k)+(x.ed?' · แก้ล่าสุด '+new Date(x.ed).toLocaleDateString('th-TH',{day:'numeric',month:'short'}):'')+'</div></div>';
     sh.classList.add('on'); var em=function(t,c){ var m=$('ol-e-msg'); m.textContent=t; m.className='ol-msg'+(c?' '+c:''); };
     $('ol-sh-x').onclick=shClose;
     $('ol-e-id').oninput=function(){ var v=idClean(this.value).slice(0,13); if(this.value!==v) this.value=v; this.classList.remove('bad'); };
