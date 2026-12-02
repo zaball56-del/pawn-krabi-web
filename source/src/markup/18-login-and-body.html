@@ -28,7 +28,7 @@
                 🛡️ SECURE VAULT TERMINAL
             </div>
 
-            <div style="display:flex;justify-content:center;align-items:center;gap:16px"><img src="@@BLOB:1593bc97@@" alt="ตราเทศบาลเมืองกระบี่" style="width:84px;height:84px;border-radius:50%"><img src="@@BLOB:1cdf54e6@@" alt="ตราสำนักงาน จ.ส.ท. กรมส่งเสริมการปกครองท้องถิ่น" style="width:84px;height:84px"></div>
+            <div style="display:flex;justify-content:center;align-items:center;gap:16px"><img id="logo-src" src="@@BLOB:1593bc97@@" alt="ตราเทศบาลเมืองกระบี่" style="width:84px;height:84px;border-radius:50%"><img src="@@BLOB:1cdf54e6@@" alt="ตราสำนักงาน จ.ส.ท. กรมส่งเสริมการปกครองท้องถิ่น" style="width:84px;height:84px"></div>
             
             <div>
                 <h2 class="text-xl font-bold text-white tracking-wide font-mono">สถานธนานุบาลเทศบาลเมืองกระบี่</h2>
@@ -68,7 +68,7 @@
         <div id="sb-backdrop" class="no-print" onclick="sbClose()"></div>
         <button id="sb-toggle" class="no-print" aria-label="เปิดเมนู" onclick="sbToggle()"><span aria-hidden="true">☰</span></button>
         <aside id="app-sidebar" class="no-print" aria-label="เมนูหลัก">
-            <div class="sb-brand"><img src="@@BLOB:1593bc97@@" alt="ตราเทศบาลเมืองกระบี่"><span>สถานธนานุบาล<br>เทศบาลเมืองกระบี่</span></div>
+            <div class="sb-brand"><img data-logo alt="ตราเทศบาลเมืองกระบี่"><span>สถานธนานุบาล<br>เทศบาลเมืองกระบี่</span></div>
             <button class="sb-item on" data-page="home" onclick="goPage('home')"><span class="sb-ic" style="--c:#60A5FA"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg></span> หน้าแรก</button>
             <button class="sb-item" data-page="ledger" onclick="goPage('ledger')"><span class="sb-ic" style="--c:#34D399"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span> บัญชีรายวันรักษาของ</button>
             <button class="sb-item" data-page="tkw" onclick="tkwOpen()"><span class="sb-ic" style="--c:#F59E0B"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span> บัญชีรายวันเขียนตั๋ว</button>
@@ -99,7 +99,7 @@
         <header class="bg-emerald-900 text-white shadow-md sticky top-0 z-40 no-print">
             <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-col sm:flex-row justify-between items-center gap-3">
                 <div class="flex items-center space-x-3">
-                    <img src="@@BLOB:1593bc97@@" alt="ตราเทศบาลเมืองกระบี่" width="44" height="44" style="width:44px;height:44px;border-radius:50%;flex:none">
+                    <img data-logo alt="ตราเทศบาลเมืองกระบี่" width="44" height="44" style="width:44px;height:44px;border-radius:50%;flex:none">
                     <div>
                         <h1 class="text-base font-bold tracking-wide">บัญชีแยกประเภท</h1>
                         <p class="text-xs text-emerald-300">สถานธนานุบาลเทศบาลเมืองกระบี่</p>
@@ -154,7 +154,7 @@
         <section id="home-page" aria-label="หน้าแรก">
             <div class="hp-hero"><svg viewBox="0 0 640 170" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" style="position:absolute;right:0;bottom:0;height:100%;width:72%;pointer-events:none;-webkit-mask-image:linear-gradient(to right,transparent 0%,#000 45%);mask-image:linear-gradient(to right,transparent 0%,#000 45%)"><g fill="none" stroke="#fff" stroke-width="1.2" opacity=".16"><circle cx="560" cy="40" r="60"/><circle cx="560" cy="40" r="90"/><circle cx="560" cy="40" r="120"/><circle cx="560" cy="40" r="150"/></g><path fill="#fff" opacity=".07" d="M0 118q80-26 160 0t160 0 160 0 160 0v52H0z"/><path fill="#fff" opacity=".08" d="M0 138q80-22 160 0t160 0 160 0 160 0v32H0z"/><path fill="#fff" opacity=".10" d="M0 156q80-16 160 0t160 0 160 0 160 0v14H0z"/></svg>
                 <div class="hp-hero-in">
-                    <img src="@@BLOB:1593bc97@@" alt="ตราเทศบาลเมืองกระบี่" style="width:84px;height:84px;border-radius:50%;flex:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))">
+                    <img data-logo alt="ตราเทศบาลเมืองกระบี่" style="width:84px;height:84px;border-radius:50%;flex:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))">
                     <div style="min-width:0"><div class="hp-eyebrow">KRABI MUNICIPAL PAWNSHOP</div>
                     <div class="hp-title">ระบบบัญชีสถานธนานุบาล</div>
                     <div class="hp-sub">เทศบาลเมืองกระบี่ · จังหวัดกระบี่</div></div>
@@ -188,7 +188,7 @@
                 </div>
             </div>
             <div class="hp-foot">
-                <img src="@@BLOB:1593bc97@@" alt="" style="width:30px;height:30px;border-radius:50%"><img src="@@BLOB:1cdf54e6@@" alt="" style="width:30px;height:30px">
+                <img data-logo alt="" style="width:30px;height:30px;border-radius:50%"><img src="@@BLOB:1cdf54e6@@" alt="" style="width:30px;height:30px">
                 <span>ระบบบัญชีสถานธนานุบาล เทศบาลเมืองกระบี่ · เวอร์ชัน 1.1.0 · ซิงค์ข้อมูลกลางผ่าน Firebase</span>
             </div>
         </section>
@@ -521,5 +521,6 @@
         </div>
     </div>
 
+    <script>/* ตราเทศบาลฝังไว้ชุดเดียว (#logo-src) แล้วใช้ร่วมกัน — ลดขนาดไฟล์ ~200 KB (2 ธ.ค. 69) */(function(){ var o=document.getElementById('logo-src'); if(!o) return; [].forEach.call(document.querySelectorAll('img[data-logo]'),function(i){ i.src=o.src; }); })();</script>
     <!-- เสียงเอฟเฟกต์ไซไฟ (Web Audio API) -->
     
