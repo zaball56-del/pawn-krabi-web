@@ -13373,10 +13373,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน 74a6503790dd และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน a3481e3433f2 และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='74a6503790dd'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='a3481e3433f2'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
@@ -14447,13 +14447,13 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
   function refreshGot(){ var dw=$('ol-dw'), d=$('ol-d').value, a=num($('ol-a').value), gw=$('ol-gdw');
     if(dw.style.display==='none'&&d){ gw.style.display=''; $('ol-gd').textContent=dth(d); } else { gw.style.display='none'; if(!d&&dw.style.display==='none'&&$('ol-t').value.trim()&&!lastFill) dw.style.display=''; }
     if(d&&d>today()){ $('ol-gi').textContent='⚠ วันออกตั๋ว '+dth(d)+' เกินวันนี้ — ตรวจวันที่'; return; }   /* แก้บั๊ค 2 ธ.ค. 69 */
-    var r=(a>0&&d)?window.irInterest(a,d,today()):null; $('ol-gi').textContent=r?('ดอก ณ วันนี้ '+f2(r.interest)+' ('+f0(r.months)+' เดือน'+(r.grace?' · ตรงวันหยุด':'')+') · แตะตัวเลขเพื่อแก้'):''; }
+    var r=(a>0&&d)?window.irInterest(a,d,today()):null; $('ol-gi').textContent=r?('ดอก ณ '+dth(today()).replace(/ \d+$/,'')+' '+f2(r.interest)+' ('+f0(r.months)+' เดือน'+(r.grace?' · ตรงวันหยุด':'')+') · แตะตัวเลขเพื่อแก้'):''; }
   /* แถบ "กำลังคีย์ให้" + สถานะเลขบัตร + ป้ายปุ่มบันทึก (ใบที่ N) */
   function whoUpd(){ var el=$('ol-id'); if(!el) return; var p=idClean(el.value), st=$('ol-idst'), w=$('ol-who'), sv=$('ol-save'), ok=p.length===13&&idOk(p);
     st.className='idst '+(ok?'ok':(p.length===13?'bad':'n')); st.textContent=ok?'✓ ถูกต้อง':(p.length===13?'เลขไม่ถูกต้อง':(p.length?p.length+'/13 หลัก':''));
     el.classList.toggle('okk',ok);
-    var mine=ok?all().filter(function(o){ return idClean(o.x.pid)===p&&!o.x.cx; }):[], sa=0; mine.forEach(function(o){ sa+=o.x.a||0; });
-    if(ok&&mine.length){ w.style.display=''; w.innerHTML='<div class="av">'+esc(p.slice(10,12))+'</div><div class="wt"><b>กำลังคีย์ให้ '+esc(idShort(p))+'</b>คีย์แล้ว '+mine.length+' ใบ · เงินต้น '+f0(sa)+'</div><button type="button" id="ol-whox">เปลี่ยนคน</button>';
+    var mine=ok?all().filter(function(o){ return idClean(o.x.pid)===p&&!o.x.cx&&stat(o,today()).act; }):[], sa=0; mine.forEach(function(o){ sa+=o.x.a||0; });   /* นับเฉพาะใบที่ใช้อยู่ ไม่รวมใบที่จบแล้ว — ตรงกับการ์ดในรายการ (แก้บั๊ค 2 ธ.ค. 69) */
+    if(ok&&mine.length){ w.style.display=''; w.innerHTML='<div class="av">'+esc(p.slice(10,12))+'</div><div class="wt"><b>กำลังคีย์ให้ '+esc(idShort(p))+'</b>ใช้อยู่ '+mine.length+' ใบ · เงินต้น '+f0(sa)+'</div><button type="button" id="ol-whox">เปลี่ยนคน</button>';
       $('ol-whox').onclick=function(){ el.value=''; whoUpd(); el.focus(); }; } else { w.style.display='none'; w.innerHTML=''; }
     if(!editing) sv.textContent='บันทึกตั๋วใบนี้'+(ok?' (ใบที่ '+(mine.length+1)+')':'');
     var sl=$('ol-scanl'); if(sl) sl.textContent=mine.length?'สแกนใบถัดไป':'สแกนบาร์โค้ดตั๋ว'; }
