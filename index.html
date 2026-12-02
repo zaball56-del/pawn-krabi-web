@@ -13361,10 +13361,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน 5b0d6dbd973d และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน 3473a9ce62bf และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='5b0d6dbd973d'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='3473a9ce62bf'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
@@ -14335,9 +14335,10 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
       if((r.raw||r.src==='ตั๋วใหม่')&&r.date&&(!$('ol-d').value||lastFill&&lastFill.d===$('ol-d').value)){ $('ol-d').value=r.date; fill.d=r.date; }
       fill.m=r.base?+r.base.month:(TM.indexOf(String(r.month||'').trim())+1); lastFill=fill;
       $('ol-dw').style.display=($('ol-d').value&&!editing)?'none':''; msg('ดึงจาก'+(r.raw?'ข้อมูลดิบ':(r.src||'ข้อมูลเดิม'))+' · '+(r.month||'')+' · ยอด '+f0(num(r.amount))+(r.date&&(r.raw||r.src==='ตั๋วใหม่')?' · ออกตั๋ว '+dth(r.date):'')+' — ตรวจก่อนบันทึก','ok'); }
-    else if(r&&r.status==='multibook'){ $('ol-dw').style.display=''; msg('พบเลขตั๋วนี้หลายเล่ม ใส่เล่มที่หรือสแกนบาร์โค้ด','warn'); }
-    else if(r&&r.status==='bookmismatch'){ $('ol-dw').style.display=''; msg('เลขตั๋วนี้อยู่เล่ม '+r.books+' — ตรวจเล่มที่','warn'); }
-    else { lastFill=null; $('ol-dw').style.display=''; msg('ไม่พบในข้อมูลเดิม ใส่ยอดเอง · วันที่ออกตั๋วใส่ได้ถ้ารู้ (ใช้คิดดอกเบี้ย)'); } }
+    else if(r&&r.status==='multibook'){ clearAuto(); $('ol-dw').style.display=''; msg('พบเลขตั๋วนี้หลายเล่ม ใส่เล่มที่หรือสแกนบาร์โค้ด','warn'); }
+    else if(r&&r.status==='bookmismatch'){ clearAuto(); $('ol-dw').style.display=''; msg('เลขตั๋วนี้อยู่เล่ม '+r.books+' — ตรวจเล่มที่','warn'); }
+    else { clearAuto(); lastFill=null; $('ol-dw').style.display=''; msg('ไม่พบในข้อมูลเดิม ใส่ยอดเอง · วันที่ออกตั๋วใส่ได้ถ้ารู้ (ใช้คิดดอกเบี้ย)'); } }
+  function clearAuto(){ if(!lastFill||editing) return; if(lastFill.a&&$('ol-a').value===lastFill.a) $('ol-a').value=''; if(lastFill.d&&$('ol-d').value===lastFill.d&&!editing) $('ol-d').value=''; lastFill=editing?lastFill:null; }
   function msg(t,c){ var m=$('ol-msg'); if(m){ m.textContent=t||''; m.className='ol-msg'+(c?' '+c:''); } }
   function addFromForm(){
     var t=$('ol-t').value.trim(), b=$('ol-b').value.trim(), a=num($('ol-a').value), d=$('ol-d').value, pid=idClean($('ol-id').value), name='';
@@ -14471,9 +14472,13 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
       if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)) $('ol-cam').style.display='none'; $('ol-go').onclick=match;
       $('ol-x').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); match(); } }); $('ol-xd').addEventListener('change',function(){ if($('ol-x').value) match(); });
       var tm=null; function sched(){ clearTimeout(tm); tm=setTimeout(lookup,350); }
+      /* ดึงข้อมูลเมื่อคีย์ครบแล้ว (ผู้ใช้ 2 ธ.ค. 69: พิมพ์เล่มยังไม่เสร็จก็ชิงดึง) — สแกนบาร์โค้ด = ดึงทันที ·
+         พิมพ์เลขตั๋วเอง = รอใส่เล่ม · ช่องเล่ม = ดึงตอนกดถัดไป/Enter/ออกจากช่อง ไม่ดึงระหว่างพิมพ์ */
       $('ol-t').addEventListener('input',function(){ var v=$('ol-t').value.trim(), P=window.__parseTicketBarcode, r=(/^\d{12,13}$/.test(v)&&typeof P==='function')?P(v):null;
-        if(r){ $('ol-t').value=r.ticket; $('ol-b').value=r.book; } sched(); });
-      $('ol-b').addEventListener('input',sched);
+        clearAuto(); if(r){ $('ol-t').value=r.ticket; $('ol-b').value=r.book; sched(); } else { clearTimeout(tm); msg(v?'ใส่เล่มที่ แล้วกดถัดไป — ระบบจะดึงยอดให้':''); dupMark(); } });
+      $('ol-b').addEventListener('input',function(){ clearTimeout(tm); clearAuto(); msg(''); });
+      $('ol-b').addEventListener('change',function(){ clearTimeout(tm); lookup(); });
+      $('ol-t').addEventListener('change',function(){ if($('ol-b').value.trim()){ clearTimeout(tm); lookup(); } });   /* แก้เลขตั๋วทีหลังตอนมีเล่มแล้ว */
       $('ol-id').addEventListener('input',function(){ $('ol-id').classList.remove('bad'); var el=$('ol-id'), s=idClean(el.value).slice(0,13);   /* ตัวเลขเท่านั้น ไม่เกิน 13 หลัก */
         if(el.value!==s) el.value=s;
         if(s.length===13){ if(!idOk(s)){ $('ol-id').classList.add('bad'); msg('เลขบัตรประชาชนไม่ถูกต้อง — ตรวจอีกครั้ง','warn'); } } });
