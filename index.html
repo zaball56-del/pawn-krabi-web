@@ -11420,17 +11420,19 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
 #hd-modal .h-ls h4{margin:2px 0 6px;font-size:13px;color:#475569}
 #hd-modal .h-ls div{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-top:1px solid #f1f5f9}
 #hd-modal .h-ls div:first-of-type{border-top:0}
-#hd-modal .h-ls em{font-style:normal;color:#94a3b8}
+#hd-modal .h-ls em{font-style:normal;color:#64748b;text-align:right}#hd-modal .h-ls div.off span,#hd-modal .h-ls div.off em{color:#94a3b8;text-decoration:line-through}
+#hd-modal .h-tg{font-style:normal;font-size:10.5px;font-weight:700;border-radius:99px;padding:1px 7px;margin-left:4px;white-space:nowrap;display:inline-block;text-decoration:none}#hd-modal .h-tg.gv{background:#ffedd5;color:#9a3412}#hd-modal .h-tg.pd{background:#fef3c7;color:#92400e}#hd-modal .h-tg.me{background:#e0e7ff;color:#3730a3}#hd-modal .h-tg.of{background:#f1f5f9;color:#64748b}
+#hd-modal .h-pd{margin:0 0 6px;font-size:12px;color:#92400e;background:#fffbeb;border-radius:8px;padding:6px 8px}#hd-modal .h-gn{display:block;font-size:12px;color:#9a3412}
 #hd-modal .h-cl{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;background:rgba(255,255,255,.25);border-radius:999px;padding:2px 8px;vertical-align:2px}#hd-modal .h-cl.er{background:#7f1d1d}#hd-modal .h-cl.ok{background:rgba(16,185,129,.55)}
 </style>
 <div id="hd-modal" class="no-print" role="dialog" aria-modal="true" aria-label="ปฏิทินวันหยุด">
  <div class="h-box">
-  <div class="h-head"><div><h3>ปฏิทินวันหยุด <small id="hd-cloud" class="h-cl"></small></h3><p>เสาร์–อาทิตย์หยุดอยู่แล้ว · แตะวันที่เพื่อเพิ่มวันหยุดราชการ</p></div><button class="h-x" type="button" onclick="holidayClose()" aria-label="ปิด">×</button></div>
+  <div class="h-head"><div><h3>ปฏิทินวันหยุด <small id="hd-cloud" class="h-cl"></small></h3><p>เสาร์–อาทิตย์และวันหยุดราชการตามประกาศ ครม. ใส่ไว้ให้แล้ว · แตะวันที่เพื่อเพิ่มวันหยุดพิเศษ หรือปิดวันที่สำนักงานเปิด</p></div><button class="h-x" type="button" onclick="holidayClose()" aria-label="ปิด">×</button></div>
   <div class="h-body">
    <div class="h-nav"><button type="button" id="hd-prev" aria-label="เดือนก่อน">‹</button><b id="hd-title"></b><button type="button" class="t" id="hd-today">วันนี้</button><button type="button" id="hd-next" aria-label="เดือนถัดไป">›</button></div>
    <div id="hd-grid" class="h-g"></div>
    <div class="h-lg"><span style="--c:#fef2f2">เสาร์–อาทิตย์</span><span style="--c:#ffedd5">วันหยุดราชการ</span><span style="--c:#10b981">มี สธ.2 แล้ว</span><span style="--c:#f59e0b">วันทำการที่ยังไม่มี สธ.2</span></div>
-   <div id="hd-ed" class="h-ed"><b id="hd-edt"></b><input id="hd-name" type="text" placeholder="ชื่อวันหยุด เช่น วันฉัตรมงคล (ไม่ใส่ก็ได้)"><div class="rw"><button type="button" class="sv" id="hd-sv">บันทึกเป็นวันหยุด</button><button type="button" class="rm" id="hd-rm">ยกเลิกวันหยุด</button><button type="button" class="ca" id="hd-ca">ปิด</button></div></div>
+   <div id="hd-ed" class="h-ed"><b id="hd-edt"></b><small id="hd-gnote" class="h-gn"></small><input id="hd-name" type="text" placeholder="ชื่อวันหยุด เช่น วันฉัตรมงคล (ไม่ใส่ก็ได้)"><div class="rw"><button type="button" class="sv" id="hd-sv">บันทึกเป็นวันหยุด</button><button type="button" class="rm" id="hd-rm">ยกเลิกวันหยุด</button><button type="button" class="ca" id="hd-ca">ปิด</button></div></div>
    <div id="hd-ls" class="h-ls"></div>
   </div>
  </div>
@@ -11481,7 +11483,24 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
       },function(err){ var c=err&&err.code; if(c==='permission-denied'){ CL.denied=true; chip('☁ ซิงก์ไม่ได้: ยังไม่มีสิทธิ์ (เก็บในเครื่องนี้)','er'); } else chip('☁ ออฟไลน์ · จะซิงก์เมื่อกลับมา','er'); });
     }catch(e){ chip('☁ ซิงก์ไม่ได้','er'); }
   }
-  function act(k){ return !!(H[k]&&!H[k].x); }
+  /* วันหยุดราชการตามประกาศ ครม. ใส่ไว้ให้ในระบบ (ผู้ใช้ขอ 2 ธ.ค. 69: ไม่ต้องคีย์เอง · ตามหน่วยงานราชการ/ท้องถิ่น ไม่ใช่วันหยุดธนาคาร)
+     ไม่รวมวันหยุดเฉพาะกรุงเทพฯ (เช่น 16 ต.ค. 69) · แตะวันในปฏิทินเพื่อปิดได้ถ้าสำนักงานเปิด (เก็บเป็น H[k].x ซิงก์ทุกเครื่อง)
+     c=1 = ยังรอยืนยันจากมติ ครม. (ปี 2570 ตามระเบียบ/ประกาศวันสำคัญทางศาสนา · วันพืชมงคลรอสำนักพระราชวังประกาศ) */
+  var GOV={
+    '2568-10-13':'วันนวมินทรมหาราช','2568-10-23':'วันปิยมหาราช','2568-12-05':'วันพ่อแห่งชาติ วันชาติ','2568-12-10':'วันรัฐธรรมนูญ','2568-12-31':'วันสิ้นปี',
+    '2569-01-01':'วันขึ้นปีใหม่','2569-01-02':'วันหยุดราชการเพิ่มเป็นกรณีพิเศษ','2569-03-03':'วันมาฆบูชา','2569-04-06':'วันจักรี',
+    '2569-04-13':'วันสงกรานต์','2569-04-14':'วันสงกรานต์','2569-04-15':'วันสงกรานต์','2569-05-01':'วันแรงงานแห่งชาติ','2569-05-04':'วันฉัตรมงคล',
+    '2569-05-13':'วันพืชมงคล','2569-06-01':'วันหยุดชดเชยวันวิสาขบูชา','2569-06-03':'วันเฉลิมพระชนมพรรษา สมเด็จพระราชินี',
+    '2569-07-28':'วันเฉลิมพระชนมพรรษา พระบาทสมเด็จพระเจ้าอยู่หัว','2569-07-29':'วันอาสาฬหบูชา','2569-07-30':'วันเข้าพรรษา','2569-08-12':'วันแม่แห่งชาติ',
+    '2569-10-13':'วันนวมินทรมหาราช','2569-10-23':'วันปิยมหาราช','2569-12-07':'วันหยุดชดเชยวันพ่อแห่งชาติ วันชาติ','2569-12-10':'วันรัฐธรรมนูญ','2569-12-31':'วันสิ้นปี',
+    '2570-01-01':'วันขึ้นปีใหม่|1','2570-02-22':'วันหยุดชดเชยวันมาฆบูชา|1','2570-04-06':'วันจักรี|1','2570-04-13':'วันสงกรานต์|1','2570-04-14':'วันสงกรานต์|1','2570-04-15':'วันสงกรานต์|1',
+    '2570-05-04':'วันฉัตรมงคล|1','2570-05-20':'วันวิสาขบูชา|1','2570-06-03':'วันเฉลิมพระชนมพรรษา สมเด็จพระราชินี|1','2570-07-19':'วันเข้าพรรษา|1','2570-07-20':'วันหยุดชดเชยวันอาสาฬหบูชา|1',
+    '2570-07-28':'วันเฉลิมพระชนมพรรษา พระบาทสมเด็จพระเจ้าอยู่หัว|1','2570-08-12':'วันแม่แห่งชาติ|1','2570-10-13':'วันนวมินทรมหาราช|1','2570-10-25':'วันหยุดชดเชยวันปิยมหาราช|1',
+    '2570-12-06':'วันหยุดชดเชยวันพ่อแห่งชาติ วันชาติ|1','2570-12-10':'วันรัฐธรรมนูญ|1','2570-12-31':'วันสิ้นปี|1'};
+  function gov(k){ var v=GOV[(+String(k).slice(0,4)+543)+String(k).slice(4)]; if(!v) return null; var p=v.split('|'); return {n:p[0],c:p[1]==='1'}; }
+  function act(k){ if(H[k]) return !H[k].x; return !!gov(k); }
+  function nm(k){ var g=gov(k); return (H[k]&&!H[k].x&&H[k].n)||(g?g.n:'')||'วันหยุดราชการ'; }
+  function chg(){ try{ window.dispatchEvent(new Event('ir-rates')); }catch(e){} }   /* ให้หน้าตั๋วออนไลน์คิดดอกใหม่ */
   /* ไฟล์สำรอง: ส่งออก/นำเข้าวันหยุด (ฉบับที่แก้ใหม่กว่าชนะ เหมือนการซิงก์) */
   window.holidaysExport=function(){ load(); return JSON.parse(JSON.stringify(H)); };
   window.holidaysImport=function(o){ load(); var n=0; Object.keys(o||{}).forEach(function(k){ var c=o[k]; if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||!c||typeof c!=='object') return;
@@ -11489,7 +11508,7 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
   function today(){ var n=new Date(); return key(n.getFullYear(),n.getMonth(),n.getDate()); }
   // ใช้ต่อได้จากที่อื่น: เป็นวันหยุด (เสาร์-อาทิตย์ หรือวันหยุดราชการที่ใส่ไว้) หรือไม่
   window.isHolidayDate=function(k){ if(!H||!Object.keys(H).length) load(); var a=String(k).split('-'); if(a.length<3) return false; var w=new Date(+a[0],+a[1]-1,+a[2]).getDay(); return w===0||w===6||act(k); };
-  window.holidayName=function(k){ if(!Object.keys(H).length) load(); return act(k)?(H[k].n||'วันหยุดราชการ'):''; };
+  window.holidayName=function(k){ if(!Object.keys(H).length) load(); return act(k)?nm(k):''; };
   function hasS2(k){ try{ return !!(typeof db!=='undefined'&&db[k]&&db[k].sor2); }catch(e){ return false; } }
   function render(){
     $('hd-title').textContent=TH[M]+' '+(Y+543);
@@ -11499,21 +11518,25 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
     for(var d=1;d<=n;d++){
       var k=key(Y,M,d), wd=new Date(Y,M,d).getDay(), we=(wd===0||wd===6), ho=act(k);
       var dot=''; if(!we&&!ho&&k<=t){ dot=hasS2(k)?'<i class="ok"></i>':(k<t?'<i class="miss"></i>':''); } else if(hasS2(k)) dot='<i class="ok"></i>';
-      g+='<button type="button" data-k="'+k+'" class="h-d'+(ho?' ho':(we?' we':''))+(k===t?' td':'')+(k===SEL?' sel':'')+'" title="'+esc(ho?(H[k].n||'วันหยุดราชการ'):'')+'">'+d+dot+'</button>';
+      g+='<button type="button" data-k="'+k+'" class="h-d'+(ho?' ho':(we?' we':''))+(k===t?' td':'')+(k===SEL?' sel':'')+'" title="'+esc(ho?nm(k):(gov(k)?gov(k).n+' (ปิดไว้ สำนักงานเปิด)':''))+'">'+d+dot+'</button>';
     }
     $('hd-grid').innerHTML=g;
-    var ks=Object.keys(H).filter(function(k){return act(k)&&+k.slice(0,4)===Y}).sort();
-    $('hd-ls').innerHTML='<h4>วันหยุดราชการปี '+(Y+543)+' ('+ks.length+' วัน)</h4>'+(ks.length?ks.map(function(k){ var a=k.split('-'); return '<div><span>'+(+a[2])+' '+TH[+a[1]-1]+'</span><em>'+esc(H[k].n||'')+'</em></div>'; }).join(''):'<div><em>ยังไม่ได้ใส่วันหยุด</em></div>');
+    var all={}; Object.keys(H).concat(Object.keys(GOV).map(function(g){ return (+g.slice(0,4)-543)+g.slice(4); })).forEach(function(k){ if(+k.slice(0,4)===Y) all[k]=1; });
+    var ks=Object.keys(all).filter(function(k){ return act(k)||gov(k); }).sort(), nOn=ks.filter(act).length, pend=ks.some(function(k){ var g=gov(k); return g&&g.c; });
+    $('hd-ls').innerHTML='<h4>วันหยุดราชการปี '+(Y+543)+' ('+nOn+' วัน · ไม่นับเสาร์–อาทิตย์)</h4>'+(pend?'<p class="h-pd">ปี '+(Y+543)+' ยังรอมติ ครม. — ใส่ตามวันสำคัญที่ประกาศแล้วไว้ก่อน จะปรับตามประกาศ ครม. · วันพืชมงคลรอประกาศ</p>':'')
+      +(ks.length?ks.map(function(k){ var a=k.split('-'), g=gov(k), on=act(k), mine=H[k]&&!H[k].x&&!g;
+        return '<div class="'+(on?'':'off')+'"><span>'+(+a[2])+' '+TH[+a[1]-1]+'</span><em>'+esc(on?nm(k):g.n)+' <i class="h-tg '+(on?(mine?'me':(g.c?'pd':'gv')):'of')+'">'+(on?(mine?'เพิ่มเอง':(g.c?'รอ ครม.':'ครม.')):'ปิดไว้')+'</i></em></div>'; }).join(''):'<div><em>ยังไม่มีวันหยุดราชการปีนี้</em></div>');
   }
   function edit(k){
     SEL=k; var a=k.split('-'), w=new Date(+a[0],+a[1]-1,+a[2]).getDay();
     $('hd-ed').classList.add('on'); $('hd-edt').textContent=(+a[2])+' '+TH[+a[1]-1]+' '+(+a[0]+543)+((w===0||w===6)?' · วันเสาร์/อาทิตย์ หยุดอยู่แล้ว':'');
-    $('hd-name').value=act(k)?(H[k].n||''):''; $('hd-sv').textContent=act(k)?'บันทึกชื่อ':'บันทึกเป็นวันหยุด'; $('hd-rm').style.display=act(k)?'':'none'; render();
+    var g=gov(k); $('hd-name').value=act(k)?nm(k):(g?g.n:''); $('hd-sv').textContent=act(k)?'บันทึกชื่อ':(g?'เปิดเป็นวันหยุดอีกครั้ง':'บันทึกเป็นวันหยุด'); $('hd-rm').textContent=g?'สำนักงานเปิดวันนี้ (ไม่หยุด)':'ยกเลิกวันหยุด'; $('hd-rm').style.display=act(k)?'':'none';
+    $('hd-gnote').textContent=g?(act(k)?'วันหยุดราชการตามประกาศ'+(g.c?' (รอยืนยัน ครม.)':' ครม.')+' — ใส่ไว้ให้แล้ว':'วันหยุดราชการตามประกาศ แต่ปิดไว้ (สำนักงานเปิด)'):''; render();
   }
   function close(){ SEL=''; $('hd-ed').classList.remove('on'); render(); }
   $('hd-grid').addEventListener('click',function(e){ var b=e.target.closest('[data-k]'); if(b) edit(b.getAttribute('data-k')); });
-  $('hd-sv').onclick=function(){ if(!SEL) return; H[SEL]={n:$('hd-name').value.trim(),u:Date.now()}; save(); dirty(SEL); close(); };
-  $('hd-rm').onclick=function(){ if(!SEL) return; H[SEL]={x:1,u:Date.now()}; save(); dirty(SEL); close(); };
+  $('hd-sv').onclick=function(){ if(!SEL) return; H[SEL]={n:$('hd-name').value.trim(),u:Date.now()}; save(); dirty(SEL); chg(); close(); };
+  $('hd-rm').onclick=function(){ if(!SEL) return; H[SEL]={x:1,u:Date.now()}; save(); dirty(SEL); chg(); close(); };
   $('hd-ca').onclick=close;
   $('hd-name').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); $('hd-sv').click(); } });
   $('hd-prev').onclick=function(){ M--; if(M<0){M=11;Y--;} close(); };
@@ -13382,10 +13405,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน 83816aed8047 และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน 22383677d533 และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='83816aed8047'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='22383677d533'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
