@@ -229,7 +229,7 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
     var ba=String(a[2]||'').trim(), bb=String(b[2]||'').trim(); return !ba||!bb||ba===bb; }
   function unionDay(cur,old){ var d=JSON.parse(JSON.stringify(cur)), add=0;
     (old.m||[]).forEach(function(m,gi){ var oc=(old.r||[])[gi]||[], g=d.m.indexOf(m);
-      if(g<0){ d.m.push(m); d.r.push(JSON.parse(JSON.stringify(oc))); add+=oc.filter(function(x){ return !tkEmpty(x); }).length; return; }
+      if(g<0){ colIns(d,m,k,JSON.parse(JSON.stringify(oc))); add+=oc.filter(function(x){ return !tkEmpty(x); }).length; return; }
       var col=d.r[g];
       oc.forEach(function(x){ if(tkEmpty(x)) return;
         var hit=col.some(function(y){ return !tkEmpty(y)&&(String(x[0]||'').trim()?sameTk(x,y):JSON.stringify(x)===JSON.stringify(y)); });
@@ -252,6 +252,12 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
   function blank(k){ var m=+k.split('-')[1], ms=[], r=[]; for(var g=0;g<DEF;g++){ ms.push(((m-6+g)%12+12)%12+1); r.push(emptyCol()); } return {m:ms,r:r}; }
   function get(k){ var d=store[k]; if(!d||!d.r||!d.m||!d.m.length||d.r.length!==d.m.length) d=blank(k); return d; }
   function NG(){ return day.m.length; }
+  /* แทรกคอลัมน์เดือนตามลำดับ (เก่าซ้าย → ใหม่ขวา) แทนการต่อท้าย · อายุ = เดือนของวัน − เดือนตั๋ว (เดือนที่มากกว่าเดือนของวัน = ปีก่อน)
+     เดิมตั๋ว มิ.ย. ที่บันทึกวันที่ 1 ธ.ค. ไปอยู่ท้ายสุดหลัง ม.ค. (ผู้ใช้แจ้ง 1 ธ.ค. 69) · คืนตำแหน่งที่แทรก */
+  function mAge(k,m){ var cm=+String(k||key||todayKey()).split('-')[1], a=((cm-m)%12+12)%12; return a>=10?a-12:a; }   /* 1–2 เดือนข้างหน้า (เช่น ม.ค. ในวันที่ ธ.ค. จากปุ่มเพิ่มเดือน) = อยู่ขวาสุด */
+  function colIns(d,m,k,col){ var a=mAge(k,m), at=d.m.length; for(var i=0;i<d.m.length;i++){ if(mAge(k,d.m[i])<a){ at=i; break; } }
+    d.m.splice(at,0,m); d.r.splice(at,0,col||emptyCol()); return at; }
+  window.__tkwColIns=colIns;
   function snap(){ undo.push(JSON.stringify(day)); if(undo.length>30) undo.shift(); $('tkw-undo').disabled=false; }
   /* ปากกาหลายสี: เก็บสีไว้ที่ช่องที่ 5 ของแต่ละแถว (k ดำ / r แดง / b น้ำเงิน / g เขียว) */
   var PENN={k:'ดำ',r:'แดง',b:'น้ำเงิน',g:'เขียว'};
@@ -428,6 +434,11 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
   })();
   function addRow(quiet){ var n=rowsShown()+1; snap(); for(var g=0;g<NG();g++){ if(wide.matches||g===cur) ensure(g,n-1); } commit(); render(); if(!quiet){ var c=$('tkw-card'); if(c) c.scrollTop=c.scrollHeight; } }
   $('tkw-add').onclick=function(){ addRow(false); };
+  /* เรียงคอลัมน์ของวันที่สลับไปแล้ว: ย้ายเฉพาะตำแหน่ง ตัวเลขในคอลัมน์ไม่เปลี่ยน (ยกเลิกได้ด้วยปุ่มย้อน) */
+  function order(){ return day.m.map(function(m,i){ return i; }).sort(function(a,b){ return mAge(key,day.m[b])-mAge(key,day.m[a])||a-b; }); }
+  function colsSorted(){ return order().every(function(v,i){ return v===i; }); }
+  function sortCols(){ if(colsSorted()) return; snap(); var o=order(), cm=day.m[cur];
+    day.m=o.map(function(i){ return day.m[i]; }); day.r=o.map(function(i){ return day.r[i]; }); cur=Math.max(0,day.m.indexOf(cm)); commit(); render(); msg('เรียงเดือนแล้ว (เก่า → ใหม่) · ตัวเลขไม่เปลี่ยน','ok'); }
   function addColNow(){ if(NG()>=MAXG) return; snap(); var last=day.m[NG()-1]; day.m.push(last%12+1); day.r.push(emptyCol()); cur=NG()-1; commit(); render(); }
   /* เมนูรวม เพิ่ม/ลบเดือน */
   var CM=null;
@@ -436,12 +447,13 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
     if(!day) return;
     if(!CM){ CM=document.createElement('div'); CM.id='tkw-colmenu'; CM.setAttribute('role','menu'); document.body.appendChild(CM);
       CM.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b||b.disabled) return; cmClose();
-        if(b.dataset.act==='add') addColNow(); else if(b.dataset.del!=null) delCol(+b.dataset.del); });
+        if(b.dataset.act==='add') addColNow(); else if(b.dataset.act==='sort') sortCols(); else if(b.dataset.del!=null) delCol(+b.dataset.del); });
       document.addEventListener('mousedown',function(e){ if(CM.classList.contains('on')&&!CM.contains(e.target)&&e.target!==$('tkw-addcol')) cmClose(); },true);
       document.addEventListener('touchstart',function(e){ if(CM.classList.contains('on')&&!CM.contains(e.target)&&e.target!==$('tkw-addcol')) cmClose(); },{capture:true,passive:true});
       document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&CM.classList.contains('on')){ e.stopPropagation(); cmClose(); $('tkw-addcol').focus(); } },true);
       window.addEventListener('resize',cmClose); }
     var G=NG(), h='<button type="button" role="menuitem" data-act="add"'+(G>=MAXG?' disabled':'')+'>＋ เพิ่มเดือน'+(G<MAXG?' <small>'+MN[day.m[G-1]%12+1]+'</small>':' <small>ครบ '+MAXG+' เดือนแล้ว</small>')+'</button>';
+    h+='<button type="button" role="menuitem" data-act="sort"'+(colsSorted()?' disabled':'')+'>⇄ เรียงเดือน <small>'+(colsSorted()?'เรียงแล้ว':'เก่า → ใหม่')+'</small></button>';
     h+='<div class="sep">ลบเดือน'+(G<=1?' (ต้องเหลืออย่างน้อย 1 เดือน)':'')+'</div>';
     for(var g=0;g<G;g++){ var n=totals(g).c; h+='<button type="button" role="menuitem" class="del" data-del="'+g+'"'+(G<=1?' disabled':'')+'>🗑 '+MN[day.m[g]]+' <small>'+(n?n+' ใบ':'ว่าง')+'</small></button>'; }
     CM.innerHTML=h; CM.classList.add('on'); $('tkw-addcol').setAttribute('aria-expanded','true');
@@ -593,7 +605,7 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
     /* ยอดต่อใบเกิน 10 ล้าน = ผิดปกติ (เช่น เลขบาร์โค้ดไปต่อท้ายยอด) → ไม่บันทึก · แก้บั๊ค 27 พ.ย. 69 */
     if(num(a)>10000000){ msg('ยอดเงินผิดปกติ (เกิน 10 ล้านบาทต่อใบ) — ตรวจช่องยอดเงินก่อนบันทึก','er'); SA.focus(); try{ SA.select(); }catch(e){} return; }
     var g=day.m.indexOf(m); snap();
-    if(g<0){ if(NG()>=MAXG){ undo.pop(); msg('คอลัมน์เดือนเต็ม 12 คอลัมน์แล้ว','er'); return; } day.m.push(m); day.r.push(emptyCol()); g=NG()-1; }
+    if(g<0){ if(NG()>=MAXG){ undo.pop(); msg('คอลัมน์เดือนเต็ม 12 คอลัมน์แล้ว','er'); return; } g=colIns(day,m,key); }
     var col=day.r[g]; for(var i=0;i<col.length;i++){ if(nzT(col[i][0])===nzT(t)&&(!lastBook||!col[i][2]||nzT(col[i][2])===nzT(lastBook))){ undo.pop(); msg('ตั๋ว '+t+(lastBook?' เล่ม '+lastBook:'')+' มีอยู่แล้วในเดือน'+MN[m]+' (แถว '+(i+1)+') ไม่บันทึกซ้ำ','er'); ST.select(); return; } }
     var DL=dupElse(t,lastBook,m), sig=t+'|'+lastBook+'|'+m;
     if(DL.length&&(fromAuto||dupOk!==sig)){ undo.pop(); if(!fromAuto) dupOk=sig; msg('⚠ '+dupTxt(DL)+(fromAuto?' — ไม่บันทึกอัตโนมัติ ตรวจก่อน แล้วกดบันทึกเองถ้าถูกต้อง':' — ถ้าถูกต้องกด "บันทึก" อีกครั้งเพื่อยืนยัน'),'dup');
@@ -633,7 +645,7 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
     (recs||[]).forEach(function(p){
       var t=String(p.ticket||'').trim(); if(!t) return;
       var m=+p.month, b=String(p.book||'').trim(), a=String(p.amount==null?'':p.amount).replace(/,/g,'');
-      var g=d.m.indexOf(m); if(g<0){ d.m.push(m); d.r.push(emptyCol()); g=d.m.length-1; }
+      var g=d.m.indexOf(m); if(g<0){ g=colIns(d,m,k); freeE.forEach(function(e){ if(e.g>=g) e.g++; }); }
       var col=d.r[g];
       var hit=null, nz=function(v){ return String(v==null?'':v).trim().replace(/^0+(?=\d)/,''); }; col.some(function(x){ if(nz(x[0])===nz(t)&&(!b||!x[2]||nz(x[2])===nz(b))){ hit=x; return true; } return false; });   /* เทียบแบบตัดช่องว่าง/ศูนย์นำหน้า เหมือน sameTk — เดิมใช้ === ตั๋วที่คีย์ "0123" หรือมีเว้นวรรค จะถูกลงซ้ำ */
       if(hit){ skip++; if(b&&!hit[2]){ hit[2]=b; fill++; }
