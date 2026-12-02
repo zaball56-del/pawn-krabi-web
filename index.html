@@ -13361,10 +13361,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน 3ef893c5e78c และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน 5b0d6dbd973d และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='3ef893c5e78c'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='5b0d6dbd973d'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
@@ -14307,7 +14307,10 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
       if(!x.b||!e.bk||N(e.bk)===N(x.b)) hit={k:e.k,r:e.r}; }
     return hit; }
   /* ตั๋วที่ใช้จริง ณ วันที่ upto: ถ้าส่งดอก/เพิ่ม/ผ่อนแล้วได้ตั๋วใหม่ (newTicket) → ตามไปตั๋วใหม่เอง (ไม่ต้องรอกดปุ่ม) · ไถ่ถอนแล้ว → null */
-  function follow(x,upto){ var cur=x, via='';
+  /* ผู้ใช้ 2 ธ.ค. 69: ตั๋วออนไลน์คีย์เอง ไม่ผูกตั๋วใหม่อัตโนมัติ (บางคนออกตั๋วใหม่แล้วไม่ทำออนไลน์ต่อ)
+     → มีรายการในบัญชีหลังวันออกตั๋ว (ส่งดอก/เพิ่ม/ผ่อน/ไถ่ถอน) = ใบนี้จบ ไม่นำไปหายอดโอน · ต่อออนไลน์ให้คีย์ตั๋วใหม่เอง */
+  var AUTO_FOLLOW=false;
+  function follow(x,upto){ if(!AUTO_FOLLOW) return endedInfo(x,upto)?null:{x:x,via:''}; var cur=x, via='';
     for(var n=0;n<8;n++){ var ei=endedInfo(cur,upto); if(!ei) return {x:cur,via:via};
       var r=ei.r, nt=String(r.newTicket||'').trim(); if(!nt) return null;
       via=via||x.t; var na=num(r.newAmount);
@@ -14381,7 +14384,7 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
             +(e?'<span class="ol-tag end">'+(nt?'ได้ตั๋วใหม่ '+esc(ei.r.newTicket)+(ei.r.newBook?'/'+esc(ei.r.newBook):'')+' ':'มีรายการแล้ว ')+dth(e)+'</span>':'')
             +'<span class="sm">'+(x.d?'ออกตั๋ว '+dth(x.d):'ไม่ทราบวันออกตั๋ว')+(x.m?' · '+AB[x.m-1]:'')+(x.hist&&x.hist.length&&x.hist[x.hist.length-1].t!==x.t?' · เดิม '+esc(x.hist[x.hist.length-1].t):'')+'</span>'
             +'<div class="ol-acts">'+(nt?'<button type="button" class="ol-nw"'+da+'>เปลี่ยนเป็นตั๋วใหม่</button>':'')+(cx?'':'<button type="button" class="ol-ed"'+da+'>แก้ไข</button>')+'<button type="button" class="ol-cx"'+da+(cx?' data-on="0">คืน':' data-on="1">ยกเลิก')+'</button><button type="button" class="ol-del"'+da+'>ลบ</button></div></td>'
-            +'<td>'+f0(fw&&fw.via?fw.x.a:x.a)+'<span class="sm">'+(r?f0(r.months)+' ด.'+(r.grace?' (ตรงวันหยุด)':''):'')+'</span></td><td><b>'+(r?f2(r.interest):'-')+'</b><span class="sm">'+(fw&&fw.via?'ดอกตั๋วใหม่ '+esc(fw.x.t):(e&&!fw?'ไถ่ถอน/จบแล้ว':'ดอกเบี้ย'))+'</span></td></tr>'; }).join('')+'</tbody></table></div></div>'; });
+            +'<td>'+f0(fw&&fw.via?fw.x.a:x.a)+'<span class="sm">'+(r?f0(r.months)+' ด.'+(r.grace?' (ตรงวันหยุด)':''):'')+'</span></td><td><b>'+(r?f2(r.interest):'-')+'</b><span class="sm">'+(fw&&fw.via?'ดอกตั๋วใหม่ '+esc(fw.x.t):(e&&!fw?'จบแล้ว ไม่นำไปหายอด':'ดอกเบี้ย'))+'</span></td></tr>'; }).join('')+'</tbody></table></div></div>'; });
     host.innerHTML=h;
     function on(sel,fn){ [].forEach.call(host.querySelectorAll(sel),function(bt){ bt.onclick=function(){ fn(bt.getAttribute('data-k'),bt.getAttribute('data-id'),bt); }; }); }
     on('.ol-del',function(k,id){ if(confirm('ลบตั๋วออนไลน์ใบนี้ออกจากรายการถาวร?\n(ถ้าลูกค้ายกเลิกบริการออนไลน์ ใช้ปุ่ม "ยกเลิก" แทน จะยังดูย้อนได้)')){ if(editing&&editing.id===id) endEdit(); delRec(k,id); renderList(); } });
