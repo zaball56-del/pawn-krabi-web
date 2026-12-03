@@ -45,7 +45,6 @@
   /* โหมดประหยัดแบต/นโยบายเบราว์เซอร์อาจบล็อกเล่นอัตโนมัติ: แตะครั้งแรกบนหน้าจอแล้วสั่งเล่นอีกครั้ง */
   function kick(){ try{ if(v.paused&&visible()&&!document.hidden){ var pr=v.play(); if(pr&&pr.catch) pr.catch(function(){}); } }catch(e){} }
   m.addEventListener('touchstart',kick,{passive:true,once:true}); m.addEventListener('pointerdown',kick,{passive:true,once:true});
-  v.addEventListener('stalled',function(){ ok=ok; });
   document.addEventListener('visibilitychange',sync);
   new MutationObserver(sync).observe(m,{attributes:true,attributeFilter:['class','style']});
   sync();

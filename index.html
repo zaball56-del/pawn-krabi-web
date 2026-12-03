@@ -5002,6 +5002,7 @@ html body.app-shell:not(.page-home) header > div > div:nth-child(1){margin-right
             document.getElementById('pdf-compare-status').innerHTML = `<span class="font-bold text-violet-800">เปรียบเทียบเสร็จแล้ว</span><div>วันที่: ${escapeHtml(dateKey)} · PDF ${pdfCompareRecords.length} รายการ · ข้อมูลในตารางที่นำมาเทียบ ${keyed.length} รายการ</div><div class="text-amber-700 mt-1">การตรวจนี้ไม่แก้ไขข้อมูลใด ๆ ในระบบ</div>`;
         }
 
+        window.pdfCompareResultsCache = window.pdfCompareResultsCache || [];   /* ประกาศไว้ก่อน กันเรียกตัวกรองก่อนเทียบ (แก้บั๊ค 3 ธ.ค. 69) */
         function filterPDFCompareResults() {
             const mode = document.getElementById('pdf-compare-filter')?.value || 'issues';
             const visible = pdfCompareResultsCache.filter(row => {
@@ -9940,7 +9941,6 @@ window.__scanReadBeep=function(ok){ try{ if(!window.__scanCfg().beep) return; va
   /* โหมดประหยัดแบต/นโยบายเบราว์เซอร์อาจบล็อกเล่นอัตโนมัติ: แตะครั้งแรกบนหน้าจอแล้วสั่งเล่นอีกครั้ง */
   function kick(){ try{ if(v.paused&&visible()&&!document.hidden){ var pr=v.play(); if(pr&&pr.catch) pr.catch(function(){}); } }catch(e){} }
   m.addEventListener('touchstart',kick,{passive:true,once:true}); m.addEventListener('pointerdown',kick,{passive:true,once:true});
-  v.addEventListener('stalled',function(){ ok=ok; });
   document.addEventListener('visibilitychange',sync);
   new MutationObserver(sync).observe(m,{attributes:true,attributeFilter:['class','style']});
   sync();
@@ -12211,6 +12211,7 @@ html #tkw-page .tabs{padding-bottom:8px !important}
 (function(){
   /* "ตรวจก่อนจบวัน": รายการตรวจหลายขั้น (ตรวจความสอดคล้อง · ประเภทครบ · คงเหลือ=ยกไปรวม · รักษาของ=เขียนตั๋ว · สำรองข้อมูล) อ่านอย่างเดียว ปุ่มพาไปทำต่อ */
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function thDate(k){ var p=String(k||'').split('-'); return p.length===3?(+p[2])+'/'+(+p[1])+'/'+(Number(p[0])+543):String(k||''); }   /* หัว "ตรวจก่อนจบวัน" แสดงวันที่ไทย (แก้บั๊ค 3 ธ.ค. 69) */
   function fmtDT(iso){ try{ var d=new Date(iso); return d.toLocaleDateString('th-TH',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
   function steps(){
     var out=[], F=[]; try{ F=(window.__ckList&&window.__ckList())||[]; }catch(e){}
@@ -13405,10 +13406,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน 9e2bf6b210e8 และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน c1af993e2e74 และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='9e2bf6b210e8'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='c1af993e2e74'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;

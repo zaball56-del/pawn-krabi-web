@@ -26,6 +26,7 @@
 (function(){
   /* "ตรวจก่อนจบวัน": รายการตรวจหลายขั้น (ตรวจความสอดคล้อง · ประเภทครบ · คงเหลือ=ยกไปรวม · รักษาของ=เขียนตั๋ว · สำรองข้อมูล) อ่านอย่างเดียว ปุ่มพาไปทำต่อ */
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function thDate(k){ var p=String(k||'').split('-'); return p.length===3?(+p[2])+'/'+(+p[1])+'/'+(Number(p[0])+543):String(k||''); }   /* หัว "ตรวจก่อนจบวัน" แสดงวันที่ไทย (แก้บั๊ค 3 ธ.ค. 69) */
   function fmtDT(iso){ try{ var d=new Date(iso); return d.toLocaleDateString('th-TH',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
   function steps(){
     var out=[], F=[]; try{ F=(window.__ckList&&window.__ckList())||[]; }catch(e){}

@@ -3217,6 +3217,7 @@
             document.getElementById('pdf-compare-status').innerHTML = `<span class="font-bold text-violet-800">เปรียบเทียบเสร็จแล้ว</span><div>วันที่: ${escapeHtml(dateKey)} · PDF ${pdfCompareRecords.length} รายการ · ข้อมูลในตารางที่นำมาเทียบ ${keyed.length} รายการ</div><div class="text-amber-700 mt-1">การตรวจนี้ไม่แก้ไขข้อมูลใด ๆ ในระบบ</div>`;
         }
 
+        window.pdfCompareResultsCache = window.pdfCompareResultsCache || [];   /* ประกาศไว้ก่อน กันเรียกตัวกรองก่อนเทียบ (แก้บั๊ค 3 ธ.ค. 69) */
         function filterPDFCompareResults() {
             const mode = document.getElementById('pdf-compare-filter')?.value || 'issues';
             const visible = pdfCompareResultsCache.filter(row => {
