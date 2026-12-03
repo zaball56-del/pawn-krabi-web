@@ -13408,10 +13408,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน 1547d9b42be1 และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน 78b8e2129fb2 และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='1547d9b42be1'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='78b8e2129fb2'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
@@ -14585,7 +14585,7 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
 
 <style id="ol-css">
 /* ตั๋วออนไลน์ (1 ธ.ค. 69): คีย์ตั๋วออนไลน์ทีละใบ (เลขตั๋ว เล่ม ยอด วันที่ออกตั๋ว เลขบัตรประชาชน ชื่อ)
-   แล้วใส่ยอดที่ลูกค้าโอน → หาว่าเป็นของใบไหน (ดอกเบี้ย / ไถ่ถอน = เงินต้น+ดอก) รวมหลายใบของคนเดียวกัน (เลขบัตรเดียวกัน)
+   แล้วใส่ยอดที่ลูกค้าโอน → หาว่าเป็นของใบไหน (ดอกเบี้ย — ตั๋วออนไลน์ไม่มีไถ่ถอน) รวมหลายใบของคนเดียวกัน (เลขบัตรเดียวกัน)
    เก็บใน db[วันที่คีย์].onl (ซิงก์ไปกับบัญชีวันนั้น) · ไม่แตะยอดบัญชี/สูตร/ยอดยกมา/งานพิมพ์ */
 /* หน้าตาใหม่ 2 ธ.ค. 69 (ผู้ใช้ดูภาพจำลองแล้ว): แท็บแบบแถบเดียว · คีย์ตั๋วมีปุ่มสแกนใหญ่ + กรอบข้อมูลที่ดึงมา · หายอดโอนช่องยอดใหญ่ + ปุ่มวันที่ · รายการกล่องสรุป */
 #ol-modal .ol-rate{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 12px;padding:9px 12px;border:1.5px solid #E4DDCB;border-radius:12px;background:#FBF8F1;font:600 13px Sarabun,sans-serif;color:#4A4636;text-align:left;cursor:pointer;flex-wrap:wrap}
@@ -14975,19 +14975,19 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
     var hits=[], tol=0.005, byAll={}, noDP={};
     L.forEach(function(o){ if(o.x.pid) (byAll[o.x.pid]=byAll[o.x.pid]||[]).push(o); });
     all().forEach(function(o){ if(!o.x.d&&!o.x.cx&&o.x.pid) noDP[o.x.pid]=(noDP[o.x.pid]||0)+1; });
-    /* ใบเดียว: ดอกเบี้ย หรือ ไถ่ถอน */
-    L.forEach(function(o){ if(Math.abs(o.i-want)<tol) hits.push({kind:'ดอกเบี้ย 1 ใบ',items:[o],sum:o.i,exact:true}); if(Math.abs(o.red-want)<tol) hits.push({kind:'ไถ่ถอน 1 ใบ (เงินต้น+ดอก)',items:[o],sum:o.red,exact:true}); });
+    /* ใบเดียว: ดอกเบี้ย (ตั๋วออนไลน์มีแค่ส่งดอก ไม่มีไถ่ถอน — ผู้ใช้ 3 ธ.ค. 69) */
+    var lim=Math.max(5,want*0.02), nearC=[];
+    L.forEach(function(o){ if(Math.abs(o.i-want)<tol) hits.push({kind:'ดอกเบี้ย 1 ใบ',items:[o],sum:o.i,exact:true}); });
     /* หลายใบของคนเดียวกัน (เลขบัตรเดียวกัน): รวมดอกเบี้ยทุกชุดย่อย (ไม่เกิน 12 ใบ) */
     var byP={}; L.forEach(function(o){ if(o.x.pid) (byP[o.x.pid]=byP[o.x.pid]||[]).push(o); });
     var big=0; Object.keys(byP).forEach(function(p){ var arr=byP[p]; if(arr.length>12){ big++; return; } if(arr.length<2) return; var n=arr.length;
       for(var mask=1;mask<(1<<n);mask++){ var cnt=0, s=0, it=[]; for(var j=0;j<n;j++) if(mask&(1<<j)){ cnt++; s+=arr[j].i; it.push(arr[j]); } if(cnt<2) continue;
-        if(Math.abs(Math.round(s*100)/100-want)<tol) hits.push({kind:'ดอกเบี้ยรวม '+cnt+' ใบ (คนเดียวกัน)',items:it,sum:s,exact:true}); } });
-    /* ไถ่ถอนทุกใบของคนเดียวกัน */
-    Object.keys(byP).forEach(function(p){ var arr=byP[p]; if(arr.length<2) return; var s=0; arr.forEach(function(o){ s+=o.red; }); s=Math.round(s*100)/100;
-      if(Math.abs(s-want)<tol) hits.push({kind:'ไถ่ถอนทุกใบ '+arr.length+' ใบ (คนเดียวกัน)',items:arr,sum:s,exact:true,red:true}); });
-    var near=[]; if(!hits.length) L.forEach(function(o){ var d1=Math.abs(o.i-want), d2=Math.abs(o.red-want), lim=Math.max(5,want*0.02); if(d1<=lim) near.push({kind:'ดอกเบี้ย 1 ใบ · '+gap(o.i),items:[o],sum:o.i,d:d1}); if(d2<=lim) near.push({kind:'ไถ่ถอน 1 ใบ · '+gap(o.red),items:[o],sum:o.red,d:d2}); });
+        var s2=Math.round(s*100)/100, dd=Math.abs(s2-want); if(dd<tol) hits.push({kind:'ดอกเบี้ยรวม '+cnt+' ใบ (คนเดียวกัน)',items:it,sum:s2,exact:true}); else if(dd<=lim) nearC.push({kind:'ดอกรวม '+cnt+' ใบ (คนเดียวกัน)',items:it,sum:s2,d:dd}); } });
+    /* ใกล้เคียง: ดอก 1 ใบ + ดอกรวมหลายใบของคนเดียวกัน (ผู้ใช้สั่ง 3 ธ.ค. 69) */
+    var near=[]; if(!hits.length){ L.forEach(function(o){ var d1=Math.abs(o.i-want); if(d1<=lim) near.push({kind:'ดอกเบี้ย 1 ใบ · '+gap(o.i),items:[o],sum:o.i,d:d1}); });
+      nearC.forEach(function(c){ c.kind+=' · '+gap(c.sum); near.push(c); }); }
     function gap(v){ var g=Math.round((want-v)*100)/100; return g>0?'ยอดโอนเกิน '+f2(g)+' บาท':'ยอดโอนขาด '+f2(-g)+' บาท'; }
-    near.sort(function(a,b){ return a.d-b.d; });
+    near.sort(function(a,b){ return a.d-b.d||a.items.length-b.items.length; });
     /* การ์ดเดียวต่อลูกค้า 1 คน (เลขบัตรเดียวกัน) — หลายแบบที่เข้าได้อยู่ในการ์ดเดียว (ผู้ใช้: คนเดียวกันการ์ดขึ้น 2 อัน · 1 ธ.ค. 69) */
     function card(list,cls){ var x0=list[0].items[0].x, multi=list.length>1;
       var same=multi&&list.every(function(hh){ return hh.items.length===1&&Math.abs(hh.sum-list[0].sum)<tol; });
@@ -15004,15 +15004,15 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
     function others(list){ var p=list[0].items[0].x.pid; if(!p) return ''; var all1=byAll[p]||[], rest=all1.filter(function(o){ return !list.some(function(hh){ return hh.items.indexOf(o)>=0; }); });
       var nx=(noDP[p]||0), h='';
       if(rest.length) h+='<details class="ol-oth"><summary>ดูอีก '+rest.length+' ใบของลูกค้ารายนี้ ›</summary><div class="ol-wrap"><table><tbody>'+rest.map(function(o){ return row(o); }).join('')+'</tbody></table></div></details>';
-      if(all1.length>1){ var si=0, sa=0; all1.forEach(function(o){ si+=o.i; sa+=o.x.a; }); si=Math.round(si*100)/100;
+      if(all1.length>1){ var si=0; all1.forEach(function(o){ si+=o.i; }); si=Math.round(si*100)/100;
         h+='<div class="ol-tot"><div class="t"><span>ทุกใบของลูกค้ารายนี้ ('+all1.length+' ใบ) ดอกเบี้ยรวม</span><b'+(Math.abs(si-want)<tol?' class="eq"':'')+'>'+f2(si)+'</b></div>'
-          +'<div class="t"><span>ไถ่ถอนทุกใบ (เงินต้น '+f0(sa)+' + ดอก)</span><b'+(Math.abs(si+sa-want)<tol?' class="eq"':'')+'>'+f2(Math.round((si+sa)*100)/100)+'</b></div></div>'; }
+          +'</div>'; }
       if(nx) h+='<div class="sm" style="margin-top:4px">มีอีก '+nx+' ใบที่ไม่ทราบวันออกตั๋ว (คิดดอกไม่ได้)</div>';
       return h; }
     var nG=hits.length?groups(hits).length:0;
     var h='<div class="ol-rs"><b>'+(hits.length?'พบที่ตรงพอดี '+hits.length+' แบบ'+(nG>1?' ('+nG+' ราย)':''):'ไม่พบที่ตรงพอดี')+'</b><span>ยอด '+f2(want)+' · ณ '+dth(pay)+'</span></div><div class="ol-h" style="margin-top:0"><b></b><span>ค้นจาก '+L.length+' ใบที่ใช้อยู่'+(noD?' · ไม่ทราบวันออกตั๋ว '+noD+' ใบ (คิดดอกไม่ได้)':'')+(big?' · ลูกค้า '+big+' รายมีเกิน 12 ใบ ไม่ได้ลองรวมบางใบ (ดูยอดรวมทุกใบในการ์ดแทน)':'')+'</span></div>';
     if(hits.length) h+=groups(hits).map(function(g){ return card(g,'hit'); }).join('');
-    else h+='<div class="ol-none">'+(near.length?'รายการใกล้เคียง (ยอดต่างไม่เกิน '+f0(Math.max(5,want*0.02))+' บาท):':'ไม่มีรายการใกล้เคียง — ตรวจยอดหรือวันที่โอนอีกครั้ง')+'</div>'+groups(near.slice(0,8)).map(function(g){ return card(g,'near'); }).join('');
+    else h+='<div class="ol-none">'+(near.length?'รายการใกล้เคียง (ยอดต่างไม่เกิน '+f0(lim)+' บาท):':'ไม่มีรายการใกล้เคียง — ตรวจยอดหรือวันที่โอนอีกครั้ง')+'</div>'+groups(near.slice(0,8)).map(function(g){ return card(g,'near'); }).join('');
     host.innerHTML=h; try{ $('ol-x').blur(); host.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} }
 
   /* ปุ่มวันที่โอน: วันนี้ / เมื่อวาน / เลือกวัน… (ช่องวันที่ซ่อนจนกดเลือกวัน) */
@@ -15049,7 +15049,7 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
         +'<div class="ol-dch" role="group" aria-label="วันที่โอน"><button type="button" data-d="0"></button><button type="button" data-d="1">เมื่อวาน</button><button type="button" data-d="p">เลือกวัน…</button></div>'
         +'<div id="ol-xdw" style="display:none;margin-top:8px"><label for="ol-xd">วันที่โอน</label><input id="ol-xd" type="date"></div>'
         +'<button type="button" class="ol-btn big" id="ol-go">หาตั๋วที่ตรงยอด</button>'
-        +'<div class="ol-hint">กด "ไป" บนคีย์บอร์ดก็หาได้ · เทียบดอก 1 ใบ · ไถ่ถอน · ดอกรวมหลายใบของคนเดียวกัน</div><div id="ol-res"></div></div>'
+        +'<div class="ol-hint">กด "ไป" บนคีย์บอร์ดก็หาได้ · เทียบดอก 1 ใบ · ดอกรวมหลายใบของคนเดียวกัน</div><div id="ol-res"></div></div>'
         +'</div></div>';
       document.body.appendChild(ov);
       ov.addEventListener('click',function(e){ if(e.target.closest('#ol-sheet')) return; if(e.target===ov||e.target.closest('.cv-x')){ ov.classList.remove('on'); document.documentElement.style.overflow=''; } });
