@@ -174,6 +174,9 @@
         RC.on=true; rChip('☁ ซิงก์ทุกเครื่องแล้ว','ok'); },function(err){ if(err&&err.code==='permission-denied'){ RC.denied=true; rChip('☁ ซิงก์ไม่ได้ (เก็บในเครื่องนี้)','er'); } });
     }catch(e){} }
   setTimeout(rSync,2500);
+  /* ไฟล์สำรอง (_extra.ir): อัตราปกติ + ช่วงลด · นำเข้าใช้เมื่อไฟล์ใหม่กว่าในเครื่อง (u) แล้วซิงก์ทุกเครื่อง (3 ธ.ค. 69) */
+  window.irRatesExport=function(){ return RT.u?JSON.parse(JSON.stringify(RT)):null; };
+  window.irRatesImport=function(o){ try{ if(!rOk(o)||!((+o.u||0)>(RT.u||0))) return 0; rSet(o); rSave(); rPush(); try{ hero(); }catch(e){} try{ window.dispatchEvent(new Event('ir-rates')); }catch(e){} return 1; }catch(e){ return 0; } };
   window.irRates=function(){ return {cut:RT.cut,lo:RT.lo,hi:RT.hi,half:RT.half,promos:JSON.parse(JSON.stringify(RT.promos||[]))}; };
   function rate(a){ return a<=RT.cut?RT.lo/100:RT.hi/100; }
   /* วันหยุดสำนักงาน (เสาร์-อาทิตย์ + วันหยุดราชการในปฏิทินวันหยุด): ถ้าครบรอบคิดดอกเพิ่ม (ครบ 15 วัน/ครบเดือน) ตรงวันหยุด แล้วลูกค้ามาวันทำการถัดไป (เช่น จันทร์)

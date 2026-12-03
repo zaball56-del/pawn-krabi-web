@@ -83,7 +83,7 @@
         else if(src==='tkw/holidays'){ if(mh) hol[mh[1]+'-'+mh[2]+'-'+mh[3]]=v; }
         else if(md) tkw[md[1]+'-'+md[2]+'-'+md[3]]=v; });
     }
-    out._extra={v:1,tkw:tkw,holidays:hol};
+    out._extra={v:1,tkw:tkw,holidays:hol}; try{ var irx=window.irRatesExport&&window.irRatesExport(); if(irx) out._extra.ir=irx; }catch(e){}
     return {text:JSON.stringify(out),name:'pawn-krabi-cloud-backup-'+day.slice(0,4)+'-'+day.slice(4,6)+'-'+day.slice(6,8)+'.json',days:Object.keys(out).length-1,miss:miss};
   }
   window.__cloudBackup={run:runBackup,build:buildFile,list:async function(n){ var q=await col().where(FP(),'>=','m'+dayAdd(today(),-62)).where(FP(),'<','n').get(); return q.docs.slice().reverse().slice(0,n||30).map(function(d){ var x=d.data()||{}; return {day:d.id.slice(1),docs:x.docs||0,wrote:x.wrote||0}; }); }};

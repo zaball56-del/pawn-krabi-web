@@ -3959,7 +3959,8 @@ html body.app-shell:not(.page-home) header > div > div:nth-child(1){margin-right
             try { if (typeof window.holidaysExport === 'function') x.holidays = window.holidaysExport(); } catch (_) {}
             try { if (typeof window.custodyExport === 'function') { const c = window.custodyExport(); if (c) x.custody = c; } } catch (_) {}   // บันทึกเบิก-คืนทรัพย์ (เก็บในเครื่องนี้)
             try { if (typeof window.__auditExport === 'function') { const a = window.__auditExport(); if (a && a.length) x.audit = a; } } catch (_) {}   // ประวัติการแก้ไข (เก็บในเครื่องนี้)
-            return (x.tkw && Object.keys(x.tkw).length) || (x.holidays && Object.keys(x.holidays).length) || x.custody || x.audit ? x : null;
+            try { if (typeof window.irRatesExport === 'function') { const r = window.irRatesExport(); if (r) x.ir = r; } } catch (_) {}   // อัตราดอกเบี้ย + ช่วงลด
+            return (x.tkw && Object.keys(x.tkw).length) || (x.holidays && Object.keys(x.holidays).length) || x.custody || x.audit || x.ir ? x : null;
         };
         window.pawnBackupText = function (pretty) {
             const out = Object.assign({}, db); delete out._extra;
@@ -4106,6 +4107,7 @@ html body.app-shell:not(.page-home) header > div > div:nth-child(1){margin-right
                     try { if (extra.tkw && typeof window.tkwImportAll === 'function') nT2 = window.tkwImportAll(extra.tkw, mode === 'add' ? 'add' : 'over'); } catch (e) { console.warn('import tkw', e); }
                     try { if (extra.holidays && typeof window.holidaysImport === 'function') nH2 = window.holidaysImport(extra.holidays); } catch (e) { console.warn('import holidays', e); }
                     try { if (extra.custody && typeof window.custodyImport === 'function') nC2 = window.custodyImport(extra.custody); } catch (e) { console.warn('import custody', e); }
+                    try { if (extra.ir && typeof window.irRatesImport === 'function') window.irRatesImport(extra.ir); } catch (e) { console.warn('import ir', e); }
                     try { if (Array.isArray(extra.audit) && typeof window.__auditImport === 'function') window.__auditImport(extra.audit); } catch (e) { console.warn('import audit', e); }
                 }
                 try { if (window.__audit) window.__audit('นำเข้าไฟล์ข้อมูล', `${file.name} · ` + ({ add: 'เพิ่มเฉพาะวันที่ยังไม่มี', over: 'แทนวันที่ไม่ตรงกัน', replace: 'แทนที่ทั้งหมด' }[mode] || mode) + ` · เพิ่ม ${addKeys.length} วัน` + (mode !== 'add' ? ` · แทน ${diffUse.length} วัน` : '') + (mode === 'replace' ? ` · ลบ ${dropKeys.filter(k => !skipLocked.has(k)).length} วัน` : '') + (skipLocked.size ? ` · ข้ามวันที่ปิดยอดแล้ว ${skipLocked.size} วัน` : '')); } catch (_) {}
@@ -9412,7 +9414,7 @@ html body.app-shell:not(.page-home) header > div > div:nth-child(1) p:nth-of-typ
         else if(src==='tkw/holidays'){ if(mh) hol[mh[1]+'-'+mh[2]+'-'+mh[3]]=v; }
         else if(md) tkw[md[1]+'-'+md[2]+'-'+md[3]]=v; });
     }
-    out._extra={v:1,tkw:tkw,holidays:hol};
+    out._extra={v:1,tkw:tkw,holidays:hol}; try{ var irx=window.irRatesExport&&window.irRatesExport(); if(irx) out._extra.ir=irx; }catch(e){}
     return {text:JSON.stringify(out),name:'pawn-krabi-cloud-backup-'+day.slice(0,4)+'-'+day.slice(4,6)+'-'+day.slice(6,8)+'.json',days:Object.keys(out).length-1,miss:miss};
   }
   window.__cloudBackup={run:runBackup,build:buildFile,list:async function(n){ var q=await col().where(FP(),'>=','m'+dayAdd(today(),-62)).where(FP(),'<','n').get(); return q.docs.slice().reverse().slice(0,n||30).map(function(d){ var x=d.data()||{}; return {day:d.id.slice(1),docs:x.docs||0,wrote:x.wrote||0}; }); }};
@@ -13406,10 +13408,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน c1af993e2e74 และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน 98c89e2d9d03 และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='c1af993e2e74'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='98c89e2d9d03'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
@@ -14289,6 +14291,9 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
         RC.on=true; rChip('☁ ซิงก์ทุกเครื่องแล้ว','ok'); },function(err){ if(err&&err.code==='permission-denied'){ RC.denied=true; rChip('☁ ซิงก์ไม่ได้ (เก็บในเครื่องนี้)','er'); } });
     }catch(e){} }
   setTimeout(rSync,2500);
+  /* ไฟล์สำรอง (_extra.ir): อัตราปกติ + ช่วงลด · นำเข้าใช้เมื่อไฟล์ใหม่กว่าในเครื่อง (u) แล้วซิงก์ทุกเครื่อง (3 ธ.ค. 69) */
+  window.irRatesExport=function(){ return RT.u?JSON.parse(JSON.stringify(RT)):null; };
+  window.irRatesImport=function(o){ try{ if(!rOk(o)||!((+o.u||0)>(RT.u||0))) return 0; rSet(o); rSave(); rPush(); try{ hero(); }catch(e){} try{ window.dispatchEvent(new Event('ir-rates')); }catch(e){} return 1; }catch(e){ return 0; } };
   window.irRates=function(){ return {cut:RT.cut,lo:RT.lo,hi:RT.hi,half:RT.half,promos:JSON.parse(JSON.stringify(RT.promos||[]))}; };
   function rate(a){ return a<=RT.cut?RT.lo/100:RT.hi/100; }
   /* วันหยุดสำนักงาน (เสาร์-อาทิตย์ + วันหยุดราชการในปฏิทินวันหยุด): ถ้าครบรอบคิดดอกเพิ่ม (ครบ 15 วัน/ครบเดือน) ตรงวันหยุด แล้วลูกค้ามาวันทำการถัดไป (เช่น จันทร์)
