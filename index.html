@@ -13408,10 +13408,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน e32243b16183 และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน 1476f4f49d23 และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='e32243b16183'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='1476f4f49d23'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
@@ -14813,7 +14813,7 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
     g.className='w2 ol-got'+(c==='ok'?' ok':(c==='warn'||(t&&/ไม่พบ/.test(t))?' warn':'')); refreshGot(); }
   function refreshGot(){ var dw=$('ol-dw'), d=$('ol-d').value, a=num($('ol-a').value), gw=$('ol-gdw');
     if(dw.style.display==='none'&&d){ gw.style.display=''; $('ol-gd').textContent=dth(d); } else { gw.style.display='none'; if(!d&&dw.style.display==='none'&&$('ol-t').value.trim()&&!lastFill) dw.style.display=''; }
-    if(d&&d>today()){ $('ol-gi').textContent='⚠ วันออกตั๋ว '+dth(d)+' เกินวันนี้ — ตรวจวันที่'; return; }   /* แก้บั๊ค 2 ธ.ค. 69 */
+    if(d&&d>today()){ $('ol-gi').textContent='⚠ วันออกตั๋ว '+dth(d)+' เกินวันนี้ — ตรวจวันที่'; return; } if(a>100000){ $('ol-gi').textContent='⚠ ยอด '+f0(a)+' บาท เกิน 100,000 — ตรวจยอดเงิน'; return; }   /* แก้บั๊ค 2 ธ.ค. 69 */
     var r=(a>0&&d)?window.irInterest(a,d,today()):null; $('ol-gi').textContent=r?('ดอก ณ '+dth(today()).replace(/ \d+$/,'')+' '+f2(r.interest)+' ('+f0(r.months)+' เดือน'+(r.grace?' · ตรงวันหยุด':'')+(r.promo?' · '+r.promo:'')+') · แตะตัวเลขเพื่อแก้'):''; }
   /* แถบ "กำลังคีย์ให้" + สถานะเลขบัตร + ป้ายปุ่มบันทึก (ใบที่ N) */
   function whoUpd(){ var el=$('ol-id'); if(!el) return; var p=idClean(el.value), st=$('ol-idst'), w=$('ol-who'), sv=$('ol-save'), ok=p.length===13&&idOk(p);
@@ -14827,7 +14827,7 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
   function msg(t,c){ var m=$('ol-msg'); if(m){ m.textContent=t||''; m.className='ol-msg'+(c?' '+c:''); } }
   function addFromForm(){
     var t=$('ol-t').value.trim(), b=$('ol-b').value.trim(), a=num($('ol-a').value), d=$('ol-d').value, pid=idClean($('ol-id').value), name='';
-    if(!t){ msg('ใส่เลขตั๋ว','warn'); $('ol-t').focus(); return; } if(!(a>0)){ msg('ใส่ยอดเงิน','warn'); $('ol-a').focus(); return; }
+    if(!t){ msg('ใส่เลขตั๋ว','warn'); $('ol-t').focus(); return; } if(!(a>0)){ msg('ใส่ยอดเงิน','warn'); $('ol-a').focus(); return; } if(a>100000){ msg('ยอดเงิน '+f0(a)+' บาท เกิน 100,000 — ตั๋ว 1 ใบรับจำนำไม่เกิน 100,000 บาท ตรวจยอดเงินก่อนบันทึก','warn'); try{ $('ol-a').focus(); }catch(e){} return; }   /* ผู้ใช้ 3 ธ.ค. 69: ใบหนึ่งไม่เกิน 100,000 */
     if(!/^\d{4}-\d\d-\d\d$/.test(d)) d='';
     if(d&&d>today()){ msg('วันออกตั๋ว '+dth(d)+' เกินวันนี้ ('+dth(today())+') — ตรวจวันที่ก่อนบันทึก','warn'); $('ol-dw').style.display=''; refreshGot(); try{ $('ol-d').focus(); }catch(e){} return; }   /* แก้บั๊ค 2 ธ.ค. 69: เดิมบันทึกได้ ตั๋วไม่มีดอก หายอดโอนข้ามไปเงียบ ๆ */   /* วันที่ออกตั๋วไม่บังคับ (ผู้ใช้ขอ 1 ธ.ค. 69) — ใช้ที่ดึงจากข้อมูลเดิม */
     var mo=d?+d.slice(5,7):((lastFill&&lastFill.m)||0);
