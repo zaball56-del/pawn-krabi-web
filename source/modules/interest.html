@@ -151,7 +151,7 @@
     if(Array.isArray(x.rows)) return YM.test(x.mFrom)&&YM.test(x.mTo)&&x.mFrom<=x.mTo&&x.rows.length>0&&x.rows.every(rowOk);
     return /^(lo|hi|all)$/.test(x.tier)&&+x.n>=1&&+x.n<=36&&+x.rate>=0&&+x.rate<=10; }   /* แบบเก่า (n เดือนแรก) → แปลงใน pClean */
   function pConv(x,cut){ if(Array.isArray(x.rows)) return x; cut=cut||5000; var r=+x.rate, rows=x.tier==='lo'?[{min:1,max:cut,rate:r}]:(x.tier==='hi'?[{min:cut+1,max:100000,rate:r}]:[{min:1,max:100000,rate:r}]);
-    var m0=x.from.slice(0,7); return {id:x.id,name:x.name,from:x.from,to:x.to,mFrom:m0,mTo:ymAdd(m0,Math.round(+x.n)-1),rows:rows}; }
+    var m0=ymAdd(x.from.slice(0,7),1); return {id:x.id,name:x.name,from:x.from,to:x.to,mFrom:m0,mTo:ymAdd(m0,Math.round(+x.n)-1),rows:rows}; }   /* เริ่มเดือนถัดจากวันออกตั๋ว เหมือนแบบใหม่ (แก้บั๊ค 3 ธ.ค. 69) */
   function pClean(a,cut){ return (Array.isArray(a)?a:[]).filter(pOk).map(function(x){ x=pConv(x,cut); var o={id:String(x.id||('p'+Date.now().toString(36))),name:String(x.name||'').slice(0,60),from:x.from,to:x.to,mFrom:x.mFrom,mTo:x.mTo,
       rows:x.rows.map(function(r){ return {min:+r.min,max:+r.max,rate:+r.rate}; }).sort(function(p,q){ return p.min-q.min; })}; if(!o.name) o.name=pName(o); return o; }).sort(function(a,b){ return a.from<b.from?-1:a.from>b.from?1:0; }); }
   function rSet(o){ RT={cut:+o.cut,lo:+o.lo,hi:+o.hi,half:Math.round(+o.half),u:+o.u||0,promos:[]}; RT.promos=pClean(o.promos!==undefined?o.promos:(RTp||[]),RT.cut); RTp=RT.promos; }
@@ -356,7 +356,7 @@
   var PRESETS=[[1,'ฟรี 1 เดือน'],[2,'ฟรี 2 เดือน'],[3,'ฟรี 3 เดือน'],[4,'ฟรี 4 เดือน'],[6,'ฟรี 6 เดือน']];
   function pEdit(id){ var x=null; (RT.promos||[]).forEach(function(y){ if(y.id===id) x=y; });
     var t=todayK(), m0=t.slice(0,7);
-    PE=x?JSON.parse(JSON.stringify(x)):{id:'p'+Date.now().toString(36),name:'',from:t,to:'',mFrom:ymAdd(m0,1),mTo:ymAdd(m0,3),rows:[{min:1,max:RT.cut,rate:0}],isNew:true};
+    PE=x?JSON.parse(JSON.stringify(x)):{id:'p'+Date.now().toString(36),name:'',from:t,to:(function(){ var e=new Date(+m0.slice(0,4),+m0.slice(5,7)+1,0,12); return e.getFullYear()+'-'+('0'+(e.getMonth()+1)).slice(-2)+'-'+('0'+e.getDate()).slice(-2); })(),mFrom:ymAdd(m0,1),mTo:ymAdd(m0,3),rows:[{min:1,max:RT.cut,rate:0}],isNew:true};
     $('irr-h').textContent=PE.isNew?'เพิ่มช่วงลดดอกเบี้ย':'แก้ไขช่วงลดดอกเบี้ย'; render(); try{ $('irr-modal').querySelector('.cv-pn').scrollTop=0; }catch(e){} }
   function pBack(){ PE=null; $('irr-h').textContent='กำหนดอัตราดอกเบี้ย'; render(); }
   function moOpts(sel){ return MF.map(function(n,i){ return '<option value="'+(i+1)+'"'+(i+1===sel?' selected':'')+'>'+n+'</option>'; }).join(''); }
