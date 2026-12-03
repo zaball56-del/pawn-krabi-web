@@ -11494,7 +11494,7 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
     '2569-04-13':'วันสงกรานต์','2569-04-14':'วันสงกรานต์','2569-04-15':'วันสงกรานต์','2569-05-01':'วันแรงงานแห่งชาติ','2569-05-04':'วันฉัตรมงคล',
     '2569-05-13':'วันพืชมงคล','2569-06-01':'วันหยุดชดเชยวันวิสาขบูชา','2569-06-03':'วันเฉลิมพระชนมพรรษา สมเด็จพระราชินี',
     '2569-07-28':'วันเฉลิมพระชนมพรรษา พระบาทสมเด็จพระเจ้าอยู่หัว','2569-07-29':'วันอาสาฬหบูชา','2569-07-30':'วันเข้าพรรษา','2569-08-12':'วันแม่แห่งชาติ',
-    '2569-10-13':'วันนวมินทรมหาราช','2569-10-23':'วันปิยมหาราช','2569-12-07':'วันหยุดชดเชยวันพ่อแห่งชาติ วันชาติ','2569-12-10':'วันรัฐธรรมนูญ','2569-12-31':'วันสิ้นปี',
+    '2569-10-13':'วันนวมินทรมหาราช','2569-10-23':'วันปิยมหาราช','2569-12-07':'วันหยุดชดเชยวันพ่อแห่งชาติ วันชาติ','2569-12-10':'วันรัฐธรรมนูญ','2569-12-16':'วันหยุดราชการกรณีพิเศษ (พระราชพิธีถวายพระเพลิงพระบรมศพ สมเด็จพระพันปีหลวง)','2569-12-31':'วันสิ้นปี',
     '2570-01-01':'วันขึ้นปีใหม่|1','2570-02-22':'วันหยุดชดเชยวันมาฆบูชา|1','2570-04-06':'วันจักรี|1','2570-04-13':'วันสงกรานต์|1','2570-04-14':'วันสงกรานต์|1','2570-04-15':'วันสงกรานต์|1',
     '2570-05-04':'วันฉัตรมงคล|1','2570-05-20':'วันวิสาขบูชา|1','2570-06-03':'วันเฉลิมพระชนมพรรษา สมเด็จพระราชินี|1','2570-07-19':'วันเข้าพรรษา|1','2570-07-20':'วันหยุดชดเชยวันอาสาฬหบูชา|1',
     '2570-07-28':'วันเฉลิมพระชนมพรรษา พระบาทสมเด็จพระเจ้าอยู่หัว|1','2570-08-12':'วันแม่แห่งชาติ|1','2570-10-13':'วันนวมินทรมหาราช|1','2570-10-25':'วันหยุดชดเชยวันปิยมหาราช|1',
@@ -13408,10 +13408,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน 78b8e2129fb2 และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน e32243b16183 และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='78b8e2129fb2'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='e32243b16183'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
@@ -14305,7 +14305,7 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
   window.irInterest=function(amount,startK,payK){ var a=num(amount), mo=months(startK,payK); if(!mo||!(a>0)) return null;
     var m=mo.m, grace=0, L=dK(payK,-1);
     if(closed(L)){ var F=L; while(closed(F)) F=dK(F,-1);
-      if(F>=startK){ var mL=months(startK,L), mF=months(startK,F); if(mL&&mF&&mL.m>mF.m){ grace=mL.m-mF.m; m=mo.m-grace; } } }
+      if(F>=startK){ var mL=months(startK,L), mF=months(startK,F); if(mL&&mF&&mL.m>mF.m){ grace=mL.m-mF.m; m=mo.m-grace; } /* ครบกำหนด (ครบรอบเดือน) ตรงวันหยุดช่วงนี้ → มาจ่ายวันทำการถัดไป คิดแค่ถึงวันครบกำหนด (แก้บั๊ค 3 ธ.ค. 69: เดิมครบกำหนดวันอาทิตย์/วันหยุดสุดท้าย จ่ายวันจันทร์ ยังคิดเพิ่มครึ่งเดือน) */ var s0=pd(startK), kk=0; for(var k=1;k<=600;k++){ var dd=addM(s0,k), dk=dd.getFullYear()+'-'+String(dd.getMonth()+1).padStart(2,'0')+'-'+String(dd.getDate()).padStart(2,'0'); if(dk>L) break; if(dk>F) kk=k; } if(kk&&mo.m-kk>grace){ grace=mo.m-kk; m=kk; } } }
     var pf=promoFor(a,startK), base=rate(a), pm=0, I=0;
     if(pf){ var s0=pd(startK), full=Math.floor(m+1e-9), fr=Math.round((m-full)*100)/100, n=Math.ceil(m-1e-9);
       for(var i=1;i<=n;i++){ var w=i<=full?1:fr; if(!(w>0)) continue; var e=addM(s0,i), ym=e.getFullYear()+'-'+('0'+(e.getMonth()+1)).slice(-2), inP=ym>=pf.x.mFrom&&ym<=pf.x.mTo;
@@ -14841,7 +14841,7 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
     ['ol-t','ol-b','ol-a'].forEach(function(i){ $(i).value=''; }); $('ol-d').value=''; $('ol-dw').style.display='none'; lastFill=null; $('ol-id').classList.remove('bad');
     $('ol-id').value=keepId; gmsg(''); setTimeout(whoUpd,0);   /* คนเดียวกันหลายใบ: เลขบัตรคงไว้ (ช่องชื่อเอาออกตามที่ผู้ใช้ขอ 1 ธ.ค. 69) */
     dupMark();
-    msg('บันทึกตั๋ว '+t+' แล้ว · ใบถัดไปของคนเดิมใส่ต่อได้เลย (เปลี่ยนคน: แก้เลขบัตร)','ok'); renderList(); $('ol-t').focus(); }
+    msg('บันทึกตั๋ว '+t+' แล้ว · ใบถัดไปของคนเดิมใส่ต่อได้เลย (เปลี่ยนคน: แก้เลขบัตร)','ok'); renderList(); if(!coarse()) $('ol-t').focus(); else { try{ document.activeElement&&document.activeElement.blur(); }catch(e){} } }   /* มือถือ: ไม่เปิดคีย์บอร์ดทับปุ่มสแกน (แก้บั๊ค 3 ธ.ค. 69) */
 
   /* ลูกค้ายกเลิกตั๋วออนไลน์: ทำเครื่องหมาย cx (ไม่ลบ ดูย้อนได้ · คืนได้) — ไม่นำไปหายอดโอน */
   function setCx(k,id,on){ var x=getRec(k,id); if(!x) return; if(on) x.cx=today(); else delete x.cx; x.ed=Date.now(); save(); }

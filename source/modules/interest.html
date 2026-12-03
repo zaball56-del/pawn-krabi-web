@@ -188,7 +188,7 @@
   window.irInterest=function(amount,startK,payK){ var a=num(amount), mo=months(startK,payK); if(!mo||!(a>0)) return null;
     var m=mo.m, grace=0, L=dK(payK,-1);
     if(closed(L)){ var F=L; while(closed(F)) F=dK(F,-1);
-      if(F>=startK){ var mL=months(startK,L), mF=months(startK,F); if(mL&&mF&&mL.m>mF.m){ grace=mL.m-mF.m; m=mo.m-grace; } } }
+      if(F>=startK){ var mL=months(startK,L), mF=months(startK,F); if(mL&&mF&&mL.m>mF.m){ grace=mL.m-mF.m; m=mo.m-grace; } /* ครบกำหนด (ครบรอบเดือน) ตรงวันหยุดช่วงนี้ → มาจ่ายวันทำการถัดไป คิดแค่ถึงวันครบกำหนด (แก้บั๊ค 3 ธ.ค. 69: เดิมครบกำหนดวันอาทิตย์/วันหยุดสุดท้าย จ่ายวันจันทร์ ยังคิดเพิ่มครึ่งเดือน) */ var s0=pd(startK), kk=0; for(var k=1;k<=600;k++){ var dd=addM(s0,k), dk=dd.getFullYear()+'-'+String(dd.getMonth()+1).padStart(2,'0')+'-'+String(dd.getDate()).padStart(2,'0'); if(dk>L) break; if(dk>F) kk=k; } if(kk&&mo.m-kk>grace){ grace=mo.m-kk; m=kk; } } }
     var pf=promoFor(a,startK), base=rate(a), pm=0, I=0;
     if(pf){ var s0=pd(startK), full=Math.floor(m+1e-9), fr=Math.round((m-full)*100)/100, n=Math.ceil(m-1e-9);
       for(var i=1;i<=n;i++){ var w=i<=full?1:fr; if(!(w>0)) continue; var e=addM(s0,i), ym=e.getFullYear()+'-'+('0'+(e.getMonth()+1)).slice(-2), inP=ym>=pf.x.mFrom&&ym<=pf.x.mTo;
