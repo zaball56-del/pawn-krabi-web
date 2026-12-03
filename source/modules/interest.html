@@ -278,7 +278,7 @@
   var MF=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
   function ymTh(ym){ var p=String(ym).split('-'); return AB[+p[1]-1]+' '+String(+p[0]+543).slice(2); }
   function rowTxt(r){ return 'ยอด '+n2(r.min)+'–'+n2(r.max); }
-  function todayK(){ try{ return String(currentDate); }catch(e){ return new Date().toISOString().slice(0,10); } }
+  function todayK(){ var d=new Date(), t=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); try{ var c=String(currentDate||''); return /^\d{4}-\d{2}-\d{2}$/.test(c)?c:t; }catch(e){ return t; } }
   function allFree(x){ return x.rows.every(function(r){ return +r.rate===0; }); }
   function pName(x){ if(x.name) return x.name; var n=(YM.test(x.mFrom)&&YM.test(x.mTo)&&x.mFrom<=x.mTo)?ymN(x.mFrom,x.mTo):'…'; return (x.rows&&x.rows.length&&allFree(x)?'ฟรีดอก ':'ลดดอก ')+n+' เดือน'; }
   var TAB='promo', PE=null, BE=false;

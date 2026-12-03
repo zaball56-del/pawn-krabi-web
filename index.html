@@ -9405,16 +9405,16 @@ html body.app-shell:not(.page-home) header > div > div:nth-child(1) p:nth-of-typ
   function unhex(h){ var a=[]; for(var i=0;i<h.length;i+=2) a.push(parseInt(h.substr(i,2),16)); return new TextDecoder().decode(new Uint8Array(a)); }
   async function buildFile(day){
     var m=await col().doc('m'+day).get({source:'server'}); if(!m.exists) throw new Error('ไม่พบสำรองของวันนั้น');
-    var latest=(m.data()||{}).latest||{}, out={}, tkw={}, hol={}, miss=0;
+    var latest=(m.data()||{}).latest||{}, out={}, tkw={}, hol={}, miss=0, irc=null;
     for(var src of Object.keys(latest)){
       var d=await col().doc(bid(latest[src],src)).get({source:'server'}); if(!d.exists){ miss++; continue; } var x=d.data()||{};
       Object.keys(x).forEach(function(f){ if(f.charAt(0)==='_'||typeof x[f]!=='string') return; var v; try{ v=JSON.parse(x[f]); }catch(e){ return; }
         var md=/^d(\d{4})(\d{2})(\d{2})$/.exec(f), mh=/^h(\d{4})(\d{2})(\d{2})$/.exec(f);
         if(src.indexOf('ledger/')===0){ if(md) out[md[1]+'-'+md[2]+'-'+md[3]]=v; else if(f.charAt(0)==='x'){ try{ var k=unhex(f.slice(1)); if(/^\d{4}-\d{2}-\d{2}$/.test(k)) out[k]=v; }catch(e){} } }
-        else if(src==='tkw/holidays'){ if(mh) hol[mh[1]+'-'+mh[2]+'-'+mh[3]]=v; }
+        else if(src==='tkw/holidays'){ if(mh) hol[mh[1]+'-'+mh[2]+'-'+mh[3]]=v; else if(f==='irRates'&&v&&typeof v==='object') irc=v; }
         else if(md) tkw[md[1]+'-'+md[2]+'-'+md[3]]=v; });
     }
-    out._extra={v:1,tkw:tkw,holidays:hol}; try{ var irx=window.irRatesExport&&window.irRatesExport(); if(irx) out._extra.ir=irx; }catch(e){}
+    out._extra={v:1,tkw:tkw,holidays:hol}; if(irc) out._extra.ir=irc; else { try{ var irx=window.irRatesExport&&window.irRatesExport(); if(irx) out._extra.ir=irx; }catch(e){} }
     return {text:JSON.stringify(out),name:'pawn-krabi-cloud-backup-'+day.slice(0,4)+'-'+day.slice(4,6)+'-'+day.slice(6,8)+'.json',days:Object.keys(out).length-1,miss:miss};
   }
   window.__cloudBackup={run:runBackup,build:buildFile,list:async function(n){ var q=await col().where(FP(),'>=','m'+dayAdd(today(),-62)).where(FP(),'<','n').get(); return q.docs.slice().reverse().slice(0,n||30).map(function(d){ var x=d.data()||{}; return {day:d.id.slice(1),docs:x.docs||0,wrote:x.wrote||0}; }); }};
@@ -13408,10 +13408,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน 98c89e2d9d03 และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน 1547d9b42be1 และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='98c89e2d9d03'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='1547d9b42be1'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
@@ -14395,7 +14395,7 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
   var MF=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
   function ymTh(ym){ var p=String(ym).split('-'); return AB[+p[1]-1]+' '+String(+p[0]+543).slice(2); }
   function rowTxt(r){ return 'ยอด '+n2(r.min)+'–'+n2(r.max); }
-  function todayK(){ try{ return String(currentDate); }catch(e){ return new Date().toISOString().slice(0,10); } }
+  function todayK(){ var d=new Date(), t=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); try{ var c=String(currentDate||''); return /^\d{4}-\d{2}-\d{2}$/.test(c)?c:t; }catch(e){ return t; } }
   function allFree(x){ return x.rows.every(function(r){ return +r.rate===0; }); }
   function pName(x){ if(x.name) return x.name; var n=(YM.test(x.mFrom)&&YM.test(x.mTo)&&x.mFrom<=x.mTo)?ymN(x.mFrom,x.mTo):'…'; return (x.rows&&x.rows.length&&allFree(x)?'ฟรีดอก ':'ลดดอก ')+n+' เดือน'; }
   var TAB='promo', PE=null, BE=false;
