@@ -13432,10 +13432,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน 50cee0dbd93d และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน b66ec4d8482d และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='50cee0dbd93d'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='b66ec4d8482d'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
@@ -14758,6 +14758,7 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
 #ol-modal .ol-nw{background:#EAF0FB;border-radius:8px;font-size:12px;padding:3px 8px}
 #ol-modal tr.off td{color:#9A9484}#ol-modal tr.off td b{text-decoration:line-through}
 #ol-modal tr.edit td{background:#FFF7E0}
+@media (min-width:641px){ /* คอม: แถวเลขตั๋ว/เล่ม/ยอดเงิน อยู่บรรทัดเดียวกัน · คำแนะนำไปอยู่ใต้ช่อง · กล่องสูงขึ้นแล้วช่องซ้ายไม่เด้ง (แก้ 4 ธ.ค. 69) */#ol-modal .ol-f{align-items:start}#ol-modal #ol-fm>div:nth-child(1),#ol-modal #ol-fm>div:nth-child(2){padding-top:11.5px}#ol-modal .ol-got{display:flex;flex-direction:column}#ol-modal .ol-got .gv{order:0;margin-top:0}#ol-modal .ol-got .gh{order:1;margin-top:6px;font-size:12.5px}#ol-modal .ol-got .gi{order:2}#ol-modal .ol-f .ol-btn.w2{align-self:end}}
 @media (max-width:640px){#ol-modal .ol-f{grid-template-columns:1fr 1fr}#ol-modal .ol-f .w2{grid-column:1 / -1}#ol-modal .ol-f .ol-btn{grid-column:1 / -1}}
 </style>
 <script id="ol-js">
