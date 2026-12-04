@@ -53,31 +53,77 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
 #tkw-page .card{scrollbar-width:thin;scrollbar-color:rgba(99,102,241,.45) transparent}#tkw-page .card::-webkit-scrollbar:vertical{width:0;display:none}#tkw-page .card::-webkit-scrollbar:horizontal{height:6px}#tkw-page .card::-webkit-scrollbar-track{background:transparent}#tkw-page .card::-webkit-scrollbar-thumb{background:rgba(99,102,241,.45);border-radius:6px}#tkw-sq,#tkw-page ::-webkit-scrollbar-corner{background:transparent}
 
 #cam-ov.tkw-cam #cam-types{display:none !important}
-#tkw-sq{display:none;position:absolute;inset:0;z-index:20;background:#f1f5f9;color:#0f172a;flex-direction:column;overflow:auto}
+#tkw-sq{display:none;position:absolute;inset:0;z-index:20;background:#e9eef6;color:#0b2a55;flex-direction:column;overflow:auto;font-family:Sarabun,sans-serif}
 #tkw-page.sq-on #tkw-sq{display:flex}
-#tkw-sq .h{flex:none;display:flex;align-items:center;justify-content:space-between;padding:12px 16px 12px 66px;background:#fff;box-shadow:0 2px 10px rgba(15,23,42,.08)}
-#tkw-sq .h b{font-size:20px}
-#tkw-sq .h button{border:0;border-radius:12px;background:#e2e8f0;color:#334155;padding:10px 16px;font:800 15px Sarabun,sans-serif}
-#tkw-sq .b{padding:14px 16px;display:flex;flex-direction:column;gap:12px;max-width:560px;width:100%;margin:0 auto}
-#tkw-sq .cnt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:14px;background:linear-gradient(135deg,#dcfce7,#bbf7d0);border:1px solid #86efac;color:#14532d;font:700 14px Sarabun,sans-serif}
+#tkw-page.sq-on .bar{display:none !important}   /* หน้าคีย์ด่วนมีปุ่มของตัวเอง (ลบ/ล้าง/บันทึก) · แถบเครื่องมือตารางเคยทับหัว */
+/* คีย์ด่วนตารางเขียนตั๋ว — หน้าตาเดียวกับคีย์ด่วนตารางรักษาของ (ไม่มี ส/พ/ผ/ถ) · 4 ธ.ค. 69 */
+#tkw-sq .h{flex:none;display:flex;align-items:center;gap:12px;padding:12px 16px 12px 66px;background:linear-gradient(90deg,#0b2350,#123a7a);color:#fff;border-bottom:3px solid #d8b25a}
+#tkw-sq .h .lg{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid #d8b25a;display:flex;align-items:center;justify-content:center;color:#f3d27a}
+#tkw-sq .h .lg svg{width:26px;height:26px}
+#tkw-sq .h .tt{flex:1;min-width:0;line-height:1.15}
+#tkw-sq .h .tt b{display:flex;align-items:center;gap:6px;font-size:22px;color:#f3d27a}
+#tkw-sq .h .tt small{display:block;font-size:13px;color:#dbe4f5;font-weight:600}
+#tkw-sq .h .dt{flex:none !important;width:auto !important;max-width:none !important;display:flex;align-items:center;gap:6px;background:#fff;color:#0b2350;border-radius:999px;padding:4px 12px;font-weight:800;font-size:13px}
+#tkw-sq .h .dt svg{width:15px;height:15px}
+#tkw-sq .h button{flex:none;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;width:40px;height:40px;font:800 20px Sarabun,sans-serif;cursor:pointer}
+#tkw-sq .h button:hover{background:rgba(255,255,255,.24)}
+#tkw-sq .b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;max-width:1120px;width:100%;margin:16px auto;background:#f6f8fc;border-radius:22px;box-shadow:0 18px 40px -20px rgba(11,35,80,.45);overflow:hidden}
+#tkw-sq .lft{padding:22px 26px;display:flex;flex-direction:column;gap:14px}
+#tkw-sq .rgt{padding:22px 26px;background:#eef3fc;border-left:1px solid #e1e8f3;display:flex;flex-direction:column;gap:12px;min-width:0}
+#tkw-sq .big{border:2px solid #d8b25a;border-radius:16px;padding:12px 14px;color:#fff;background:linear-gradient(90deg,#0b2350,#173f84);box-shadow:0 8px 20px -10px rgba(11,35,80,.8);display:flex;align-items:center;justify-content:center;gap:12px;cursor:pointer;font-family:Sarabun,sans-serif}
+#tkw-sq .big svg{width:28px;height:28px;flex:none}
+#tkw-sq .big span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;font:800 17px Sarabun,sans-serif}
+#tkw-sq .big small{font:600 12.5px Sarabun,sans-serif;color:#dbe4f5}
+#tkw-sq .big:active{transform:scale(.99)}
+#tkw-sq .cnt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:14px;background:#fff8e6;border:1px solid #f0d58a;color:#0b2a55;font:700 14px Sarabun,sans-serif}
 #tkw-sq .cnt strong{font-size:24px;line-height:1}
-#tkw-sq .cnt label{display:flex;align-items:center;gap:6px;font:600 13px Sarabun,sans-serif;color:#166534}
-#tkw-sq .big{border:0;border-radius:20px;padding:18px 14px;font:800 20px Sarabun,sans-serif;color:#fff;background:linear-gradient(135deg,#fbbf24,#f97316);box-shadow:0 10px 22px -10px rgba(249,115,22,.85),inset 0 1px 0 rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;gap:10px}
-#tkw-sq .big svg{width:26px;height:26px}
-#tkw-sq .big:active{transform:scale(.98)}
-#tkw-sq label.l{display:block;font:700 13px Sarabun,sans-serif;color:#64748b;margin:0 0 4px}
-#tkw-sq input.i{width:100%;height:52px;border-radius:14px;border:1.5px solid #c7d2fe;background:#fff;padding:0 14px;font:800 20px Sarabun,sans-serif;color:#1e2a5a}
-#tkw-sq input.i:focus{outline:2px solid #6366f1}
+#tkw-sq .cnt label{display:flex;align-items:center;gap:6px;font:700 13px Sarabun,sans-serif;color:#166534}
+#tkw-sq .sec{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:14px 14px 16px;display:flex;flex-direction:column;gap:10px}
+#tkw-sq .sec h3{margin:0;display:flex;align-items:center;gap:8px;font:800 18px Sarabun,sans-serif;color:#0b2350}
+#tkw-sq .sec h3 svg{width:22px;height:22px}
+#tkw-sq label.l{display:block;font:700 13.5px Sarabun,sans-serif;color:#0b2a55;margin:0 0 4px}
+#tkw-sq input.i{width:100%;height:46px;border-radius:12px;border:1.5px solid #d6deea;background:#fff;padding:0 14px;font:800 20px Sarabun,sans-serif;color:#0b2a55;box-sizing:border-box}
+#tkw-sq input.i:focus{outline:none;border-color:#2c5ba8;box-shadow:0 0 0 3px #dbe7fb}
 #tkw-sq .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
-#tkw-sq .mn{font:800 15px Sarabun,sans-serif;height:52px;display:flex;align-items:center}
+#tkw-sq .mn{font:800 15px Sarabun,sans-serif;height:46px;display:flex;align-items:center}
 #tkw-sq .mn.ok{color:#047857}#tkw-sq .mn.new{color:#b45309}
-#tkw-sq .hint{min-height:0;font:600 13px Sarabun,sans-serif;color:#047857;margin:-6px 2px 0}#tkw-sq .hint.warn{color:#b45309}#tkw-sq input.i.auto{background:#ecfdf5;border-color:#6ee7b7}
-#tkw-sq .save{border:0;border-radius:16px;height:56px;font:800 18px Sarabun,sans-serif;color:#fff;background:linear-gradient(135deg,#10b981,#0d9488)}
-#tkw-sq .msg{min-height:44px;border-radius:14px;padding:10px 14px;font:700 14px Sarabun,sans-serif;background:#e2e8f0;color:#475569}
+#tkw-sq .hint{font:600 13px Sarabun,sans-serif;color:#047857;margin:-4px 2px 0}#tkw-sq .hint:empty{display:none}#tkw-sq .hint.warn{color:#b45309}#tkw-sq input.i.auto{background:#ecfdf5;border-color:#6ee7b7}
+#tkw-sq .pvh{font:700 13px Sarabun,sans-serif;color:#64748b}
+#tkw-sq .pv{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px 18px;box-shadow:0 6px 16px -12px rgba(11,35,80,.35)}
+#tkw-sq .pv .t1{display:flex;justify-content:space-between;gap:8px;font:700 13px Sarabun,sans-serif;color:#475569}
+#tkw-sq .pv .t2{font:800 30px Sarabun,sans-serif;color:#0b2350;line-height:1.25;font-variant-numeric:tabular-nums}
+#tkw-sq .pv .t2 small{font-size:16px;font-weight:700;color:#334155}
+#tkw-sq .pv .t3{font:800 16px Sarabun,sans-serif;color:#0b2350}
+#tkw-sq .pv.empty .t2,#tkw-sq .pv.empty .t3{color:#94a3b8}
+#tkw-sq .msg{min-height:20px;border-radius:12px;padding:8px 12px;font:700 14px Sarabun,sans-serif;background:transparent;color:#475569}
 #tkw-sq .msg.ok{background:#dcfce7;color:#14532d;border:1px solid #86efac}
 #tkw-sq .msg.er{background:#fee2e2;color:#7f1d1d;border:1px solid #fca5a5}
 #tkw-sq .msg.dup{background:#fef3c7;color:#78350f;border:1px solid #fcd34d}
-#tkw-sq .b{padding-bottom:120px}#tkw-sq .rec{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:6px 10px}#tkw-sq .rec>b{display:block;font:800 13px Sarabun,sans-serif;color:#64748b;padding:4px 2px 2px}#tkw-sq .rec .ri{display:flex;align-items:center;gap:8px;padding:7px 2px;border-top:1px solid #f1f5f9;font:700 14px Sarabun,sans-serif;color:#0f172a}#tkw-sq .rec .ri:first-of-type{border-top:0}#tkw-sq .rec .ri span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tkw-sq .rec .ri small{color:#64748b;font-weight:600}#tkw-sq .rec .ri em{font-style:normal;font-variant-numeric:tabular-nums}#tkw-sq .rec .ri button{flex:none;border:0;border-radius:10px;background:#fee2e2;color:#b91c1c;font:800 13px Sarabun,sans-serif;padding:6px 10px}
+#tkw-sq .lh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
+#tkw-sq .lh b{font:800 15px Sarabun,sans-serif;color:#0b2350}#tkw-sq .lh label{font:600 12.5px Sarabun,sans-serif;color:#475569;display:flex;align-items:center;gap:4px}
+#tkw-sq .rec{background:#fff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden}
+#tkw-sq .rec .r{display:grid;grid-template-columns:38px 56px 64px minmax(0,1fr) 92px 44px;align-items:center;border-top:1px solid #edf1f6;font:600 13.5px Sarabun,sans-serif;color:#0b2a55}
+#tkw-sq .rec .r>span{padding:8px 4px;text-align:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tkw-sq .rec .r.hd{background:#0b2350;color:#fff;font-size:12px;font-weight:700;border-top:0}
+#tkw-sq .rec .no{font-weight:800}#tkw-sq .rec .tm{color:#475569}
+#tkw-sq .rec .mo{display:inline-block;padding:1px 8px;border-radius:8px;background:#eef2ff;color:#3730a3;font-weight:800;font-size:12.5px}
+#tkw-sq .rec .tk{font-weight:800}#tkw-sq .rec .am{text-align:right !important;padding-right:10px !important;font-weight:800;color:#1e3a8a;font-variant-numeric:tabular-nums}
+#tkw-sq .rec .r button{border:0;border-radius:8px;background:#fee2e2;color:#b91c1c;font:800 12px Sarabun,sans-serif;padding:3px 6px;cursor:pointer}
+#tkw-sq .rec .em{padding:14px;text-align:center;color:#94a3b8;font-size:13px}
+#tkw-sq .ft{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:10px;margin-top:auto;padding-top:6px}
+#tkw-sq .clr{border:1px solid #d6deea;border-radius:14px;height:52px;background:#fff;color:#0b2350;font:800 16px Sarabun,sans-serif;cursor:pointer}
+#tkw-sq .save{border:2px solid #d8b25a;border-radius:14px;height:52px;font:800 18px Sarabun,sans-serif;color:#fff;background:linear-gradient(90deg,#0b2350,#173f84);cursor:pointer}
+#tkw-sq .note{font:600 11.5px Sarabun,sans-serif;color:#64748b}
+@media (max-width:860px){
+ #tkw-sq .h{padding:10px 12px 10px 62px;gap:8px}#tkw-sq .h .lg{display:none}#tkw-sq .h .tt b{font-size:19px}#tkw-sq .h .tt small{font-size:12px}#tkw-sq .h .dt{font-size:12px;padding:3px 9px}
+ #tkw-sq .b{display:flex;flex-direction:column;gap:12px;margin:0;border-radius:0;box-shadow:none;background:transparent;padding:12px 12px 92px;overflow:visible}
+ #tkw-sq .lft,#tkw-sq .rgt{display:contents}   /* มือถือ: เรียงใหม่ให้ข้อความผลบันทึกอยู่ใต้ช่องกรอก */
+ #tkw-sq .big{order:1}#tkw-sq .cnt{order:2}#tkw-sq .sec{order:3}#tkw-sq .msg{order:4}#tkw-sq .pvh{order:5}#tkw-sq .pv{order:6}#tkw-sq .lh{order:7}#tkw-sq .rec{order:8}#tkw-sq .note{order:9}
+ #tkw-sq .msg:empty{display:none}
+ html body.app-shell:has(#tkw-page.sq-on) #save-indicator{bottom:86px !important}   /* ป้ายสถานะบันทึกไม่ทับปุ่มล่าง */
+ #tkw-sq .ft{position:fixed;left:0;right:0;bottom:0;z-index:2147482000;background:#fff;padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px rgba(15,23,42,.12);margin:0}
+ #tkw-sq .rec .r{grid-template-columns:30px 46px 56px minmax(0,1fr) 78px 40px;font-size:13px}
+}
 @media (max-width:899px){#tkw-page.one [data-g]:not(.cur):not(input){display:none}#tkw-page td{height:54px;padding:3px 4px}#tkw-page td input{height:44px;font-size:19px}#tkw-page tr.tot th,#tkw-page tr.tot td{height:50px}#tkw-page .dt{margin:8px 10px 2px;padding:6px}#tkw-page .dt button,#tkw-page .dt input{height:44px}#tkw-page .dt button{width:44px}#tkw-page .tabs{padding:6px 10px 4px}#tkw-cmp{font-size:12px !important}}
 #tkw-page .bk-tag{z-index:1;top:-2px}
 @media (min-width:900px){html #tkw-page .top{height:52px}html #tkw-page .dt{margin:6px 10px 0 14px;padding:4px}html #tkw-page .dt button,#tkw-page .dt input{height:38px}html #tkw-page .dt button{width:38px}html #tkw-page .thd{padding:0 14px 2px}html #tkw-page .card{margin-top:4px}html #tkw-page .pill{font-size:15px;margin:2px 6px;padding:5px 8px}html #tkw-page thead tr.sub th{top:39px;height:32px;font-size:14px}html #tkw-page th.no{font-size:12px}html #tkw-page td{height:40px;padding:2px 4px}html #tkw-page td input{height:34px;font-size:17px;border-radius:10px}html #tkw-page tr.tot th,#tkw-page tr.tot td{height:42px;font-size:15px}html #tkw-page .bar{height:calc(58px + env(safe-area-inset-bottom))}html #tkw-page .bar button{height:58px}html #tkw-page .bar button.scan{height:44px}}
@@ -181,18 +227,28 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
     <div class="h">กด Enter ที่ช่องเลขที่ → ไปช่องเล่มที่ → Enter เพื่อบันทึก</div>
   </div></div>
   <div id="tkw-pv" role="dialog" aria-label="ตัวอย่างก่อนพิมพ์"><div class="pvh"><b>ตัวอย่างก่อนพิมพ์</b><span id="tkw-pv-n"></span><span class="sp"></span><label id="tkw-pv-trim"><input type="checkbox" id="tkw-pv-tck"> ตัดแถวว่างท้ายตาราง</label><button type="button" id="tkw-pv-go">🖨 พิมพ์จริง</button><button type="button" id="tkw-pv-x">ปิด</button></div><div class="pvs"><div id="tkw-pv-paper"></div></div></div>
-  <div id="tkw-sq" role="dialog" aria-label="สแกนตั๋วเดิม">
-    <div class="h"><b>สแกนตั๋วเดิม</b><button type="button" id="tkw-sq-x">ปิด ✕</button></div>
+  <div id="tkw-sq" role="dialog" aria-label="คีย์ด่วน ตารางเขียนตั๋ว">
+    <div class="h"><span class="lg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 21h14M5 7h14M7 7l-3 7a3 3 0 0 0 6 0zM17 7l-3 7a3 3 0 0 0 6 0z"/></svg></span><span class="tt"><b>⚡ คีย์ด่วน</b><small>บันทึกตารางเขียนตั๋ว</small></span><span class="dt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="tkw-sq-date"></span></span><button type="button" id="tkw-sq-x" aria-label="ปิด" title="ปิด (Esc)">✕</button></div>
     <div class="b">
+     <div class="lft">
+      <button type="button" class="big" id="tkw-sq-cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 5v14M7 5v14M10 5v14M14 5v14M17 5v14M20 5v14"/></svg><span>สแกนตั๋วเดิม<small>ยิงเครื่องสแกนที่ช่องเลขตั๋วได้เลย หรือกดเพื่อใช้กล้อง</small></span></button>
       <div class="cnt"><span>วันนี้บันทึกแล้ว <strong id="tkw-sq-n">0</strong> ใบ<br><small style="font-weight:700">รวม <strong id="tkw-sq-sum" style="font-size:inherit">0</strong> บาท</small></span><div style="display:flex;flex-direction:column;gap:2px"><label><input type="checkbox" id="tkw-sq-cont"> สแกนต่อเนื่อง</label><label><input type="checkbox" id="tkw-sq-auto"> บันทึกอัตโนมัติเมื่อข้อมูลครบ</label></div></div>
-      <button type="button" class="big" id="tkw-sq-cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg><span>สแกนตั๋วเดิม</span></button>
+      <div class="sec"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h.01M12 14h.01M8 17h.01"/></svg>ตั๋วเดิม</h3>
       <div class="row"><div><label class="l" for="tkw-sq-m">เดือน (รหัส 1–12)</label><input class="i" id="tkw-sq-m" type="number" inputmode="numeric" min="1" max="12"></div><div class="mn" id="tkw-sq-mn"></div></div>
       <div><label class="l" for="tkw-sq-t">เลขตั๋วเดิม (ยิงบาร์โค้ดช่องนี้)</label><input class="i" id="tkw-sq-t" type="text" inputmode="numeric" autocomplete="off"></div>
-      <div><label class="l" for="tkw-sq-a">ยอดเงิน</label><input class="i" id="tkw-sq-a" type="text" inputmode="decimal" autocomplete="off"></div>
       <div class="hint" id="tkw-sq-hint"></div>
-      <button type="button" class="save" id="tkw-sq-save">บันทึก (Enter)</button>
+      <div class="row"><div><label class="l" for="tkw-sq-b">เล่มที่</label><input class="i" id="tkw-sq-b" type="text" inputmode="numeric" autocomplete="off"></div><div><label class="l" for="tkw-sq-a">ยอดเงิน</label><input class="i" id="tkw-sq-a" type="text" inputmode="decimal" autocomplete="off"></div></div>
+      </div>
+     </div>
+     <div class="rgt">
+      <div class="pvh">ตัวอย่างสด · ตรวจก่อนบันทึก</div>
+      <div class="pv empty" id="tkw-sq-pv"><div class="t1"><span id="tkw-sq-pv1">ตั๋วเดิม · ยังไม่เลือกเดือน</span><span id="tkw-sq-pv4"></span></div><div class="t2" id="tkw-sq-pv2">—— <small>/ เล่ม —</small></div><div class="t3" id="tkw-sq-pv3">—</div></div>
       <div class="msg" id="tkw-sq-msg">เลือกเดือน → สแกนตั๋ว → ใส่ยอดเงิน → Enter</div>
-      <div class="rec" id="tkw-sq-rec" hidden></div>
+      <div class="lh"><b id="tkw-sq-lt">รายการวันนี้</b><label><input type="checkbox" id="tkw-sq-all"> แสดงทั้งหมด</label></div>
+      <div class="rec" id="tkw-sq-rec"></div>
+      <div class="note">ค้นหาย้อนหลังทุกวันได้ที่ปุ่ม "ค้นหา" ในแถบล่างของตารางเขียนตั๋ว</div>
+      <div class="ft"><button type="button" class="clr" id="tkw-sq-clr">↺ ล้างข้อมูล</button><button type="button" class="save" id="tkw-sq-save">บันทึก (Enter)</button></div>
+     </div>
     </div>
   </div>
   <div class="bar"><button type="button" id="tkw-undo"><b>↶</b>เลิกทำ</button><button type="button" id="tkw-find"><b>🔍</b>ค้นหา</button><button type="button" id="tkw-scan-btn" class="scan"><b>📷</b>สแกน</button><button type="button" id="tkw-add"><b>＋</b>เพิ่มแถว</button><button type="button" id="tkw-print"><b>🖨</b>พิมพ์</button></div>
@@ -534,11 +590,19 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
   function msg(t,k){ SG.textContent=t; SG.className='msg'+(k?' '+k:''); }
   function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
   function sqCount(){ var n=0, sm=0; for(var g=0;g<NG();g++){ var t=totals(g); n+=t.c; sm=Math.round((sm+t.s)*100)/100; } $('tkw-sq-n').textContent=n; var e=$('tkw-sq-sum'); if(e) e.textContent=sm?fmt(sm):'0'; }
-  function mhint(){ var m=+SM.value, el=$('tkw-sq-mn'); if(m>=1&&m<=12){ var has=day.m.indexOf(m)>=0; el.textContent=MN[m]+(has?' ✓':' (จะเพิ่มคอลัมน์ใหม่)'); el.className='mn '+(has?'ok':'new'); } else { el.textContent=''; el.className='mn'; } }
-  function sqOpen(){ if(!day) return; autoMonFor=null; autoMonPrev=''; P.classList.add('sq-on'); dupOk=''; try{ recPaint(); }catch(e){} monTyped=false; SM.value=lastM(); ST.value=''; SA.value=''; SA.classList.remove('auto'); autoAmt=false; lastBook=''; lastYY=''; hint(''); $('tkw-sq-cont').checked=ls(KC)==='1'; msg('สแกนตั๋ว → เดือนกับยอดมาเอง (ถ้าเจอในข้อมูลเดิม) → Enter'); mhint(); sqCount(); setTimeout(function(){ ST.focus(); },50); }
+  function mhint(){ try{ pv(); }catch(e){} var m=+SM.value, el=$('tkw-sq-mn'); if(m>=1&&m<=12){ var has=day.m.indexOf(m)>=0; el.textContent=MN[m]+(has?' ✓':' (จะเพิ่มคอลัมน์ใหม่)'); el.className='mn '+(has?'ok':'new'); } else { el.textContent=''; el.className='mn'; } }
+  function sqOpen(){ if(!day) return; autoMonFor=null; autoMonPrev=''; P.classList.add('sq-on'); bookTyped=false; if(SB) SB.value=''; try{ var dp=String(key).split('-'), TM=['','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.']; $('tkw-sq-date').textContent='วันที่ '+(+dp[2])+' '+TM[+dp[1]]+' '+(+dp[0]+543); }catch(e){} setTimeout(function(){ try{ pv(); lgChk(); }catch(e){} },0); dupOk=''; try{ recPaint(); }catch(e){} monTyped=false; SM.value=lastM(); ST.value=''; SA.value=''; SA.classList.remove('auto'); autoAmt=false; lastBook=''; lastYY=''; hint(''); $('tkw-sq-cont').checked=ls(KC)==='1'; msg('สแกนตั๋ว → เดือนกับยอดมาเอง (ถ้าเจอในข้อมูลเดิม) → Enter'); mhint(); sqCount(); setTimeout(function(){ ST.focus(); },50); }
   function sqClose(){ P.classList.remove('sq-on'); render(); }
   function camOpen(){ if(typeof window.__camOpen==='function'){ var ov=document.getElementById('cam-ov'); if(ov){ ov.classList.add('tkw-cam'); if(!ov.__tkwObs){ ov.__tkwObs=new MutationObserver(function(){ if(!ov.classList.contains('on')&&ov.classList.contains('tkw-cam')) ov.classList.remove('tkw-cam'); }); ov.__tkwObs.observe(ov,{attributes:true,attributeFilter:['class']}); } } window.__camOpen('tkw-sq-t','สแกนตั๋วเดิม'); } else msg('ยังเปิดกล้องไม่ได้ ลองโหลดหน้าใหม่','er'); }
-  var lastBook='', lastYY='', autoAmt=false, tmL=null;
+  var lastBook='', lastYY='', autoAmt=false, tmL=null, SB=$('tkw-sq-b'), bookTyped=false;
+  function syncB(){ if(!bookTyped&&SB){ SB.value=lastBook||''; SB.classList.toggle('auto',!!lastBook); } }
+  var MS=['','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'], TYN={'ส':'ส่งดอก','พ':'เพิ่ม','ผ':'ผ่อน','ถ':'ไถ่ถอน'};
+  /* ตัวอย่างสด (การ์ดขวาบน) */
+  function pv(){ var c=$('tkw-sq-pv'); if(!c) return; var m=+SM.value, t=ST.value.trim(), b=String(lastBook||'').trim(), a=num(SA.value.replace(/,/g,'')), ok=(m>=1&&m<=12);
+    $('tkw-sq-pv1').textContent='ตั๋วเดิม · '+(ok?'เดือน'+MN[m]:'ยังไม่เลือกเดือน'); $('tkw-sq-pv4').textContent=ok?MS[m]+' ('+m+')':'';
+    $('tkw-sq-pv2').innerHTML=(t?esc(t):'——')+' <small>/ เล่ม '+(b?esc(b):'—')+'</small>'; $('tkw-sq-pv3').textContent=a>0?'฿ '+fmt(a):'—';
+    c.className='pv'+(t||a>0?'':' empty'); }
+  function lgChk(){}   /* ป้ายตรวจกับสมุดบัญชีมีอยู่แล้วใน xcheck.html (#tkw-sq-xck) */
   function hint(t,w){ var h=$('tkw-sq-hint'); h.textContent=t||''; h.className='hint'+(w?' warn':''); }
   function dth(k){ var p=String(k).split('-'); return p[2]+'/'+p[1]+'/'+(parseInt(p[0],10)+543); }
   var autoMonFor=null, autoMonPrev='';
@@ -551,7 +615,7 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
     var r; window.__qsSoft=!monTyped; window.__qsMonthOverride=(+SM.value>=1&&+SM.value<=12)?+SM.value:0;
     try{ r=window.qsLookupKnownAmount(t,lastBook); }catch(e){ r={status:'none'}; } finally{ window.__qsMonthOverride=null; window.__qsSoft=false; }
     if(!r||r.status!=='ok'){ if(autoAmt){ SA.value=''; SA.classList.remove('auto'); autoAmt=false; } hint(r&&r.status==='multibook'?'พบเลขตั๋วนี้หลายเล่ม สแกนบาร์โค้ดเพื่อระบุเล่ม':(r&&r.status==='bookmismatch'?'เลขตั๋วนี้มีในฐานข้อมูล แต่เล่มไม่ตรง ('+r.books+')':'ไม่พบตั๋วนี้ในข้อมูลเดิม ใส่ยอดเอง'),true); return; }
-    if(!lastBook){ var kb=(r.base&&r.base.book)||r.book||''; if(kb) lastBook=String(kb); }
+    if(!lastBook){ var kb=(r.base&&r.base.book)||r.book||''; if(kb){ lastBook=String(kb); syncB(); } }
     var mo=0; if(r.base) mo=+r.base.month; else { var ix=MN.indexOf(String(r.month||'').trim()); if(ix>0) mo=ix; }
     if((!SM.value||r.monthFallback)&&mo>=1&&mo<=12&&String(mo)!==String(SM.value)){ if(autoMonFor===null) autoMonPrev=SM.value; SM.value=String(mo); autoMonFor=t; mhint(); }
     if(SA.value.trim()===''||autoAmt){ SA.value=fmt(num(r.amount)); SA.classList.add('auto'); autoAmt=true;
@@ -567,13 +631,16 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
     var h=(dt>=60&&Math.abs(v.length-p.length)===1); hLast[e.id]=now; hVal[e.id]=e.value; if(dt<60) hTyped=0; else if(h) hTyped=now; return h; }
   function autoSaveMaybe(r){ clearTimeout(tmA); if(!$('tkw-sq-auto').checked) return; var m=+SM.value; if(!(m>=1&&m<=12)||!ST.value.trim()||!(num(SA.value.replace(/,/g,''))>0)) return; var w=(Date.now()-hTyped<2500)?2000:800; tmA=setTimeout(function(){ if(P.classList.contains('sq-on')&&$('tkw-sq-auto').checked){ window.__tkwAuto=true; sqSave(); } },w); }
   /* ค้นหลังพิมพ์เสร็จ: คนพิมพ์ทีละตัว → รอหยุด 0.6 วิ (กันดึงข้อมูลตั๋วใบอื่นระหว่างพิมพ์) · เครื่องยิง/กล้อง → เร็วเหมือนเดิม */
-  function schedL(ev){ var h=ev&&ev.target?human(ev.target):false; clearTimeout(tmL); tmL=setTimeout(function(){ lookup(); try{ dupHint(); }catch(e){} try{ autoSaveMaybe(null); }catch(e){} },h?600:120); }
+  function schedL(ev){ var h=ev&&ev.target?human(ev.target):false; clearTimeout(tmL); tmL=setTimeout(function(){ lookup(); try{ dupHint(); }catch(e){} try{ pv(); lgChk(); }catch(e){} try{ autoSaveMaybe(null); }catch(e){} },h?600:120); }
   /* เลขตั๋วเปลี่ยน → ยกเลิกการบันทึกอัตโนมัติที่รอไว้ของเลขเดิม รอค้นยอดของเลขใหม่ก่อน (เดิมหยุดพิมพ์ 5 แล้วพิมพ์ 6 → บันทึก 56 ด้วยยอดของตั๋ว 5 · แก้บั๊ค 26 พ.ย. 69) */
-  ST.addEventListener('input',function(ev){ clearTimeout(tmA); if(!/^\d{12,13}$/.test(ST.value.trim())){ lastBook=''; lastYY=''; } schedL(ev); });
+  ST.addEventListener('input',function(ev){ clearTimeout(tmA); if(!/^\d{12,13}$/.test(ST.value.trim())){ if(!bookTyped) lastBook=''; lastYY=''; syncB(); } pv(); schedL(ev); });
+  /* ช่องเล่มที่ (4 ธ.ค. 69): พิมพ์เอง = ใช้ค่านี้ · ว่าง = ใช้เล่มจากบาร์โค้ด/ข้อมูลเดิม */
+  if(SB){ SB.addEventListener('input',function(ev){ var v=SB.value.trim(); bookTyped=!!v; SB.classList.remove('auto'); lastBook=v; if(!v) lastYY=''; pv(); schedL(ev); });
+    SB.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); SA.focus(); } }); }
   SM.addEventListener('input',schedL);
-  SA.addEventListener('input',function(){ autoAmt=false; SA.classList.remove('auto'); human(SA); autoSaveMaybe(null); });
+  SA.addEventListener('input',function(){ autoAmt=false; SA.classList.remove('auto'); human(SA); pv(); autoSaveMaybe(null); });
   var busy=false;
-  function onTk(){ if(busy) return; var v=ST.value.trim(); if(!/^\d{12,13}$/.test(v)) return; var Pf=window.__parseTicketBarcode, r=(typeof Pf==='function')?Pf(v):null; if(!r){ msg('อ่านได้ '+v+' แต่ไม่ตรงรูปแบบตั๋ว ลองสแกนใหม่','er'); return; } busy=true; ST.value=String(r.ticket); lastBook=String(r.book); lastYY=String(r.yy); busy=false; schedL(); msg('อ่านบาร์โค้ดแล้ว: ปีงบ '+r.yy+' · เล่ม '+r.book+' · เลขที่ '+r.ticket,'ok'); setTimeout(function(){ (SM.value?SA:SM).focus(); },300); }
+  function onTk(){ if(busy) return; var v=ST.value.trim(); if(!/^\d{12,13}$/.test(v)) return; var Pf=window.__parseTicketBarcode, r=(typeof Pf==='function')?Pf(v):null; if(!r){ msg('อ่านได้ '+v+' แต่ไม่ตรงรูปแบบตั๋ว ลองสแกนใหม่','er'); return; } busy=true; ST.value=String(r.ticket); lastBook=String(r.book); lastYY=String(r.yy); bookTyped=false; syncB(); busy=false; pv(); schedL(); msg('อ่านบาร์โค้ดแล้ว: ปีงบ '+r.yy+' · เล่ม '+r.book+' · เลขที่ '+r.ticket,'ok'); setTimeout(function(){ (SM.value?SA:SM).focus(); },300); }
   ST.addEventListener('input',onTk); ST.addEventListener('change',onTk);
   SM.addEventListener('input',mhint); SM.addEventListener('input',function(){ monTyped=true; autoMonFor=null; autoMonPrev=''; var v=+SM.value; if(v>=1&&v<=12) lastMon=String(v); });
   /* ตั๋วซ้ำข้ามวัน/ข้ามเดือน (ย้อนหลัง 1 ปี) · เล่มต่างกันชัดเจน = คนละใบ */
@@ -590,16 +657,25 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
   var dupOk='';
   /* รายการที่เพิ่งบันทึกจากหน้าสแกน (เฉพาะวันที่เปิดอยู่) พร้อมปุ่มลบ */
   var recent=[];
-  function recPaint(){ var el=$('tkw-sq-rec'); if(!el) return; var L=recent.filter(function(r){ return r.k===key; }).slice(0,5);
-    if(!L.length){ el.hidden=true; el.innerHTML=''; return; } el.hidden=false;
-    el.innerHTML='<b>เพิ่งบันทึก</b>'+L.map(function(r,j){ return '<div class="ri"><span>'+esc(r.t)+' <small>· '+MN[r.m]+(r.b?' · เล่ม '+esc(r.b):'')+'</small></span><em>'+esc(fmt(num(r.a)))+'</em><button type="button" data-j="'+j+'">ลบ</button></div>'; }).join('');
-    [].forEach.call(el.querySelectorAll('button[data-j]'),function(btn){ btn.onclick=function(){ var r=L[+btn.getAttribute('data-j')]; if(r) recDel(r); }; }); }
+  /* รายการวันนี้ (ตารางขวา): ที่บันทึกจากหน้านี้มาก่อน (มีเวลา + ปุ่มลบ) แล้วตามด้วยรายการอื่นของวันที่เปิดอยู่ · 8 แถว เว้นแต่ติ๊ก "แสดงทั้งหมด" */
+  function recPaint(){ var el=$('tkw-sq-rec'); if(!el||!day) return; var all=[], seen={};
+    recent.filter(function(r){ return r.k===key; }).forEach(function(r){ var g=day.m.indexOf(r.m), col=g>=0?day.r[g]:null, ok=false; if(col) for(var i=0;i<col.length;i++){ if(col[i][0]===r.t&&(col[i][2]||'')===(r.b||'')){ ok=true; seen[g+'|'+i]=1; break; } } if(ok) all.push({m:r.m,t:r.t,b:r.b,a:r.a,tm:r.tm||'',rec:r}); });
+    var rest=[]; for(var g=0;g<NG();g++){ (day.r[g]||[]).forEach(function(x,i){ if(!x||!String(x[0]||'').trim()||seen[g+'|'+i]) return; rest.push({m:day.m[g],t:x[0],b:x[2]||'',a:x[1],tm:'',g:g,i:i}); }); }
+    rest.sort(function(p,q){ return (q.g-p.g)||(q.i-p.i); }); all=all.concat(rest);
+    $('tkw-sq-lt').textContent='รายการวันนี้'+(all.length?' ('+all.length+' ใบ)':'');
+    var L=$('tkw-sq-all')&&$('tkw-sq-all').checked?all:all.slice(0,8);
+    var h='<div class="r hd"><span>ลำดับ</span><span>เวลา</span><span>เดือน</span><span>เลขตั๋ว / เล่ม</span><span>ยอดเงิน</span><span></span></div>';
+    if(!L.length) h+='<div class="em">ยังไม่มีรายการวันนี้</div>';
+    L.forEach(function(r,j){ h+='<div class="r"><span class="no">'+(j+1)+'</span><span class="tm">'+esc(r.tm||'·')+'</span><span><span class="mo">'+esc(MS[r.m]||'')+'</span></span><span class="tk">'+esc(r.t)+' / '+esc(r.b||'–')+'</span><span class="am">'+(String(r.a||'').trim()?esc(fmt(num(r.a))):'-')+'</span><span>'+(r.rec?'<button type="button" data-j="'+j+'" title="ลบรายการนี้">ลบ</button>':'')+'</span></div>'; });
+    if(!$('tkw-sq-all').checked&&all.length>L.length) h+='<div class="em">และอีก '+(all.length-L.length)+' ใบ · ติ๊ก "แสดงทั้งหมด" เพื่อดู</div>';
+    el.innerHTML=h;
+    [].forEach.call(el.querySelectorAll('button[data-j]'),function(btn){ btn.onclick=function(){ var r=L[+btn.getAttribute('data-j')]; if(r&&r.rec) recDel(r.rec); }; }); }
   function recDel(r){ if(r.k!==key||!day) return; var g=day.m.indexOf(r.m), col=g>=0?day.r[g]:null, at=-1;
     if(col) for(var i=0;i<col.length;i++){ if(col[i][0]===r.t&&(col[i][2]||'')===(r.b||'')){ at=i; break; } }
     recent.splice(recent.indexOf(r),1);
     if(at<0){ msg('ไม่พบตั๋ว '+r.t+' ในตารางแล้ว (อาจถูกลบหรือแก้ไปก่อน)','er'); recPaint(); return; }
     snap(); delShift(g,at); commit(); undoBtn(); tabs(); sqCount(); recPaint();
-    msg('ลบตั๋ว '+r.t+' (เดือน'+MN[r.m]+' · แถว '+(at+1)+') แล้ว · กด "เลิกทำ" ที่แถบล่างถ้าต้องการคืน','ok'); try{ navigator.vibrate&&navigator.vibrate(20); }catch(e){} ST.focus(); }
+    msg('ลบตั๋ว '+r.t+' (เดือน'+MN[r.m]+' · แถว '+(at+1)+') แล้ว · ปิดหน้านี้แล้วกด "เลิกทำ" ถ้าต้องการคืน','ok'); try{ navigator.vibrate&&navigator.vibrate(20); }catch(e){} ST.focus(); }
   function sqSave(){
     var fromAuto=!!window.__tkwAuto; window.__tkwAuto=false;
     var m=+SM.value, t=ST.value.trim(), a=SA.value.replace(/,/g,'').trim();
@@ -616,9 +692,9 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
       try{ navigator.vibrate&&navigator.vibrate([120,80,120]); }catch(e){} try{ window.__scanBeep&&window.__scanBeep('er'); }catch(e){} $('tkw-sq-save').focus(); return; }
     dupOk='';
     var at=-1; for(i=0;i<col.length;i++){ if(col[i][0]===''&&col[i][1]===''){ at=i; break; } } if(at<0){ at=col.length; ensure(g,at); }
-    day.r[g][at]=[t,String(num(a)),lastBook,lastYY]; recent.unshift({k:key,m:m,t:t,b:lastBook,a:String(num(a))}); if(recent.length>20) recent.length=20; cur=g; commit(); undoBtn(); tabs(); sqCount();
+    day.r[g][at]=[t,String(num(a)),lastBook,lastYY]; var nw=new Date(); recent.unshift({k:key,m:m,t:t,b:lastBook,a:String(num(a)),tm:('0'+nw.getHours()).slice(-2)+':'+('0'+nw.getMinutes()).slice(-2)}); if(recent.length>20) recent.length=20; cur=g; commit(); undoBtn(); tabs(); sqCount();
     msg('บันทึกแล้ว: เดือน'+MN[m]+' · แถว '+(at+1)+' · '+t+(lastBook?' · เล่ม '+lastBook:'')+(lastYY?' · ปีงบ '+lastYY:'')+' · '+fmt(num(a)),'ok');
-    ST.value=''; SA.value=''; monTyped=false; SM.value=lastM(); SA.classList.remove('auto'); autoAmt=false; lastBook=''; lastYY=''; hint(''); mhint();
+    ST.value=''; SA.value=''; monTyped=false; SM.value=lastM(); SA.classList.remove('auto'); autoAmt=false; lastBook=''; lastYY=''; bookTyped=false; syncB(); hint(''); mhint(); lgChk();
     try{ navigator.vibrate&&navigator.vibrate(30); }catch(e){} recPaint();
     if($('tkw-sq-cont').checked) setTimeout(camOpen,500); else ST.focus();
   }
@@ -718,6 +794,8 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
   SA.addEventListener('focus',function(){ SA.value=SA.value.replace(/,/g,''); });
   SA.addEventListener('blur',function(){ if(SA.value.trim()) SA.value=fmt(num(SA.value)); });
   $('tkw-sq-save').onclick=sqSave; $('tkw-sq-cam').onclick=camOpen; $('tkw-sq-x').onclick=sqClose;
+  $('tkw-sq-all').onchange=recPaint;
+  $('tkw-sq-clr').onclick=function(){ clearTimeout(tmA); clearTimeout(tmL); ST.value=''; SA.value=''; SA.classList.remove('auto'); autoAmt=false; lastBook=''; lastYY=''; bookTyped=false; syncB(); dupOk=''; autoMonFor=null; hint(''); msg('เลือกเดือน → สแกนตั๋ว → ใส่ยอดเงิน → Enter'); pv(); lgChk(); ST.focus(); };
   $('tkw-sq-auto').checked=ls(AK)!=='0'; $('tkw-sq-auto').onchange=function(){ ls(AK,this.checked?'1':'0'); if(!this.checked) clearTimeout(tmA); };
   /* พิมพ์ยอดเอง: autoSaveMaybe ในตัวฟังของ SA ด้านบนจัดการตั้งเวลาใหม่เอง (เดิมตัวนี้ล้างตัวจับเวลาทิ้ง ทำให้ยอดพิมพ์เองไม่บันทึกอัตโนมัติ) */ SM.addEventListener('input',function(){ clearTimeout(tmA); });
   $('tkw-sq-cont').onchange=function(){ ls(KC,this.checked?'1':'0'); };

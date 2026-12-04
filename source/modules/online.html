@@ -395,7 +395,8 @@
     var lim=Math.max(5,want*0.02), nearC=[];
     L.forEach(function(o){ if(Math.abs(o.i-want)<tol) hits.push({kind:'ดอกเบี้ย 1 ใบ',items:[o],sum:o.i,exact:true}); });
     /* หลายใบของคนเดียวกัน (เลขบัตรเดียวกัน): รวมดอกเบี้ยทุกชุดย่อย (ไม่เกิน 12 ใบ) */
-    var byP={}; L.forEach(function(o){ if(o.x.pid) (byP[o.x.pid]=byP[o.x.pid]||[]).push(o); });
+    /* ใบที่ดอก 0 (ฟรีดอก) ไม่เอามารวม — เดิมทำให้ผลซ้ำ เช่น 2 ใบ + ใบฟรี = "3 ใบ" (แก้บั๊ค 4 ธ.ค. 69) */
+    var byP={}, zeroN=0; L.forEach(function(o){ if(!o.x.pid) return; if(!(o.i>0)){ zeroN++; return; } (byP[o.x.pid]=byP[o.x.pid]||[]).push(o); });
     var big=0; Object.keys(byP).forEach(function(p){ var arr=byP[p]; if(arr.length>12){ big++; return; } if(arr.length<2) return; var n=arr.length;
       for(var mask=1;mask<(1<<n);mask++){ var cnt=0, s=0, it=[]; for(var j=0;j<n;j++) if(mask&(1<<j)){ cnt++; s+=arr[j].i; it.push(arr[j]); } if(cnt<2) continue;
         var s2=Math.round(s*100)/100, dd=Math.abs(s2-want); if(dd<tol) hits.push({kind:'ดอกเบี้ยรวม '+cnt+' ใบ (คนเดียวกัน)',items:it,sum:s2,exact:true}); else if(dd<=lim) nearC.push({kind:'ดอกรวม '+cnt+' ใบ (คนเดียวกัน)',items:it,sum:s2,d:dd}); } });
@@ -426,7 +427,7 @@
       if(nx) h+='<div class="sm" style="margin-top:4px">มีอีก '+nx+' ใบที่ไม่ทราบวันออกตั๋ว (คิดดอกไม่ได้)</div>';
       return h; }
     var nG=hits.length?groups(hits).length:0;
-    var h='<div class="ol-rs"><b>'+(hits.length?'พบที่ตรงพอดี '+hits.length+' แบบ'+(nG>1?' ('+nG+' ราย)':''):'ไม่พบที่ตรงพอดี')+'</b><span>ยอด '+f2(want)+' · ณ '+dth(pay)+'</span></div><div class="ol-h" style="margin-top:0"><b></b><span>ค้นจาก '+L.length+' ใบที่ใช้อยู่'+(noD?' · ไม่ทราบวันออกตั๋ว '+noD+' ใบ (คิดดอกไม่ได้)':'')+(big?' · ลูกค้า '+big+' รายมีเกิน 12 ใบ ไม่ได้ลองรวมบางใบ (ดูยอดรวมทุกใบในการ์ดแทน)':'')+'</span></div>';
+    var h='<div class="ol-rs"><b>'+(hits.length?'พบที่ตรงพอดี '+hits.length+' แบบ'+(nG>1?' ('+nG+' ราย)':''):'ไม่พบที่ตรงพอดี')+'</b><span>ยอด '+f2(want)+' · ณ '+dth(pay)+'</span></div><div class="ol-h" style="margin-top:0"><b></b><span>ค้นจาก '+L.length+' ใบที่ใช้อยู่'+(noD?' · ไม่ทราบวันออกตั๋ว '+noD+' ใบ (คิดดอกไม่ได้)':'')+(zeroN?' · ไม่นับใบที่ฟรีดอก '+zeroN+' ใบตอนรวมหลายใบ':'')+(big?' · ลูกค้า '+big+' รายมีเกิน 12 ใบ ไม่ได้ลองรวมบางใบ (ดูยอดรวมทุกใบในการ์ดแทน)':'')+'</span></div>';
     if(hits.length) h+=groups(hits).map(function(g){ return card(g,'hit'); }).join('');
     else h+='<div class="ol-none">'+(near.length?'รายการใกล้เคียง (ยอดต่างไม่เกิน '+f0(lim)+' บาท):':'ไม่มีรายการใกล้เคียง — ตรวจยอดหรือวันที่โอนอีกครั้ง')+'</div>'+groups(near.slice(0,8)).map(function(g){ return card(g,'near'); }).join('');
     host.innerHTML=h; try{ $('ol-x').blur(); host.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} }

@@ -9,7 +9,7 @@
 (function(){
   function $(i){return document.getElementById(i)}
   var MAX_AMT=10000000;
-  var GUARD={'qs-month':'qs','qs-book':'qs','qs-amount':'qs','qs-new-book':'qs','qs-new-amount':'qs','tkw-sq-m':'tkw','tkw-sq-a':'tkw'};
+  var GUARD={'qs-month':'qs','qs-book':'qs','qs-amount':'qs','qs-new-book':'qs','qs-new-amount':'qs','tkw-sq-m':'tkw','tkw-sq-b':'tkw','tkw-sq-a':'tkw'};
   var FAST=40, GAP=90;           /* เครื่องยิง: ห่างกันไม่เกิน ~40ms ต่อหลัก · มนุษย์ช้ากว่านี้มาก */
   var B=null, lastDigit=0, dlgAt=0, idleT=0;
   function vis(e){ return !!(e&&e.offsetParent!==null&&getComputedStyle(e).display!=='none'); }

@@ -54,3 +54,4 @@ scanguard.html
 charts.html
 interest.html
 online.html
+dragsafe.html

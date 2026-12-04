@@ -1810,7 +1810,8 @@
             if (balanceCountInput) balanceCountInput.value = balanceCount === 0 ? '' : Number(balanceCount).toLocaleString('th-TH');
             if (balanceAmountInput) balanceAmountInput.value = balanceAmount === 0 ? '' : Number(balanceAmount).toLocaleString('th-TH', {minimumFractionDigits: 0, maximumFractionDigits: 2});
             const output = document.getElementById('calc-balance');
-            if (output) output.textContent = `${Number(balanceCount).toLocaleString('th-TH')} ราย / ${Number(balanceAmount).toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2})} บาท`;
+            /* +0 = เปลี่ยน -0 เป็น 0 ตอนแสดงผล (ไม่แตะสูตร) */
+            if (output) output.textContent = `${(Number(balanceCount) + 0 || 0).toLocaleString('th-TH')} ราย / ${(Number(balanceAmount) + 0 || 0).toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2})} บาท`;
             saveDB();
         }
 

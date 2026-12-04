@@ -1,0 +1,16 @@
+<script id="dragsafe-js">
+/* กันหน้าต่างปิดเองตอน "กดเมาส์ค้างในกรอบแล้วลากออกไปปล่อยข้างนอก" (เช่น ลากคลุมข้อความในช่องกรอก) — ผู้ใช้แจ้ง 4 ธ.ค. 69
+   เบราว์เซอร์จะส่ง click ไปที่พื้นหลังมืด (บรรพบุรุษร่วม) → หน้าต่างที่ "คลิกพื้นหลังเพื่อปิด" ปิดไปเอง
+   วิธีกัน: ถ้าเป้าหมายของ click เป็นพื้นหลังเต็มจอ (fixed, คลุมจอเกือบทั้งหมด) แต่จุดที่กดลงอยู่ข้างในกรอบ → ไม่ส่ง click ต่อ
+   คลิกพื้นหลังตรง ๆ (กดลงและปล่อยที่พื้นหลัง) ยังปิดได้เหมือนเดิม */
+(function(){ try{
+  var down=null;
+  document.addEventListener('pointerdown',function(e){ down=e.target; },true);
+  function isBackdrop(el){ try{ if(!el||el===document.body||el===document.documentElement) return false; var cs=getComputedStyle(el); if(cs.position!=='fixed'&&cs.position!=='absolute') return false;
+    var r=el.getBoundingClientRect(); return r.width>=innerWidth*0.9&&r.height>=innerHeight*0.9; }catch(e){ return false; } }
+  document.addEventListener('click',function(e){ var d=down; down=null; var t=e.target;
+    if(!d||d===t||!t||!t.contains||!t.contains(d)) return;
+    if(!isBackdrop(t)) return;
+    e.stopImmediatePropagation(); e.preventDefault(); },true);
+}catch(e){} })();
+</script>
