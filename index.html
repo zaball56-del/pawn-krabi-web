@@ -8394,7 +8394,7 @@ html body.app-shell header > div > div:nth-child(2) > button:not(#hdr-gear){min-
 #sor2-modal .s2-hist{font-size:12.5px;color:#475569}#sor2-modal .s2-hist summary{cursor:pointer;font-weight:700;color:#4338ca}
 #sor2-modal .s2-foot{display:flex;justify-content:flex-end;gap:10px;padding:12px 18px;border-top:1px solid #e2e8f0;background:#fff}
 #sor2-modal .s2-foot button{border:0;border-radius:10px;padding:9px 18px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
-#sor2-modal .s2-cancel{background:#e2e8f0;color:#334155}#sor2-modal .s2-go{background:linear-gradient(90deg,#4f46e5,#0d9488);color:#fff}#sor2-modal .s2-go:disabled{opacity:.4;cursor:not-allowed}
+#sor2-modal .s2-cancel{background:#e2e8f0;color:#334155}#sor2-modal .s2-undo{background:#fff;color:#b91c1c;border:1px solid #fecaca!important;margin-right:auto}#sor2-modal .s2-undo:hover{background:#fef2f2}#sor2-modal .s2-go{background:linear-gradient(90deg,#4f46e5,#0d9488);color:#fff}#sor2-modal .s2-go:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:760px){#sor2-modal .s2-ctl{grid-template-columns:1fr}#sor2-modal .s2-chips{grid-template-columns:repeat(2,1fr)}#sor2-modal{padding:6px}}
 #s2-alert{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(15,23,42,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);font-family:Sarabun,sans-serif}
 #s2-alert.on{display:flex}
@@ -8414,7 +8414,7 @@ html body.app-shell header > div > div:nth-child(2) > button:not(#hdr-gear){min-
   <div class="s2-head"><div><h3>นำเข้า สธ.2 (ทะเบียนรับจำนำ)</h3><p>อ่านตั๋วใหม่ · เติมประเภท ส/พ/ผ/ถ · ผูกตั๋วเดิมกับตั๋วใหม่ · ตรวจเทียบกับที่คีย์ไว้</p></div><button class="s2-x" type="button" onclick="closeSor2Modal()" aria-label="ปิด">×</button></div>
   <div class="s2-body">
    <div class="s2-ctl"><div><label for="s2-file">เลือกไฟล์ PDF สธ.2</label><input id="s2-file" type="file" accept="application/pdf,.pdf" onchange="sor2Read(event)"></div>
-   <div><label for="s2-date">วันที่ (อ่านจากหัวรายงาน)</label><input id="s2-date" type="date" onchange="sor2Reanalyze()"></div></div>
+   <div><label for="s2-date">วันที่ (อ่านจากหัวรายงาน)</label><input id="s2-date" type="date" onchange="sor2Reanalyze();sor2UpdUndo()"></div></div>
    <div id="s2-st" class="s2-st">เลือกไฟล์ PDF เพื่อเริ่มต้น ระบบจะยังไม่บันทึกอะไรจนกว่าจะกดยืนยัน · แนะนำให้นำเข้า สธ.3 ของวันเดียวกันก่อน</div>
    <div id="s2-main" style="display:none;flex-direction:column;gap:12px">
     <div id="s2-chips" class="s2-chips"></div>
@@ -8426,7 +8426,7 @@ html body.app-shell header > div > div:nth-child(2) > button:not(#hdr-gear){min-
    </div>
    <details class="s2-hist" id="s2-hist"><summary>ประวัติ สธ.2 ที่นำเข้าแล้ว</summary><div id="s2-histb"></div></details>
   </div>
-  <div class="s2-foot"><button class="s2-cancel" type="button" onclick="closeSor2Modal()">ปิด</button><button id="s2-go" class="s2-go" type="button" disabled onclick="sor2Commit()">บันทึก สธ.2 และอัปเดตบัญชี</button></div>
+  <div class="s2-foot"><button id="s2-undo" class="s2-undo" type="button" style="display:none" onclick="sor2Undo()">ยกเลิก สธ.2 ของวันนี้</button><button class="s2-cancel" type="button" onclick="closeSor2Modal()">ปิด</button><button id="s2-go" class="s2-go" type="button" disabled onclick="sor2Commit()">บันทึก สธ.2 และอัปเดตบัญชี</button></div>
  </div>
 </div>
 <script id="sor2-js">
@@ -8614,7 +8614,29 @@ html body.app-shell header > div > div:nth-child(2) > button:not(#hdr-gear){min-
     var a=[]; if(typeof db!=='undefined') Object.keys(db).forEach(function(k){ if(db[k]&&db[k].sor2) a.push([k,db[k].sor2]); }); a.sort(function(x,y){return x[0]<y[0]?1:-1});
     $('s2-histb').innerHTML=a.length?'<table style="min-width:0;margin-top:6px"><thead><tr><th>วันที่</th><th class="r">รวม (ราย)</th><th class="r">เงิน</th><th class="r">จำนำใหม่</th><th class="r">ต่อตั๋ว</th></tr></thead><tbody>'+a.map(function(x){var d=x[1];return '<tr><td>'+esc(x[0])+'</td><td class="r">'+fmt0(d.n)+'</td><td class="r">'+fmt(d.amt)+'</td><td class="r">'+fmt0(d.newN)+' / '+fmt(d.newAmt)+'</td><td class="r">'+fmt0(d.n-d.newN)+' / '+fmt(d.amt-d.newAmt)+'</td></tr>'}).join('')+'</tbody></table>':'<div style="padding:6px 0">ยังไม่มีข้อมูล</div>';
   }
-  window.openSor2Modal=function(){ var m=$('sor2-modal'); S.parsed=null; $('s2-file').value=''; $('s2-main').style.display='none'; $('s2-go').disabled=true; $('s2-st').textContent='เลือกไฟล์ PDF เพื่อเริ่มต้น ระบบจะยังไม่บันทึกอะไรจนกว่าจะกดยืนยัน · แนะนำให้นำเข้า สธ.3 ของวันเดียวกันก่อน'; $('s2-date').value=(typeof currentDate!=='undefined'&&currentDate)||''; histo(); m.classList.add('on'); };
+  /* ===== ยกเลิกการนำเข้า สธ.2 (ย้อนกลับเป็นก่อนนำเข้า) — เก็บสำเนาในเครื่องที่นำเข้า 5 ครั้งล่าสุด ===== */
+  var UK='pawn_sor2_undo_v1', UF=['months','bf','bfCount','customTotals','customCarried','data','sor2','pledgeSor2'];
+  function snapOf(day){ var o={}; UF.forEach(function(f){ if(day&&Object.prototype.hasOwnProperty.call(day,f)) o[f]=day[f]; }); return JSON.stringify(o); }
+  function undoAll(){ try{ var m=JSON.parse(localStorage.getItem(UK)||'{}'); return (m&&typeof m==='object')?m:{}; }catch(e){ return {}; } }
+  function undoPut(dk,snap,file){ try{ var m=undoAll(); m[dk]={at:Date.now(),file:file||'',snap:snap};
+    var ks=Object.keys(m).sort(function(a,b){ return (m[b].at||0)-(m[a].at||0); }); ks.slice(5).forEach(function(k){ delete m[k]; });
+    try{ localStorage.setItem(UK,JSON.stringify(m)); }catch(e){ var one={}; one[dk]=m[dk]; localStorage.setItem(UK,JSON.stringify(one)); } }catch(e){} updUndo(); }
+  function updUndo(){ var b=$('s2-undo'); if(!b) return; var dk=$('s2-date').value, u=undoAll()[dk], ok=!!(u&&typeof db!=='undefined'&&db[dk]&&db[dk].sor2);
+    b.style.display=ok?'':'none'; if(ok){ var q=dk.split('-'); b.textContent='ยกเลิก สธ.2 วันที่ '+(+q[2])+'/'+(+q[1])+'/'+String(+q[0]+543).slice(2); } if(ok) b.title='นำเข้าเมื่อ '+new Date(u.at).toLocaleString('th-TH')+(u.file?' · '+u.file:''); }
+  window.sor2Undo=function(){ var dk=$('s2-date').value, u=undoAll()[dk]; if(!u||typeof db==='undefined'||!db[dk]||!db[dk].sor2) return updUndo();
+    if(typeof window.__isLocked==='function'&&window.__isLocked(dk)){ try{ window.__askUnlock(null,dk); }catch(e){} return; }
+    var t=new Date(u.at), hm=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
+    if(!confirm('ยกเลิกการนำเข้า สธ.2 วันที่ '+dk+' (นำเข้าเมื่อ '+hm+' น.'+(u.file?' · '+u.file:'')+')\n\nข้อมูลบัญชีวันนั้นจะกลับเป็นเหมือนก่อนนำเข้า:\n• ข้อมูลตั๋วใหม่ที่เติม / ถ ที่ใส่ / คอลัมน์เดือนที่เพิ่ม\n• รับจำนำในสรุปประจำวัน และยอดยกไปวันถัดไป\n\n⚠ ถ้าแก้แถวในวันนั้นเองหลังนำเข้า ที่แก้จะหายด้วย\n(ตั๋วออนไลน์ไม่ถูกแตะ)\n\nยืนยันยกเลิกหรือไม่?')) return;
+    var o; try{ o=JSON.parse(u.snap); }catch(e){ return alert('อ่านสำเนาไม่ได้ — ยกเลิกไม่สำเร็จ'); }
+    var day=db[dk]; UF.forEach(function(f){ if(Object.prototype.hasOwnProperty.call(o,f)) day[f]=o[f]; else delete day[f]; });
+    try{ if(dk===currentDate){ renderTable(); updateSummaryColumn(); } }catch(e){ console.error(e); }
+    try{ recalculateFutureBroughtForwardBalances(dk); }catch(e){}
+    saveDB();
+    var m=undoAll(); delete m[dk]; try{ localStorage.setItem(UK,JSON.stringify(m)); }catch(e){}
+    try{ showToast('ยกเลิก สธ.2 วันที่ '+dk+' แล้ว — ข้อมูลกลับเป็นก่อนนำเข้า'); }catch(e){}
+    histo(); updUndo(); };
+  window.openSor2Modal=function(){ var m=$('sor2-modal'); S.parsed=null; $('s2-file').value=''; $('s2-main').style.display='none'; $('s2-go').disabled=true; $('s2-st').textContent='เลือกไฟล์ PDF เพื่อเริ่มต้น ระบบจะยังไม่บันทึกอะไรจนกว่าจะกดยืนยัน · แนะนำให้นำเข้า สธ.3 ของวันเดียวกันก่อน'; $('s2-date').value=(typeof currentDate!=='undefined'&&currentDate)||''; histo(); updUndo(); m.classList.add('on'); };
+  window.sor2UpdUndo=function(){ updUndo(); };
   window.closeSor2Modal=function(){ $('sor2-modal').classList.remove('on') };
   window.sor2Filter=function(f){S.filter=f;render()};
   window.sor2Fix=function(i,v){S.fix[i]=!!v};
@@ -8656,6 +8678,7 @@ html body.app-shell header > div > div:nth-child(2) > button:not(#hdr-gear){min-
     a.res.forEach(function(o,i){ if(o.kind==='fill'||o.kind==='ok'){ if(o.fill.length) willFill++; } else if(o.kind==='conflict'&&S.fix[i]) willFix++; });
     if(!confirm('ยืนยันบันทึก สธ.2 วันที่ '+dk+'\nรวม '+n+' ราย '+fmt(sum)+' บาท (จำนำใหม่ '+nNew.length+' ราย)\n• เติมข้อมูลตั๋ว '+willFill+' แถว'+(a.res.filter(function(x){return x.kind==='fill'&&x.amtFix}).length?' (ปรับยอดตั๋วใหม่ตาม สธ.2 '+a.res.filter(function(x){return x.kind==='fill'&&x.amtFix}).length+' ใบ)':'')+'\n• แก้ตาม สธ.2 '+willFix+' แถว\n• ข้ามรายการที่ขัดกับบัญชี/ไม่พบตั๋วเดิมที่ไม่ได้ติ๊ก')) return;
     var day=db[dk]||getCurrentDayDataForDate(dk);
+    var undoSnap=snapOf(day);   /* เก็บสำเนาก่อนนำเข้า → ปุ่ม "ยกเลิก สธ.2" (ผู้ใช้เลือกแบบ ก 4 ธ.ค. 69) */
     var addedCol=(S.addCol!==false&&colMissing(day,dk))?addMonthColumn(day,mnOf(dk)):false;
     a=analyze(P,dk);
     a.res.forEach(function(o,i){
@@ -8682,6 +8705,7 @@ html body.app-shell header > div > div:nth-child(2) > button:not(#hdr-gear){min-
     }catch(e){console.error(e)}
     try{ recalculateFutureBroughtForwardBalances(dk); }catch(e){}
     saveDB();
+    undoPut(dk,undoSnap,S.file);
     try{ showToast('นำเข้า สธ.2 แล้ว '+n+' ราย'+(tN?' · เติม ถ '+tN+' แถว':'')+(addedCol?' · เพิ่มคอลัมน์เดือน'+mnOf(dk):'')); }catch(e){}
     closeSor2Modal();
   };
@@ -13408,10 +13432,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน 1476f4f49d23 และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน 50cee0dbd93d และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='1476f4f49d23'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='50cee0dbd93d'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
