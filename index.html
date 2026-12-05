@@ -9101,7 +9101,7 @@ html body.app-shell:not(.page-home) header > div > div:nth-child(1) p:nth-of-typ
     if(!force&&sig===lastSig) return; lastSig=sig;
     var dt=$('display-date-th'),dn=$('day-name-display'); (function(){ var el=$('m-date'); if(!dt){ el.textContent=''; return; } var t=dt.textContent.trim(), m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(t), nm=(dn?dn.textContent.trim():'').replace(/[()]/g,'').replace(/^วัน/,'');
       var MNT=['','มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
-      if(!m){ el.textContent='📅 '+t+' '+(dn?dn.textContent.trim():''); return; }
+      if(!m){ el.innerHTML='<span class="ic">'+ICO[4]+'</span><span class="dd"></span>'; el.querySelector('.dd').textContent=t+' '+(dn?dn.textContent.trim():''); return; }
       el.innerHTML='<span class="ic">'+ICO[4]+'</span>'+(nm?'<span class="dn">วัน'+nm+'</span>':'')+'<span class="dd">ที่ <b>'+(+m[1])+'</b> '+MNT[+m[2]]+' '+m[3]+'</span>'; })();
     $('m-sum').innerHTML=rows.map(function(r,i){ return '<button type="button" class="t'+i+(i===3?' k':'')+'"><small>'+ICO[i]+'<span>'+(i===0?'ยกมา':r.t)+'</span></small><b>'+(r.c===''||r.c==null?'-':fmt(num(r.c)))+'</b><i>'+(r.a===''||r.a==null?'&nbsp;':compact(r.a))+'</i></button>'; }).join('');
     $('m-tabs').innerHTML=d.months.map(function(m,i){ return '<button type="button" data-s="'+i+'" class="'+(String(i)===SEL?'on':'')+'">'+esc(SH[m]||m||('ช่อง '+(i+1)))+(cnt[i]?'<em>'+cnt[i]+'</em>':'')+'</button>'; }).join('')+'<button type="button" data-s="S" class="'+(SEL==='S'?'on':'')+'">สรุป</button>';
@@ -9708,7 +9708,8 @@ window.__scanReadBeep=function(ok){ try{ if(!window.__scanCfg().beep) return; va
 #quick-scan-modal.qs-single .qs-nonew{display:none}
 #quick-scan-modal.qs-single .qs-sec.new,#quick-scan-modal.qs-single #qs-pv-new,#quick-scan-modal.qs-single .qs-pv-arrow,#quick-scan-modal.qs-single .qs-pv-h{display:none !important}
 @media (max-width:640px){#quick-scan-modal #qs-bigscan{display:block}
-#quick-scan-modal #qs-month-name{position:absolute !important;left:0;top:0;height:auto !important;font-size:12px !important;line-height:19px;color:#047857}
+#quick-scan-modal #qs-month-name{position:absolute !important;left:auto;right:0;top:0;height:auto !important;font-size:12px !important;line-height:19px;color:#047857;white-space:nowrap;text-align:right;max-width:calc(100% + 44px);overflow:hidden;text-overflow:ellipsis}
+@media (max-width:380px){#quick-scan-modal #qs-month-name{font-size:11px !important;letter-spacing:-.1px}}
 #quick-scan-modal .qs-grid>div:has(>#qs-month-name){position:relative}
 #quick-scan-modal .qs-grid #qs-bigscan{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 !important;align-self:end;width:100% !important;height:48px;padding:0 6px !important;border-radius:14px;font:800 16px Sarabun,sans-serif;white-space:nowrap}
 #quick-scan-modal .qs-grid>div{min-width:0}
@@ -13565,10 +13566,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน 1162a7cd54bf และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน 0d9d7a41ab8e และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='1162a7cd54bf'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='0d9d7a41ab8e'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
@@ -15481,6 +15482,10 @@ html body #tkw-page #tkw-pen .pd:focus-visible{outline:3px solid #1d4ed8;outline
  html body #tkw-page #tkw-hdr #tkw-pen .pl:not(#_x):not(#_y):not(#_z){padding:6px 8px !important}
 }
 }
+</style>
+<style id="tkw-noledundo">
+/* หน้าเขียนตั๋วมีปุ่มเลิกทำของตัวเองในแถบล่าง · กล่องเลิกทำของตารางรักษาของ (#ur-bar) ซ่อนไว้ ไม่ให้ทับปุ่ม/แถวรวม และไม่เผลอเลิกทำตารางรักษาของ */
+html body.tkw-open #ur-bar{display:none !important}
 </style>
 
 </body>
