@@ -13566,10 +13566,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน 0d9d7a41ab8e และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน 8fe59ab50615 และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='0d9d7a41ab8e'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='8fe59ab50615'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
@@ -15486,6 +15486,21 @@ html body #tkw-page #tkw-pen .pd:focus-visible{outline:3px solid #1d4ed8;outline
 <style id="tkw-noledundo">
 /* หน้าเขียนตั๋วมีปุ่มเลิกทำของตัวเองในแถบล่าง · กล่องเลิกทำของตารางรักษาของ (#ur-bar) ซ่อนไว้ ไม่ให้ทับปุ่ม/แถวรวม และไม่เผลอเลิกทำตารางรักษาของ */
 html body.tkw-open #ur-bar{display:none !important}
+</style>
+
+<style id="narrowfix-css">
+/* มือถือ: หน้าต่างเบิก-คืนทรัพย์จำนำ เลื่อนเป็นกล่องเดียว (เดิมฟอร์มเป็นกล่องเลื่อนเล็ก ปุ่มบันทึกซ่อน) */
+@media (max-width:760px){
+html body #custody-modal.fixed .cu-left:not(#_x),html body #custody-modal.fixed .cu-right:not(#_x){overflow:visible !important}
+html body #custody-modal.fixed .cu-body:not(#_x){display:block !important;overflow-y:auto !important;-webkit-overflow-scrolling:touch}
+}
+/* จอแคบมาก: ข้อความในช่องไม่โดนตัด */
+@media screen and (max-width:360px){
+html body #global-search-input:not(#_x):not(#_y),html body #global-search-book:not(#_x):not(#_y){font-size:16px !important;padding:0 10px !important}
+html body .ir-form:not(#_x){grid-template-columns:1fr !important}
+html body .ir-form .ir-go:not(#_x){grid-column:auto !important}
+html body .cl-add:not(#_x){grid-template-columns:1fr !important}
+}
 </style>
 
 </body>

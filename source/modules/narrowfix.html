@@ -1,0 +1,14 @@
+<style id="narrowfix-css">
+/* มือถือ: หน้าต่างเบิก-คืนทรัพย์จำนำ เลื่อนเป็นกล่องเดียว (เดิมฟอร์มเป็นกล่องเลื่อนเล็ก ปุ่มบันทึกซ่อน) */
+@media (max-width:760px){
+html body #custody-modal.fixed .cu-left:not(#_x),html body #custody-modal.fixed .cu-right:not(#_x){overflow:visible !important}
+html body #custody-modal.fixed .cu-body:not(#_x){display:block !important;overflow-y:auto !important;-webkit-overflow-scrolling:touch}
+}
+/* จอแคบมาก: ข้อความในช่องไม่โดนตัด */
+@media screen and (max-width:360px){
+html body #global-search-input:not(#_x):not(#_y),html body #global-search-book:not(#_x):not(#_y){font-size:16px !important;padding:0 10px !important}
+html body .ir-form:not(#_x){grid-template-columns:1fr !important}
+html body .ir-form .ir-go:not(#_x){grid-column:auto !important}
+html body .cl-add:not(#_x){grid-template-columns:1fr !important}
+}
+</style>
