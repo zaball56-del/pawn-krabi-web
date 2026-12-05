@@ -9709,6 +9709,7 @@ window.__scanReadBeep=function(ok){ try{ if(!window.__scanCfg().beep) return; va
 #quick-scan-modal .qs-grid .qs-in{min-width:0;width:100%;box-sizing:border-box}
 #quick-scan-modal .qs-sec:not(.new) .cam-btn{display:none !important}
 #quick-scan-modal.qs-single h2{order:-1 !important}
+html body #quick-scan-modal.qs-single #qs-mode{order:-1 !important}   /* ปุ่มเลือกโหมดอยู่บนสุดเหมือนโหมดตั๋วเดิม+ใหม่ (ผู้ใช้ขอ 5 ธ.ค. 69) */
 #quick-scan-modal.qs-single .qs-types{order:0 !important;margin-bottom:8px;position:sticky;top:0;z-index:20;padding:6px 0;background:#f8fafc;box-shadow:0 6px 10px -8px rgba(15,23,42,.4)}
 #quick-scan-modal.qs-single .qs-types .qs-type-btn{padding-top:8px;padding-bottom:8px;min-height:0;height:52px}
 #quick-scan-modal:not(.qs-single) .qs-types{position:sticky;top:0;z-index:20;padding:6px 0;background:#f8fafc;box-shadow:0 6px 10px -8px rgba(15,23,42,.4)}
@@ -13521,10 +13522,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน a805ed7bfac6 และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน fe8d7840f800 และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='a805ed7bfac6'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='fe8d7840f800'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
