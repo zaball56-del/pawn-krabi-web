@@ -27,6 +27,7 @@
   function handle(b){
     var el=b.el, code=b.digits, ctx=GUARD[el.id];
     el.value=b.snap; fire(el);                                   /* คืนค่าเดิมของช่องที่โดนพิมพ์ทับ */
+    if(ctx==='qs'&&window.__qsVerifyTake&&window.__qsVerifyTake(code)) return;   /* โหมดตรวจของ: บาร์โค้ดนี้คือป้ายที่ห่อของ (qsverify.html) */
     beep();
     if(ctx==='qs'){
       var typ=($('qs-type')||{}).value||'', nt=$('qs-new-ticket'), tk=$('qs-ticket');

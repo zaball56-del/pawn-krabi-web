@@ -681,6 +681,7 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
     var m=+SM.value, t=ST.value.trim(), a=SA.value.replace(/,/g,'').trim();
     if(!(m>=1&&m<=12)){ msg('ใส่เดือน 1–12 ก่อน','er'); SM.focus(); return; }
     if(!t){ msg('ยังไม่มีเลขตั๋ว สแกนหรือพิมพ์ก่อน','er'); ST.focus(); return; }
+    if(!/\d/.test(t)||/[^0-9A-Za-z]/.test(t)||/^\d{10,}$/.test(t)){ msg('เลขตั๋ว "'+t+'" ไม่ถูกต้อง — ลองสแกนใหม่ หรือพิมพ์เลขตั๋วเอง','er'); ST.focus(); try{ ST.select(); }catch(e){} return; }   /* แก้บั๊ค 5 ธ.ค. 69 */
     if(!a||!(num(a)>0)){ msg('ใส่ยอดเงินก่อน','er'); SA.focus(); return; }
     /* ยอดต่อใบเกิน 10 ล้าน = ผิดปกติ (เช่น เลขบาร์โค้ดไปต่อท้ายยอด) → ไม่บันทึก · แก้บั๊ค 27 พ.ย. 69 */
     if(num(a)>10000000){ msg('ยอดเงินผิดปกติ (เกิน 10 ล้านบาทต่อใบ) — ตรวจช่องยอดเงินก่อนบันทึก','er'); SA.focus(); try{ SA.select(); }catch(e){} return; }

@@ -443,6 +443,10 @@
             if (!type) return fail('กรุณากดเลือกประเภท ส / พ / ผ / ถ');
             if (isNaN(mNum) || mNum < 1 || mNum > 12) return fail('กรุณาใส่เดือนเป็นรหัสตัวเลข 1–12', 'qs-month');
             if (!oldTicket) return fail('กรุณาใส่เลขตั๋วเดิม', 'qs-ticket');
+            /* เลขตั๋วจริงไม่เกิน 9 หลัก · ยาว 10+ หลัก = บาร์โค้ดที่อ่านไม่ได้ · มีอักขระแปลก (เช่น "/-") = แป้นเพี้ยน (แก้บั๊ค 5 ธ.ค. 69) */
+            const badTk = s => !!s && (!/\d/.test(s) || /[^0-9A-Za-z]/.test(s) || /^\d{10,}$/.test(s));
+            if (badTk(oldTicket)) return fail('เลขตั๋วเดิม "' + oldTicket + '" ไม่ถูกต้อง — ลองสแกนใหม่ หรือพิมพ์เลขตั๋วเอง', 'qs-ticket');
+            if (badTk(newTicket)) return fail('เลขตั๋วใหม่ "' + newTicket + '" ไม่ถูกต้อง — ลองสแกนใหม่ หรือพิมพ์เลขตั๋วเอง', 'qs-new-ticket');
             if (!newTicket && (newBook || newAmountRaw)) return fail('มีเล่มที่/ยอดเงินตั๋วใหม่ แต่ยังไม่ได้ใส่เลขตั๋วใหม่', 'qs-new-ticket');
             if (newTicket && qsIdKey(oldBook, oldTicket) === qsIdKey(newBook, newTicket)) return fail('เลขตั๋วใหม่ซ้ำกับตั๋วเดิม', 'qs-new-ticket');
 

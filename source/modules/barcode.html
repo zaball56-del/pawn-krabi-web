@@ -75,7 +75,12 @@ window.__scanReadBeep=function(ok){ try{ if(!window.__scanCfg().beep) return; va
   var busy=false;
   function onIn(e){
     var el=e.target; if(busy||!el||!PAIRS[el.id]) return;
-    var r=parse(el.value); if(!r) return;
+    var r=parse(el.value);
+    if(!r){ /* อ่านได้ 13 หลักแต่ไม่ใช่บาร์โค้ดตั๋ว (ตัวตรวจสอบผิด/ปีไม่ตรง) → เตือนเหมือนตารางเขียนตั๋ว (แก้บั๊ค 5 ธ.ค. 69) */
+      var raw13=String(el.value||'').trim(); if(/^\d{13}$/.test(raw13)){ var mm=document.getElementById('qs-msg'); if(mm){ mm.textContent='อ่านได้ '+raw13+' แต่ไม่ตรงรูปแบบตั๋ว — ลองสแกนใหม่ หรือพิมพ์เลขตั๋วเอง'; mm.className='qs-msg err'; } try{ window.__scanReadBeep(false); }catch(_){} }
+      return; }
+    /* โหมดตรวจของ (qsverify.html): ยังไม่ได้ตรวจของ แล้วบาร์โค้ดมาลงช่องตั๋วใหม่ = ป้ายที่ห่อของ ไม่ใช่ตั๋วใหม่ */
+    if(el.id==='qs-new-ticket'&&window.__qsVerifyWant&&window.__qsVerifyWant()&&window.__qsVerifyTake){ var rawv=el.value.trim(); busy=true; el.value=''; busy=false; if(window.__qsVerifyTake(rawv)) return; }
     var bk=document.getElementById(PAIRS[el.id]); if(!bk) return;
     busy=true;
     try{

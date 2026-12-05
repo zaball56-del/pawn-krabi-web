@@ -78,7 +78,7 @@
       if(isS&&a&&!N.classList.contains('qs-own')&&(N.value.trim()===''||N.classList.contains('qs-copy'))){
         if(N.value!==a){ N.value=a; }
         N.classList.add('qs-copy'); hint.textContent='คัดลอกจากยอดตั๋วเดิม (ส) แก้ได้';
-      } else if(!isS&&N.classList.contains('qs-copy')){ N.value=''; N.classList.remove('qs-copy'); hint.textContent=''; }
+      } else if(N.classList.contains('qs-copy')&&(!isS||!a)){ N.value=''; N.classList.remove('qs-copy'); hint.textContent=''; }   /* ยอดเดิมถูกล้าง (เช่นยิงบาร์โค้ดผิดช่องแล้วระบบคืนค่า) → ล้างยอดที่คัดลอกตามไปด้วย · แก้บั๊ค 5 ธ.ค. 69 */
       else if(!N.classList.contains('qs-copy')) hint.textContent='';
     }catch(e){}
   }

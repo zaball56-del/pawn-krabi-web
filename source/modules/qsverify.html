@@ -1,0 +1,142 @@
+<style id="qsverify-css">
+/* ตรวจของก่อนบันทึก (คีย์ด่วนตารางรักษาของ) — ผู้ใช้สั่ง 5 ธ.ค. 69 */
+#qsv-tg{display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:5px 12px;border-radius:12px;background:#fff7ed;border:1px solid #fed7aa;font:800 13.5px Sarabun,sans-serif;color:#7c2d12;cursor:pointer;user-select:none}
+#qsv-tg input{width:18px;height:18px;accent-color:#ea580c;margin:0}
+#qsv-tg small{font:600 12px Sarabun,sans-serif;color:#9a3412;margin-left:auto}
+#qsv-box{display:none;margin:6px 0 4px}
+/* คอม: 2 ขั้นวางคู่กันในแถวเดียว ประหยัดความสูง (ผู้ใช้ขอให้กล่องบนคอมพอดี 5 ธ.ค. 69) */
+#qsv-box .sts{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:6px}
+#qsv-box.on{display:block}
+#qsv-box .hd{font:800 13px Sarabun,sans-serif;color:#7c2d12;margin:0 0 6px}
+#qsv-box .st{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;margin:0;min-width:0}
+#qsv-box .st i{flex:none;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 14px Sarabun,sans-serif;font-style:normal;color:#fff;background:#94a3b8}
+#qsv-box .st span{min-width:0}#qsv-box .st b{display:block;font:800 14px Sarabun,sans-serif;color:#0b2350;line-height:1.2}
+#qsv-box .st small{display:block;font:600 12px Sarabun,sans-serif;color:#475569;line-height:1.25}
+#qsv-box .st.done{background:#dcfce7;border:1.5px solid #86efac}#qsv-box .st.done i{background:#16a34a}
+#qsv-box .st.wait{background:#fff7ed;border:1.5px dashed #fb923c}#qsv-box .st.wait i{background:#ea580c}
+#qsv-box .st.bad{background:#fee2e2;border:1.5px solid #f87171}#qsv-box .st.bad i{background:#dc2626}
+#qsv-box .mk{display:none;align-items:center;gap:6px;flex-wrap:wrap;font:700 12.5px Sarabun,sans-serif;color:#475569;margin:5px 0 0}
+#qsv-box.want .mk{display:flex}
+#qsv-box .mk input{width:92px;height:32px;border-radius:10px;border:1.5px solid #d6deea;padding:0 10px;font:800 16px Sarabun,sans-serif;color:#0b2a55;box-sizing:border-box;background:#fff}
+#qsv-box .mk input:focus{outline:none;border-color:#ea580c;box-shadow:0 0 0 3px #ffedd5}
+#qsv-box .mk button{height:32px;border:0;border-radius:10px;padding:0 14px;background:#ea580c;color:#fff;font:800 13.5px Sarabun,sans-serif;cursor:pointer}
+@keyframes qsvShake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#qsv-box .st.bad.shk{animation:qsvShake .25s 2}
+/* จอคอมเตี้ย (เช่น 1366×768, 1280×720): ลดช่องว่างแนวตั้งของหน้าคีย์ด่วนทั้งหน้า ให้ปุ่มบันทึกอยู่ในจอ (ผู้ใช้ขอ 5 ธ.ค. 69) */
+@media (min-width:641px) and (max-height:820px){
+ html body #quick-scan-modal.fixed .qs-cols{padding-top:6px !important;padding-bottom:6px !important}
+ html body #quick-scan-modal.fixed .qs-left,html body #quick-scan-modal.fixed .qs-right{padding-top:14px !important;padding-bottom:14px !important}
+ html body #quick-scan-modal.fixed #qs-mode button{padding-top:5px !important;padding-bottom:5px !important}
+ html body #quick-scan-modal.fixed .qs-types{margin-top:8px !important;margin-bottom:8px !important}
+ html body #quick-scan-modal.fixed .qs-types button{min-height:0 !important;height:62px !important}
+ html body #quick-scan-modal.fixed .qs-sec .qs-in{height:40px !important;min-height:0 !important;padding-top:6px !important;padding-bottom:6px !important}
+}
+@media (max-width:640px){   /* มือถือ: วางสวิตช์+กรอบตรวจของต่อจากส่วนตั๋วเดิม (ก่อนตั๋วใหม่/ข้อความ) · ยังไม่มีตั๋ว = ไม่โชว์กรอบ */
+ html body #quick-scan-modal #qsv-tg{order:5;margin:0 0 6px;padding:6px 10px;font-size:13px}
+ html body #quick-scan-modal #qsv-tg small{display:none}
+ html body #quick-scan-modal #qsv-box{order:5;margin:0 0 8px}
+ html body #quick-scan-modal #qsv-box.idle{display:none !important}
+ #qsv-box .sts{grid-template-columns:1fr}
+ #qsv-box .mk input{height:36px}#qsv-box .mk button{height:36px}
+ #qsv-box .st{padding:7px 9px;gap:8px}#qsv-box .st i{width:24px;height:24px;font-size:13px}#qsv-box .st b{font-size:14px}#qsv-box .st small{font-size:12px}
+ #qsv-box.want .mk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:6px}
+ #qsv-box .mk>span{grid-column:1 / -1}
+ #qsv-box .mk input{width:100%}
+}
+</style>
+<script id="qsverify-js">
+/* ===== ตรวจของก่อนบันทึก =====
+   ติ๊กแล้ว: สแกนตั๋ว → สแกนป้ายบาร์โค้ดที่ห่อของ (บาร์โค้ดแบบเดียวกับตั๋ว) → ตรงกัน (เลขตั๋ว+เล่ม+ปีงบ) บันทึกให้ทันที · ไม่ตรง เตือน ไม่บันทึก
+   ป้ายยิงไม่ได้ → คีย์เลขตั๋ว+เล่มบนห่อเอง (เทียบเลขตั๋ว+เล่ม)
+   ส/พ/ผ แบบมีตั๋วใหม่: ตั๋วเดิม → ป้ายของ → ตั๋วใหม่ → บันทึก
+   ไม่ติ๊ก = ทำงานเหมือนเดิมทุกอย่าง · แถวที่ผ่านการตรวจ จด r.vf = 's' (สแกนป้าย) / 'k' (คีย์เอง) */
+(function(){ try{
+  var M=document.getElementById('quick-scan-modal'); if(!M) return;
+  var $=function(i){ return document.getElementById(i); };
+  var K='pawn_qs_verify';
+  function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){} }
+  function on(){ var c=$('qsv-on'); return !!(c&&c.checked); }
+  function nz(v){ try{ return normalizeCompareTicket(v); }catch(e){ return String(v||'').trim().replace(/^0+(?=\d)/,'').toLowerCase(); } }
+  function beep(ok){ try{ window.__scanBeep&&window.__scanBeep(ok?'ok':'er'); }catch(e){} if(!ok){ try{ navigator.vibrate&&navigator.vibrate([120,60,120]); }catch(e){} } }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  var okKey='', okHow='', bad=null;          /* okKey = ตั๋วที่ตรวจของผ่านแล้ว (เล่ม|เลข) */
+
+  /* ---- UI ---- */
+  var right=M.querySelector('.qs-right')||M.querySelector('#qs-pv-old')&&M.querySelector('#qs-pv-old').parentNode;
+  var pvOld=$('qs-pv-old');
+  var tg=document.createElement('label'); tg.id='qsv-tg'; tg.innerHTML='<input type="checkbox" id="qsv-on"> 📦 ตรวจของก่อนบันทึก<small>สแกนป้ายที่ห่อของให้ตรงกับตั๋ว</small>';
+  var box=document.createElement('div'); box.id='qsv-box';
+  box.innerHTML='<div class="sts"><div class="st" id="qsv-s1"></div><div class="st" id="qsv-s2"></div></div>'
+    +'<div class="mk"><span>ป้ายยิงไม่ได้? คีย์เลขบนห่อเอง:</span><input id="qsv-t" inputmode="numeric" autocomplete="off" placeholder="เลขตั๋ว"><input id="qsv-b" inputmode="numeric" autocomplete="off" placeholder="เล่ม"><button type="button" id="qsv-go">ตรวจ</button></div>';
+  if(pvOld&&pvOld.parentNode){ pvOld.parentNode.insertBefore(tg,pvOld); pvOld.parentNode.insertBefore(box,pvOld.nextSibling); }
+  else if(right){ right.insertBefore(tg,right.firstChild); right.appendChild(box); }
+  else return;
+  $('qsv-on').checked=ls(K)==='1';
+  $('qsv-on').addEventListener('change',function(){ ls(K,this.checked?'1':'0'); okKey=''; bad=null; paint(); });
+
+  function cur(){ var t=($('qs-ticket')||{}).value||'', b=($('qs-book')||{}).value||''; t=t.trim(); b=b.trim();
+    var raw=($('qs-ticket')&&$('qs-ticket').dataset.barcode)||'', yy='';
+    try{ var p=raw&&window.__parseTicketBarcode&&window.__parseTicketBarcode(raw); if(p&&nz(p.ticket)===nz(t)&&(!b||nz(p.book)===nz(b))) yy=p.yy; }catch(e){}
+    return {t:t,b:b,yy:yy,key:nz(b)+'|'+nz(t)}; }
+  function want(){ if(!on()) return false; var c=cur(); return !!c.t&&!/^\d{10,}$/.test(c.t)&&okKey!==c.key; }
+  window.__qsVerifyWant=want;
+
+  function st(id,cls,n,b,s){ var e=$(id); e.className='st'+(cls?' '+cls:''); e.innerHTML='<i>'+n+'</i><span><b>'+b+'</b><small>'+s+'</small></span>'; }
+  function paint(){
+    box.classList.toggle('on',on()); if(!on()){ box.classList.remove('want'); return; }
+    var c=cur(); box.classList.toggle('idle',!c.t);
+    if(!c.t){ st('qsv-s1','wait','1','สแกนตั๋ว','ยิงบาร์โค้ดตั๋วก่อน'); st('qsv-s2','','2','สแกนป้ายที่ห่อของ','รอหลังสแกนตั๋ว'); box.classList.remove('want'); return; }
+    st('qsv-s1','done','✓','สแกนตั๋ว','ตั๋ว '+esc(c.t)+(c.b?' · เล่ม '+esc(c.b):'')+(c.yy?' · ปีงบ '+esc(c.yy):''));
+    if(okKey===c.key){ st('qsv-s2','done','✓','ของตรงกับตั๋ว',okHow==='k'?'ตรวจด้วยการคีย์เลขบนห่อเอง':'สแกนป้ายที่ห่อของแล้ว'); box.classList.remove('want'); return; }
+    if(bad&&bad.key===c.key){ st('qsv-s2','bad','✕','ของไม่ตรงกับตั๋ว!','ป้ายของเป็น '+esc(bad.t)+(bad.b?' · เล่ม '+esc(bad.b):'')+(bad.yy?' · ปีงบ '+esc(bad.yy):'')+' — ไม่บันทึก หยิบห่อใหม่แล้วสแกนอีกครั้ง'); }
+    else st('qsv-s2','wait','2','สแกนป้ายที่ห่อของ','ยิงบาร์โค้ดบนห่อที่หยิบออกมา (ช่องไหนก็ได้)');
+    box.classList.add('want'); }
+  window.__qsVerifyPaint=paint;
+
+  /* ---- เทียบของกับตั๋ว ---- */
+  function nt(){ var e=$('qs-new-ticket'); return !!(e&&!e.disabled&&e.offsetParent!==null&&!M.classList.contains('qs-single')&&/^[สพผ]$/.test(($('qs-type')||{}).value||'')&&!e.value.trim()); }
+  function pass(how){ var c=cur(); okKey=c.key; okHow=how; bad=null; paint(); beep(true); show();
+    if(nt()){ msg('✓ ของตรงกับตั๋ว '+c.t+' — สแกนตั๋วใหม่ต่อได้เลย','ok'); var fo=function(){ try{ var e=$('qs-new-ticket'); if(e&&!e.value.trim()) e.focus(); }catch(_){} }; fo(); setTimeout(fo,120); setTimeout(fo,400); return; }   /* Enter ท้ายบาร์โค้ดอาจย้ายเคอร์เซอร์ไปช่องเล่ม → ดึงกลับมาช่องตั๋วใหม่ */
+    msg('✓ ของตรงกับตั๋ว '+c.t+' — กำลังบันทึก…','ok');
+    setTimeout(function(){ try{ window.submitQuickScan&&window.submitQuickScan(); }catch(e){} },60); }
+  function fail(it){ var c=cur(); bad={key:c.key,t:it.t,b:it.b,yy:it.yy||''}; paint(); beep(false);
+    var s2=$('qsv-s2'); s2.classList.remove('shk'); void s2.offsetWidth; s2.classList.add('shk'); show();
+    msg('✕ ของไม่ตรงกับตั๋ว (ตั๋ว '+c.t+(c.b?'/'+c.b:'')+' แต่ของเป็น '+it.t+(it.b?'/'+it.b:'')+') — ยังไม่บันทึก','err'); }
+  /* มือถือ: แป้นตัวเลขอาจบังกรอบ → เลื่อนกรอบมาให้เห็น */
+  function show(){ try{ if(innerWidth<=640) $('qsv-s2').scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){} }
+  function msg(t,k){ try{ qsSetMsg(t,k); }catch(e){ var m=$('qs-msg'); if(m){ m.textContent=t; m.className='qs-msg '+(k||''); } } }
+  /* รับบาร์โค้ดป้ายของ (จาก barcode.html / scanguard.html) → true = รับไว้แล้ว ไม่ต้องทำต่อ */
+  window.__qsVerifyTake=function(code){ try{ if(!want()) return false; var p=window.__parseTicketBarcode&&window.__parseTicketBarcode(String(code||'').trim()); if(!p) return false;
+      var c=cur(), it={t:String(p.ticket),b:String(p.book),yy:p.yy};
+      var ok=nz(it.t)===nz(c.t)&&(!c.b||nz(it.b)===nz(c.b))&&(!c.yy||it.yy===c.yy);
+      if(ok) pass('s'); else fail(it); return true; }catch(e){ return false; } };
+  function manual(){ var t=$('qsv-t').value.trim(), b=$('qsv-b').value.trim(); if(!t){ $('qsv-t').focus(); return; } var c=cur(); if(!c.t) return;
+    if(nz(t)===nz(c.t)&&(!c.b||!b||nz(b)===nz(c.b))&&(b||!c.b)){ $('qsv-t').value=''; $('qsv-b').value=''; pass('k'); }
+    else if(c.b&&!b){ msg('ใส่เล่มที่บนห่อด้วย','err'); $('qsv-b').focus(); }
+    else fail({t:t,b:b}); }
+  $('qsv-go').addEventListener('click',manual);
+  ['qsv-t','qsv-b'].forEach(function(i){ $(i).addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); if(i==='qsv-t'&&!$('qsv-b').value.trim()&&cur().b) $('qsv-b').focus(); else manual(); } }); });
+
+  /* ---- กันบันทึกจนกว่าจะตรวจของผ่าน ---- */
+  function wrap(){ var o=window.submitQuickScan; if(typeof o!=='function'||o.__qsv) return !!(o&&o.__qsv);
+    var f=function(){ if(!on()) return o.apply(this,arguments);
+      var c=cur(); if(c.t&&!/^\d{10,}$/.test(c.t)&&okKey!==c.key){ paint(); if(bad&&bad.key===c.key) msg('✕ ของไม่ตรงกับตั๋ว (ตั๋ว '+c.t+(c.b?'/'+c.b:'')+' แต่ของเป็น '+bad.t+(bad.b?'/'+bad.b:'')+') — ยังไม่บันทึก','err'); else msg('📦 รอสแกนป้ายที่ห่อของ — ยังไม่บันทึก','');
+        try{ var s2=$('qsv-s2'); s2.classList.remove('shk'); void s2.offsetWidth; s2.classList.add('shk'); }catch(e){} return false; }
+      var mn=''; try{ var m=parseInt($('qs-month').value,10); mn=thaiMonths[m-1]; }catch(e){}
+      var how=okHow, r=o.apply(this,arguments);
+      if(c.t&&!($('qs-ticket').value||'').trim()){ /* บันทึกแล้ว → จดวิธีตรวจในแถว */
+        try{ var d=getCurrentDayData(), rows=d.data[mn]||[]; for(var i=rows.length-1;i>=0;i--){ var x=rows[i]; if(x&&nz(x.ticket)===nz(c.t)&&(!c.b||!x.book||nz(x.book)===nz(c.b))){ x.vf=how||'s'; saveDB(); break; } } }catch(e){}
+        okKey=''; bad=null; }
+      setTimeout(paint,0); return r; };
+    f.__qsv=1; window.submitQuickScan=f; try{ submitQuickScan=f; }catch(e){} return true; }
+  if(!wrap()){ var n=0, iv=setInterval(function(){ if(wrap()||++n>60) clearInterval(iv); },100); }
+  /* ตัวอื่นห่อ submitQuickScan ทับทีหลัง (scanguard) → ของเราอยู่ข้างในก็ยังทำงาน */
+
+  /* เปลี่ยนตั๋ว/ล้างฟอร์ม → อัปเดต */
+  ['qs-ticket','qs-book'].forEach(function(i){ var e=$(i); if(e){ e.addEventListener('input',function(){ bad=null; setTimeout(paint,0); }); } });
+  var oc=window.qsClearFields; if(typeof oc==='function'){ window.qsClearFields=function(){ var r=oc.apply(this,arguments); okKey=''; bad=null; setTimeout(paint,0); return r; }; }
+  var oo=window.openQuickScanModal; if(typeof oo==='function'){ var w=function(){ var r=oo.apply(this,arguments); okKey=''; bad=null; setTimeout(paint,0); return r; }; window.openQuickScanModal=w; try{ openQuickScanModal=w; }catch(_){} }
+  setInterval(function(){ if(M.classList.contains('hidden')||!on()) return; var c=cur(); var s=c.key+'|'+okKey+'|'+(bad?bad.key:''); if(s!==box.__s){ box.__s=s; paint(); } },400);
+  paint();
+}catch(e){ try{ console.error('qsverify',e); }catch(_){} } })();
+</script>
