@@ -18,11 +18,11 @@
     var days=[]; try{ (window.tkwAll?window.tkwAll():[]).forEach(function(D){ var n=0; D.m.forEach(function(m,g){ (D.r[g]||[]).forEach(function(x){ if(nt(x[0])!=='') n++; }); }); if(n) days.push({k:D.k,n:n}); }); }catch(e){}
     days.sort(function(a,b){ return a.k<b.k?1:-1; });
     var s={}; try{ s=window.tkwSyncState?window.tkwSyncState():{}; }catch(e){}
-    var why= s.denied?'ซิงก์คลาวด์ไม่ได้: ยังไม่มีสิทธิ์อ่านคอลเลกชัน tkw จึงเห็นเฉพาะข้อมูลในเครื่องนี้'
-      : (!s.firebase?'เครื่องนี้ยังไม่ได้เชื่อม Firebase จึงเห็นเฉพาะข้อมูลที่บันทึกในเครื่องนี้'
+    var why= s.denied?'ซิงก์ข้อมูลกลางไม่ได้: ยังไม่ได้เปิดสิทธิ์ (แจ้งผู้ดูแลระบบ) จึงเห็นเฉพาะข้อมูลในเครื่องนี้'
+      : (!s.firebase?'เครื่องนี้ยังไม่ได้เชื่อมข้อมูลกลาง จึงเห็นเฉพาะข้อมูลที่บันทึกในเครื่องนี้'
       : (!s.signedIn?'ยังไม่ได้เข้าสู่ระบบ จึงยังดึงข้อมูลจากคลาวด์ไม่ได้'
       : (!s.on?'คลาวด์ยังไม่ตอบกลับ (อาจออฟไลน์) ลองใหม่เมื่อสัญญาณกลับมา'
-      : 'ซิงก์คลาวด์แล้ว แต่วันที่นี้ยังไม่มีเลขตั๋วในตารางเขียนตั๋ว')));
+      : 'ซิงก์ข้อมูลกลางแล้ว แต่วันที่นี้ยังไม่มีเลขตั๋วในตารางเขียนตั๋ว')));
     var h='<span class="text-rose-700 font-bold">ไม่พบข้อมูลในตารางเขียนตั๋วของวันที่ '+escapeHtml(thDate(dk))+'</span><div class="mt-1">'+escapeHtml(why)+'</div>';
     if(days.length){ h+='<div class="mt-2 text-[11px]">วันที่มีข้อมูลในตารางเขียนตั๋ว (กดเพื่อเปรียบเทียบกับวันนั้น):</div><div class="mt-1 flex flex-wrap gap-1">'+days.slice(0,6).map(function(d){ return '<button type="button" data-cmpd="'+escapeHtml(d.k)+'" class="px-2 py-1 rounded bg-indigo-700 text-white text-[10px] font-bold">'+escapeHtml(thDate(d.k))+' · '+d.n+' ตั๋ว</button>'; }).join('')+'</div>'; }
     else h+='<div class="mt-1">เปิดหน้าบัญชีรายวันเขียนตั๋วของวันนั้นและคีย์ก่อน หรือเลือกวันที่ให้ตรง</div>';

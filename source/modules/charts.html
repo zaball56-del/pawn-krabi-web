@@ -174,7 +174,7 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
     h+='</section>';
     // 2) รับจำนำ vs ไถ่ถอน รายวัน เดือนนี้
     var tA=pm.reduce(function(s,r){return s+r.a},0), tB=pm.reduce(function(s,r){return s+r.b},0), tAc=pm.reduce(function(s,r){return s+r.ac},0), tBc=pm.reduce(function(s,r){return s+r.bc},0);
-    h+='<section class="cv-sec" data-s="2"><h3>รับจำนำเทียบไถ่ถอน รายวัน · '+TM[+ym.slice(5)-1]+' '+(+ym.slice(0,4)+543)+'</h3><div class="cv-sub">หน่วยล้านบาท · แตะแท่งเพื่อดูตัวเลขของวันนั้น</div>';
+    h+='<section class="cv-sec" data-s="2"><h3>รับจำนำเทียบไถ่ถอน รายวัน · '+TM[+ym.slice(5)-1]+' '+(+ym.slice(0,4)+543)+'</h3><div class="cv-sub">หน่วยล้านบาท · กดแท่งเพื่อดูตัวเลขของวันนั้น</div>';
     if(pm.length){ h+='<div class="cv-hero"><b>'+mb(tA-tB)+' ล้าน</b><span>สุทธิทั้งเดือน (รับจำนำ '+mb(tA)+' − ไถ่ถอน '+mb(tB)+')</span></div>'
         +'<div class="cv-lg"><span><i style="background:var(--s1)"></i>รับจำนำ '+fmt(tAc)+' ราย</span><span><i style="background:var(--s2)"></i>ไถ่ถอน '+fmt(tBc)+' ราย</span></div><div class="cv-ch"><div class="cv-tip"></div></div>'
         +table(['วันที่','รับจำนำ (บาท)','ไถ่ถอน (บาท)'],pm.slice().reverse().map(function(r){ return [esc(dlong(r.k)),fmt(r.a)+' <small>('+fmt(r.ac)+')</small>',fmt(r.b)+' <small>('+fmt(r.bc)+')</small>']; }));
@@ -254,7 +254,7 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
   },true);
   /* ติดป้าย/ปุ่มในหน้าแรก (calmhome วาดใหม่ทุก 1.5 วิ) */
   setInterval(function(){ try{
-    var st=document.querySelector('#ch-root .st'); if(st&&st.firstElementChild&&!st.firstElementChild.classList.contains('cv-tap')){ st.firstElementChild.classList.add('cv-tap'); st.firstElementChild.setAttribute('title','แตะเพื่อดูที่มาของยอดรับจำนำ'); }
+    var st=document.querySelector('#ch-root .st'); if(st&&st.firstElementChild&&!st.firstElementChild.classList.contains('cv-tap')){ st.firstElementChild.classList.add('cv-tap'); st.firstElementChild.setAttribute('title','กดเพื่อดูที่มาของยอดรับจำนำ'); }
   }catch(e){} },700);
 })();
 </script>

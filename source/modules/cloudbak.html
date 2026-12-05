@@ -66,7 +66,7 @@
       return {done:'new',wrote:wrote,docs:srcs.length};
     }catch(e){
       var c=e&&e.code; try{ console.warn('cloud backup',e); }catch(_){}
-      setState(c==='permission-denied'?'สำรองบนคลาวด์ไม่ได้: ยังไม่ได้เพิ่มกฎ Firestore ให้คอลเลกชัน backup':c==='resource-exhausted'?'สำรองบนคลาวด์ไม่ได้: โควตาวันนี้เต็ม จะลองใหม่ทีหลัง':'สำรองบนคลาวด์ไม่สำเร็จ · จะลองใหม่ทีหลัง','er');
+      setState(c==='permission-denied'?'สำรองบนข้อมูลกลางไม่ได้: ยังไม่ได้เปิดสิทธิ์ (แจ้งผู้ดูแลระบบ)':c==='resource-exhausted'?'สำรองบนคลาวด์ไม่ได้: โควตาวันนี้เต็ม จะลองใหม่ทีหลัง':'สำรองบนคลาวด์ไม่สำเร็จ · จะลองใหม่ทีหลัง','er');
       return {err:c||String(e&&e.message||e)};
     }finally{ busy=false; }
   }
@@ -100,7 +100,7 @@
       listCache.forEach(function(x){ h+='<div class="cb-it"><span><b>'+esc(th8(x.day))+'</b> <small>· '+x.docs+' เอกสาร (คัดลอกใหม่ '+x.wrote+')</small></span><span style="display:flex;gap:6px"><button type="button" data-cbi="'+x.day+'">นำเข้า…</button><button type="button" data-cbd="'+x.day+'">ดาวน์โหลด</button></span></div>'; }); }
     c.innerHTML=h;
     c.querySelector('#cb-now').onclick=async function(){ var r=await runBackup(true); if(r.done) toast(r.done==='exists'?'วันนี้สำรองไว้แล้ว':'สำรองบนคลาวด์แล้ว'); render(); };
-    c.querySelector('#cb-list').onclick=async function(){ this.disabled=true; try{ listCache=await window.__cloudBackup.list(30); }catch(e){ setState(e&&e.code==='permission-denied'?'อ่านสำรองไม่ได้: ยังไม่ได้เพิ่มกฎ Firestore ให้คอลเลกชัน backup':'อ่านรายการสำรองไม่ได้ (ออฟไลน์?)','er'); } render(); };
+    c.querySelector('#cb-list').onclick=async function(){ this.disabled=true; try{ listCache=await window.__cloudBackup.list(30); }catch(e){ setState(e&&e.code==='permission-denied'?'อ่านสำรองไม่ได้: ยังไม่ได้เปิดสิทธิ์ (แจ้งผู้ดูแลระบบ)':'อ่านรายการสำรองไม่ได้ (ออฟไลน์?)','er'); } render(); };
     c.querySelectorAll('[data-cbi],[data-cbd]').forEach(function(b){ b.onclick=async function(){ var day=b.getAttribute('data-cbi')||b.getAttribute('data-cbd'); b.disabled=true;
       try{ var f=await buildFile(day); if(f.miss) toast('ขาดสำเนา '+f.miss+' เอกสาร');
         if(b.hasAttribute('data-cbd')){ var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([f.text],{type:'application/json'})); a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); },1500); }

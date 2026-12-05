@@ -46,7 +46,7 @@ let fail=0; const ok=(c,msg)=>{ if(!c){ fail++; console.log('FAIL',msg); } else 
     ok(done(s),'D โควตา localStorage เต็ม: เปิดหน้าเขียนตั๋วแล้วข้อมูลในหน่วยความจำต้องไม่หาย'); }
   { const w=boot({pre:w=>w.localStorage.setItem('pawn_tkw_v1',JSON.stringify({'2026-11-11':dayData()}))}); const s=await run(w); const b=w.document.querySelector('#pdf-compare-status [data-cmpd]');
     ok(!done(s)&&b&&b.getAttribute('data-cmpd')==='2026-11-11','E ไม่มีข้อมูลวันที่เลือก: ต้องมีปุ่มชี้ไปวันที่มีข้อมูล'); if(b){ b.click(); ok(done(await run(w)),'E2 กดปุ่มแล้วเปรียบเทียบกับวันนั้นได้ (ทดสอบ 1 ครั้ง)'); } }
-  { const w=boot(); const s=await run(w); ok(!done(s)&&/ไม่พบข้อมูลในตารางเขียนตั๋วของวันที่ 12\/11\/2569/.test(s)&&/Firebase/.test(s),'F ไม่มีข้อมูลเลย: ต้องบอกวันที่ (พ.ศ.) และสาเหตุ'); }
+  { const w=boot(); const s=await run(w); ok(!done(s)&&/ไม่พบข้อมูลในตารางเขียนตั๋วของวันที่ 12\/11\/2569/.test(s)&&/ข้อมูลกลาง/.test(s),'F ไม่มีข้อมูลเลย: ต้องบอกวันที่ (พ.ศ.) และสาเหตุ'); }
   { const w=boot(withData()); await run(w); const c=[...w.document.querySelectorAll('#pdf-compare-summary > div')].map(x=>x.textContent.replace(/\s+/g,'')); ok(c[0]==='ตรงกัน1'&&c[4]==='เกิน/ซ้ำ1','G ผลเปรียบเทียบถูก: ตรงกัน 1, มีในตารางแต่ไม่อยู่ใน PDF 1 ('+c.join(',')+')'); }
   console.log(fail?`❌ ล้มเหลว ${fail}`:'✅ ผ่านทั้งหมด'); process.exit(fail?1:0);
 })();

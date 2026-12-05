@@ -29,7 +29,7 @@
           +list('เนื้อหาต่างกัน',r.diff,'',function(x){ return '<div>'+esc(th(x.k))+' · เครื่อง '+x.localRows+' แถว / คลาวด์ '+x.cloudRows+' แถว</div>'; })
           +list('มีเฉพาะในเครื่องนี้ (ยังไม่ขึ้นคลาวด์)',r.onlyLocal,'',function(x){ return '<div>'+esc(th(x.k))+' · '+x.rows+' แถว</div>'; })
           +list('มีเฉพาะบนคลาวด์ (เครื่องนี้ไม่มี)',r.onlyCloud,'',function(x){ return '<div>'+esc(th(x.k))+' · '+x.rows+' แถว</div>'; })
-          +'<p class="cc-m" style="margin-top:10px">เทียบเมื่อ '+new Date(r.at).toLocaleTimeString('th-TH')+' · ถ้ายังมีวันที่ต่างกันหลังรอสักครู่ ให้เปิดดูวันนั้นและบันทึกซ้ำ ระบบจะซิงค์ให้</p>';
+          +'<p class="cc-m" style="margin-top:10px">เทียบเมื่อ '+new Date(r.at).toLocaleTimeString('th-TH')+' · ถ้ายังมีวันที่ต่างกันหลังรอสักครู่ ให้เปิดดูวันนั้นและบันทึกซ้ำ ระบบจะซิงก์ให้</p>';
       }catch(e){ out.innerHTML='<div class="cc-blk w"><b>เทียบไม่สำเร็จ</b><div class="cc-l"><div>'+esc((e&&e.message)||e)+'</div><div>ตรวจอินเทอร์เน็ตและการเข้าสู่ระบบ แล้วลองใหม่</div></div></div>'; }
       go.disabled=false; go.style.opacity='1'; go.textContent='เทียบอีกครั้ง';
     };

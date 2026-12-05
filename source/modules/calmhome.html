@@ -101,7 +101,7 @@ html body.page-home #home-page #ed-home{background:#14213D !important;background
   function chip(id){ var e=document.getElementById(id); if(!e) return {b:'0',u:'ราย',i:''}; var b=(e.querySelector('b')||{}).textContent||'0', i=(e.querySelector('i')||{}).textContent||'';
     var m=/^(.*?)\s*(ราย)?$/.exec(b.trim()); return {b:(m&&m[1])||b,u:'ราย',i:i.replace(/ /g,' ').trim()}; }
   function chart(){
-    /* ไถ่ถอน 7 วันล่าสุด (ปรับ 30 พ.ย. 69): ป้ายวัน+วันที่ทุกแท่ง · ตัวเลขบนแท่งล่าสุดและแท่งสูงสุด · แตะแท่งอื่นเพื่อดูตัวเลข · รวม 7 วัน */
+    /* ไถ่ถอน 7 วันล่าสุด (ปรับ 30 พ.ย. 69): ป้ายวัน+วันที่ทุกแท่ง · ตัวเลขบนแท่งล่าสุดและแท่งสูงสุด · กดแท่งอื่นเพื่อดูตัวเลข · รวม 7 วัน */
     try{ var keys=Object.keys(db).filter(function(k){ return /^\d{4}-\d{2}-\d{2}$/.test(k)&&k<=currentDate&&db[k]&&db[k].data&&(typeof hasDayData!=='function'||hasDayData(k)); }).sort().slice(-7);
       if(!keys.length) return '<div class="sub">ยังไม่มีข้อมูลย้อนหลัง</div>';
       var AB=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'], DW=['อา','จ','อ','พ','พฤ','ศ','ส'];

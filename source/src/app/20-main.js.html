@@ -1290,7 +1290,7 @@
             const dayData = getCurrentDayData();
 
             if (dayData.months.includes("")) {
-                alert("มีคอลัมน์ที่ยังเป็น 'เลือกเดือน' อยู่ กรุณาเลือกชื่อเดือนให้ครบก่อนเพิ่มคอลัมน์ใหม่ครับ");
+                alert("มีคอลัมน์ที่ยังเป็น 'เลือกเดือน' อยู่ กรุณาเลือกชื่อเดือนให้ครบก่อนเพิ่มคอลัมน์ใหม่");
                 return;
             }
 
@@ -1313,10 +1313,10 @@
         function removeMonthCol() {
             let dayData = getCurrentDayData();
             if (dayData.months.length <= 1) {
-                alert('ต้องเหลือคอลัมน์เดือนไว้อย่างน้อย 1 คอลัมน์ครับ');
+                alert('ต้องเหลือคอลัมน์เดือนไว้อย่างน้อย 1 คอลัมน์');
                 return;
             }
-            if (confirm('คุณต้องการลดคอลัมน์เดือนขวาสุดออกใช่หรือไม่?')) {
+            if (confirm('ต้องการลดคอลัมน์เดือนขวาสุดออกใช่หรือไม่?')) {
                 dayData.months.pop();
                 dayData.bf.pop();
                 if (Array.isArray(dayData.bfCount)) dayData.bfCount.pop();
@@ -1333,7 +1333,7 @@
         function removeMonthAt(colIdx) {
             const dayData = getCurrentDayData();
             if (!Array.isArray(dayData.months) || colIdx < 0 || colIdx >= dayData.months.length) return;
-            if (dayData.months.length <= 1) { alert('ต้องเหลือคอลัมน์เดือนไว้อย่างน้อย 1 คอลัมน์ครับ'); return; }
+            if (dayData.months.length <= 1) { alert('ต้องเหลือคอลัมน์เดือนไว้อย่างน้อย 1 คอลัมน์'); return; }
             const m = dayData.months[colIdx];
             let forfeit = false, amt = 0, cnt = 0;
             if (m) {
@@ -1504,7 +1504,7 @@
                     showToast(`ตัดแถวว่างออกเหลือ ${newTotalRows} แถวเรียบร้อย`);
                 }
             } else {
-                alert("ตารางมีความกระชับพอดีกับข้อมูลแล้ว ไม่มีแถวว่างส่วนเกินให้ตัดครับ");
+                alert("ตารางมีความกระชับพอดีกับข้อมูลแล้ว ไม่มีแถวว่างส่วนเกินให้ตัด");
             }
         }
 
@@ -1580,7 +1580,7 @@
             if (val !== "") {
                 for (let i = 0; i < dayData.months.length; i++) {
                     if (i !== colIdx && dayData.months[i] === val) {
-                        alert("เดือน '" + val + "' ถูกเลือกไปแล้วในคอลัมน์อื่น กรุณาเลือกเดือนอื่นครับ");
+                        alert("เดือน '" + val + "' ถูกเลือกไปแล้วในคอลัมน์อื่น กรุณาเลือกเดือนอื่น");
                         renderTable(); 
                         return;
                     }
@@ -1680,7 +1680,7 @@
             let m = isSummaryCol ? "สรุปประจำวัน" : dayData.months[colIdx];
 
             if ((m === undefined || m === "") && !isSummaryCol) {
-                alert("⚠️ กรุณาเลือกหัวเดือนในคอลัมน์นี้ก่อนทำการบันทึกข้อมูลครับ");
+                alert("⚠️ กรุณาเลือกหัวเดือนในคอลัมน์นี้ก่อนบันทึกข้อมูล");
                 if (element) {
                     element.value = '';
                     if (field === 'type') element.classList.remove('type-red');
@@ -2135,10 +2135,10 @@
         function deleteRow(rIdx) {
             let dayData = getCurrentDayData();
             if (dayData.totalRows <= 1) {
-                alert('ต้องเหลือแถวไว้อย่างน้อย 1 แถวครับ');
+                alert('ต้องเหลือแถวไว้อย่างน้อย 1 แถว');
                 return;
             }
-            if (confirm('คุณต้องการลบแถวที่ ' + (rIdx + 1) + ' ใช่หรือไม่?')) {
+            if (confirm('ต้องการลบแถวที่ ' + (rIdx + 1) + ' ใช่หรือไม่?')) {
                 dayData.months.forEach(m => {
                     if (m && m !== "" && dayData.data[m]) {
                         dayData.data[m].splice(rIdx, 1);
@@ -2161,7 +2161,7 @@
         }
 
         function clearCurrentDayData() {
-            if (confirm('คุณต้องการล้างข้อมูลทั้งหมดของวันที่ ' + currentDate + ' ใช่หรือไม่?')) {
+            if (confirm('ต้องการล้างข้อมูลทั้งหมดของวันที่ ' + currentDate + ' ใช่หรือไม่?')) {
                 const keepOnl = db[currentDate] && Array.isArray(db[currentDate].onl) && db[currentDate].onl.length ? db[currentDate].onl : null; // ตั๋วออนไลน์เก็บไว้ (แก้บั๊ค 2 ธ.ค. 69)
                 delete db[currentDate];
                 getCurrentDayData();
@@ -3682,7 +3682,7 @@
                 hpText('hp-redeem', hpGet('calc-redemption-count') + ' ราย / ' + hpGet('calc-redemption') + ' บาท');
                 hpText('hp-balance', hpGet('calc-balance'));
                 hpText('hp-mode', (document.getElementById('balance-mode-badge') || {}).textContent || '');
-                hpText('hp-open', 'ย/ม ' + hpGet('calc-opening-count') + ' ราย / ' + hpGet('calc-opening') + ' บาท');
+                hpText('hp-open', 'ยกมา ' + hpGet('calc-opening-count') + ' ราย / ' + hpGet('calc-opening') + ' บาท');
                 const day = db[currentDate];
                 const recent = [];
                 let newCount = 0;

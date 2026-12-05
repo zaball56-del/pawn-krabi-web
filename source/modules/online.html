@@ -230,7 +230,7 @@
   function refreshGot(){ var dw=$('ol-dw'), d=$('ol-d').value, a=num($('ol-a').value), gw=$('ol-gdw');
     if(dw.style.display==='none'&&d){ gw.style.display=''; $('ol-gd').textContent=dth(d); } else { gw.style.display='none'; if(!d&&dw.style.display==='none'&&$('ol-t').value.trim()&&!lastFill) dw.style.display=''; }
     if(d&&d>today()){ $('ol-gi').textContent='⚠ วันออกตั๋ว '+dth(d)+' เกินวันนี้ — ตรวจวันที่'; return; } if(a>100000){ $('ol-gi').textContent='⚠ ยอด '+f0(a)+' บาท เกิน 100,000 — ตรวจยอดเงิน'; return; }   /* แก้บั๊ค 2 ธ.ค. 69 */
-    var r=(a>0&&d)?window.irInterest(a,d,today()):null; $('ol-gi').textContent=r?('ดอก ณ '+dth(today()).replace(/ \d+$/,'')+' '+f2(r.interest)+' ('+f0(r.months)+' เดือน'+(r.grace?' · ตรงวันหยุด':'')+(r.promo?' · '+r.promo:'')+') · แตะตัวเลขเพื่อแก้'):''; }
+    var r=(a>0&&d)?window.irInterest(a,d,today()):null; $('ol-gi').textContent=r?('ดอก ณ '+dth(today()).replace(/ \d+$/,'')+' '+f2(r.interest)+' ('+f0(r.months)+' เดือน'+(r.grace?' · ตรงวันหยุด':'')+(r.promo?' · '+r.promo:'')+') · กดตัวเลขเพื่อแก้'):''; }
   /* แถบ "กำลังคีย์ให้" + สถานะเลขบัตร + ป้ายปุ่มบันทึก (ใบที่ N) */
   function whoUpd(){ var el=$('ol-id'); if(!el) return; var p=idClean(el.value), st=$('ol-idst'), w=$('ol-who'), sv=$('ol-save'), ok=p.length===13&&idOk(p);
     st.className='idst '+(ok?'ok':(p.length===13?'bad':'n')); st.textContent=ok?'✓ ถูกต้อง':(p.length===13?'เลขไม่ถูกต้อง':(p.length?p.length+'/13 หลัก':''));
@@ -321,7 +321,7 @@
       ord.sort(function(a,b){ return grp[b].length-grp[a].length; });
       var tI=0, nodF=0; F.forEach(function(z){ if(z.st.act&&z.st.r) tI+=z.st.r.interest; if(z.st.act&&!z.o.x.d) nodF++; });   /* นับเฉพาะใบในผลที่เห็น (แก้บั๊ค 2 ธ.ค. 69) */
       h+='<div class="ol-sum"><div>ตั๋ว<b>'+F.length+' ใบ</b></div><div>ลูกค้า<b>'+ord.length+' ราย</b></div><div>ดอก ณ '+esc(dth(pay).replace(/ \d+$/,''))+'<b>'+f2(Math.round(tI*100)/100)+'</b></div></div>'
-        +(nodF&&LF.f!=='nod'?'<button type="button" class="ol-note" id="ol-gonod">⚠ '+nodF+' ใบยังไม่ใส่วันออกตั๋ว (คิดดอกไม่ได้) — แตะเพื่อเติม</button>':'')
+        +(nodF&&LF.f!=='nod'?'<button type="button" class="ol-note" id="ol-gonod">⚠ '+nodF+' ใบยังไม่ใส่วันออกตั๋ว (คิดดอกไม่ได้) — กดเพื่อเติม</button>':'')
         +(qNote?'<div class="ol-h" style="margin-top:8px"><b></b><span>'+esc(qNote)+'</span></div>':'');
       ord.forEach(function(g){ var arr=grp[g], sa=0, si=0, ni=0; arr.forEach(function(z){ if(z.st.act){ sa+=z.o.x.a; if(z.st.r){ si+=z.st.r.interest; ni++; } } });
         /* การ์ดลูกค้าพับไว้ — แตะหัวการ์ดเพื่อดูรายการตั๋ว (ผู้ใช้ขอ 2 ธ.ค. 69) · ค้นหาอยู่ = กางให้เอง */
@@ -445,7 +445,7 @@
     if(!ov){ ov=document.createElement('div'); ov.id='ol-modal'; ov.className='cv-ov no-print'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');
       ov.innerHTML='<div class="cv-pn"><div class="cv-hd"><h2>ตั๋วออนไลน์</h2><button type="button" class="cv-x" aria-label="ปิด">×</button></div><div class="cv-sec">'
         +'<div class="ol-tabs" role="tablist"><button type="button" id="ol-tb-key" class="on">คีย์ตั๋ว</button><button type="button" id="ol-tb-list">รายการ</button><button type="button" id="ol-tb-match">หายอดโอน</button></div>'
-        +'<button type="button" class="ol-rate" id="ol-rate" aria-label="อัตราดอกเบี้ยที่ใช้คิด แตะเพื่อตั้งค่า"></button>'
+        +'<button type="button" class="ol-rate" id="ol-rate" aria-label="อัตราดอกเบี้ยที่ใช้คิด กดเพื่อตั้งค่า"></button>'
         +'<div id="ol-p-key"><div id="ol-who" class="ol-who" style="display:none"></div>'
         +'<button type="button" class="ol-scanb" id="ol-scanb"><span class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M8 8v8M11 8v8M14 8v8M17 8v8"/></svg></span><span><b id="ol-scanl">สแกนบาร์โค้ดตั๋ว</b><small>ได้เลขตั๋ว เล่ม ยอด และวันที่ในครั้งเดียว</small></span></button>'
         +'<div class="ol-or" id="ol-or">หรือพิมพ์เอง</div>'
