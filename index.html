@@ -11027,6 +11027,71 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
 #ct-modal .c-foot{padding:10px 18px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;background:#fff}
 #ct-modal .c-foot button{border:0;border-radius:10px;padding:9px 18px;background:#e2e8f0;cursor:pointer;font:inherit}
 @media(max-width:760px){#ct-modal .c-chips{display:none}#ct-modal .c-note{font-size:11.5px;padding:7px 9px}#ct-modal .c-body{padding:10px 12px;gap:8px}#ct-modal{padding:6px}}
+/* v2 5 ธ.ค. 69: หัวกรมท่า-ทอง · ค้นหาบนสุด · คำอธิบายพับเก็บ · ปุ่มกรองแถวเดียว · มือถือเป็นการ์ด · จัดกลุ่มตามวัน */
+#ct-modal .c-chips{display:none !important}
+#ct-modal .c-box{max-width:1120px;border-radius:20px;background:#F6F4EE}
+#ct-modal .c-head{background:linear-gradient(135deg,#1F3260,#14213D);padding:14px 18px;border-bottom:3px solid #D9B45A}
+#ct-modal .c-head h3{font:800 19px Sarabun,sans-serif;color:#F4E3B0;display:flex;align-items:center;gap:8px}
+#ct-modal .c-head h3 svg{width:22px;height:22px;flex:none}
+#ct-modal .c-head p{font-size:12.5px;color:#C9D2E6;opacity:1}
+#ct-modal .c-x{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);width:40px;height:40px;border-radius:12px}
+#ct-modal .c-body{background:#F6F4EE;padding:14px 18px;gap:10px}
+#ct-modal .c-top,#ct-modal .c-tabs,#ct-modal .c-note,#ct-modal .c-more{flex:none}
+#ct-modal .c-top{display:flex;gap:10px;align-items:center}
+#ct-modal .c-srch{position:relative;flex:1}
+#ct-modal .c-srch svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:#8A93A8}
+#ct-modal .c-srch input[type=text]{height:44px;padding:0 12px 0 38px;border:1.5px solid #D8D2C2;border-radius:12px;font:600 15px Sarabun,sans-serif}
+#ct-modal .c-srch input[type=text]:focus{outline:none;border-color:#1F3260;box-shadow:0 0 0 3px rgba(31,50,96,.12)}
+#ct-modal .c-info{flex:none;height:44px;padding:0 12px;border:1.5px solid #D8D2C2;border-radius:12px;background:#fff;color:#1F3260;font:700 13px Sarabun,sans-serif;display:flex;align-items:center;gap:6px;cursor:pointer}
+#ct-modal .c-info svg{width:18px;height:18px}
+#ct-modal .c-note{display:none;background:#FFF8E6;border:1px solid #EBD9A6;color:#6B5310;border-radius:12px;font-size:12.5px;line-height:1.6;padding:10px 12px}
+#ct-modal.note-on .c-note{display:block}
+#ct-modal .c-tabs{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:2px;scrollbar-width:none}
+#ct-modal .c-tabs::-webkit-scrollbar{display:none}
+#ct-modal .c-tab{flex:none;display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:1.5px solid #E2DCCB;background:#fff;border-radius:999px;font:700 13.5px Sarabun,sans-serif;color:#14213D}
+#ct-modal .c-tab i{width:8px;height:8px;border-radius:50%;background:var(--c,#94a3b8)}
+#ct-modal .c-tab b{font-weight:800;color:#6B7280;font-variant-numeric:tabular-nums}
+#ct-modal .c-tab.z{opacity:.45}
+#ct-modal .c-tab.on{background:#14213D;border-color:#14213D;color:#fff}
+#ct-modal .c-tab.on b{color:#F4E3B0}
+#ct-modal .c-tw{border:1px solid #E2DCCB;border-radius:14px;max-height:none;flex:1;min-height:0}
+#ct-modal th{background:#F1EDE2;color:#5B6478;font:700 12.5px Sarabun,sans-serif;padding:9px 10px;border-bottom:1px solid #E2DCCB}
+#ct-modal td{padding:8px 10px;border-top:1px solid #F1EDE2;font-size:13.5px;color:#14213D;font-variant-numeric:tabular-nums}
+#ct-modal tbody tr:hover td{background:#FBF8F0}
+#ct-modal td.tk b{font-weight:800}#ct-modal td.tk small{color:#8A93A8;margin-left:4px}
+#ct-modal td.nt{color:#6B7280;font-size:12.5px;white-space:normal;min-width:180px}
+#ct-modal td .ar{color:#B5A06A;margin:0 4px}
+#ct-modal tr.gd td{background:#F6F4EE;color:#6B5310;font:800 12.5px Sarabun,sans-serif;padding:6px 10px;position:sticky;top:34px}
+#ct-modal .bd{border-radius:8px;padding:3px 9px;font-size:12px}
+#ct-modal .c-more{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:#6B7280}
+#ct-modal .c-more button{border:1.5px solid #D8D2C2;background:#fff;border-radius:10px;padding:7px 14px;font:700 13px Sarabun,sans-serif;color:#1F3260;cursor:pointer}
+#ct-modal .c-foot{background:#fff;border-top:1px solid #E2DCCB}
+#ct-modal .c-foot button{background:#14213D;color:#fff;font-weight:700;padding:10px 26px;border-radius:12px}
+#ct-modal .c-cards{display:none}
+@media (max-width:640px){
+ #ct-modal{padding:0;align-items:stretch}
+ #ct-modal .c-box{max-height:none;height:100%;border-radius:0}
+ #ct-modal .c-head{padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top))}
+ #ct-modal .c-head h3{font-size:18px}
+ #ct-modal .c-body{padding:10px 12px;gap:8px;flex:1;min-height:0}
+ #ct-modal .c-info span{display:none}
+ #ct-modal .c-info{width:44px;justify-content:center;padding:0}
+ #ct-modal .c-tw{display:none}
+ #ct-modal .c-cards{display:flex;flex-direction:column;gap:8px;overflow:auto;flex:1;min-height:0;margin:0 -12px;padding:0 12px 8px}
+ #ct-modal .cd-h{position:sticky;top:0;z-index:1;background:#F6F4EE;padding:6px 2px 2px;display:flex;justify-content:space-between;font:800 13px Sarabun,sans-serif;color:#6B5310}
+ #ct-modal .cd-h span{color:#8A93A8;font-weight:600}
+ #ct-modal .cd{background:#fff;border:1px solid #E7E1D0;border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;box-shadow:0 1px 2px rgba(20,33,61,.04)}
+ #ct-modal .cd .tk{font:800 17px Sarabun,sans-serif;color:#14213D;display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+ #ct-modal .cd .tk small{font:600 12.5px Sarabun,sans-serif;color:#8A93A8}
+ #ct-modal .cd .am{font:800 16px Sarabun,sans-serif;color:#14213D;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+ #ct-modal .cd .sub{grid-column:1/-1;display:flex;align-items:center;gap:6px;font-size:13px;color:#4B5563;flex-wrap:wrap}
+ #ct-modal .cd .sub .ar{color:#B5A06A;font-weight:800;margin:0 2px}
+ #ct-modal .cd .sub .gap{width:6px}
+ #ct-modal .cd .sub b{color:#14213D}
+ #ct-modal .cd .nt{grid-column:1/-1;font-size:12px;color:#8A93A8;border-top:1px dashed #EEE8D8;padding-top:5px;margin-top:2px}
+ #ct-modal .c-more{flex-direction:column;align-items:stretch;text-align:center}
+ #ct-modal .c-foot{display:none}
+}
 </style>
 <div id="ct-modal" class="no-print" role="dialog" aria-modal="true" aria-label="ทะเบียนทรัพย์รับจำนำ">
  <div class="c-box">
@@ -11035,13 +11100,66 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
    <div id="ct-chips" class="c-chips"></div>
    <div class="c-note">ตั๋วที่คีย์เองในรักษาของและตารางเขียนตั๋วขึ้นเป็น "คีย์เอง" จนกว่า สธ.3/สธ.2 จะยืนยัน · ยอดไม่ตรง สธ.3 ขึ้น "ยอดไม่ตรง" · สธ.3 ชนะเสมอเวลาดึงยอด · "ไถ่ถอน" ตัดสินจาก: มีใน สธ.3 แต่ไม่มีใน สธ.2 ของวันเดียวกัน และบัญชีลงประเภท ถ · ระบบไม่แก้บัญชีให้เอง</div>
    <div id="ct-tabs" class="c-tabs"></div>
-   <input id="ct-q" type="text" placeholder="ค้นหาเลขตั๋ว / เล่ม" oninput="centralRender()">
+   <input id="ct-q" type="text" placeholder="ค้นหาเลขตั๋ว / เล่ม" oninput="ctLimReset()">
    <div class="c-tw"><table><thead><tr><th>สถานะ</th><th>วันที่ (ตามรายงาน)</th><th>ตั๋วเดิม</th><th>เล่มเดิม</th><th class="r">ยอดเดิม</th><th>ตั๋วใหม่ / เล่ม</th><th class="r">ยอดใหม่</th><th>หมายเหตุ</th></tr></thead><tbody id="ct-tb"></tbody></table></div>
    <div id="ct-more" style="font-size:12px;color:#64748b"></div>
   </div>
   <div class="c-foot"><button type="button" onclick="centralClose()">ปิด</button></div>
  </div>
 </div>
+<script id="ct-v2">
+(function(){
+  var AB=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  var DN=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+  var LBL={renew:['renew','ต่อตั๋ว','#2563EB'],new:['new','จำนำใหม่','#16A34A'],out:['out','ไถ่ถอน','#7C3AED'],chk:['chk','ตรวจ','#DC2626'],wait:['wait','รอ สธ.2','#94A3B8'],manual:['manual','คีย์เอง','#D97706'],diff:['diff','ยอดไม่ตรง','#DC2626'],raw:['raw','ข้อมูลดิบ','#4F46E5']};
+  function $(i){return document.getElementById(i)}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function fmt(n){return n===''||n==null?'':Number(n).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2})}
+  function dLabel(k){ var p=String(k).split('-'); if(p.length<3) return k; var d=new Date(+p[0],+p[1]-1,+p[2],12); return 'วัน'+DN[d.getDay()]+' '+(+p[2])+' '+AB[+p[1]-1]+' '+(+p[0]+543); }
+  var SV=function(p){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'};
+  window.__ctSetup=function(){
+    var m=$('ct-modal'); if(!m||m.__v2) return; m.__v2=1;
+    var h3=m.querySelector('.c-head h3'); h3.innerHTML=SV('<path d="M4 4h12l4 4v12H4z"/><path d="M8 10h8M8 14h8M8 18h5"/>')+'ทะเบียนทรัพย์รับจำนำ';
+    m.querySelector('.c-head p').textContent='รวม สธ.3 + สธ.2 + ตั๋วที่คีย์เอง · อ่านอย่างเดียว';
+    var q=$('ct-q'), body=m.querySelector('.c-body'), note=m.querySelector('.c-note');
+    var top=document.createElement('div'); top.className='c-top';
+    top.innerHTML='<label class="c-srch">'+SV('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>')+'</label><button type="button" class="c-info" aria-expanded="false">'+SV('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>')+'<span>วิธีนับสถานะ</span></button>';
+    body.insertBefore(top,body.firstChild); top.querySelector('.c-srch').appendChild(q);
+    q.placeholder='ค้นหาเลขตั๋ว หรือ เล่ม'; q.setAttribute('inputmode','search');
+    top.querySelector('.c-info').onclick=function(){ var on=m.classList.toggle('note-on'); this.setAttribute('aria-expanded',on?'true':'false'); };
+    body.insertBefore(note,top.nextSibling);
+    var cards=document.createElement('div'); cards.id='ct-cards'; cards.className='c-cards'; m.querySelector('.c-tw').after(cards);
+    var more=$('ct-more'); more.className='c-more';
+    var tr=m.querySelector('thead tr'); if(tr) tr.innerHTML='<th>สถานะ</th><th>ตั๋วเดิม</th><th>เล่มเดิม</th><th class="r">ยอดเดิม</th><th>ตั๋วใหม่ / เล่ม</th><th class="r">ยอดใหม่</th><th>หมายเหตุ</th>';
+  };
+  window.__ctPaint=function(rows,filter,limit){
+    var cnt={}; Object.keys(LBL).forEach(function(k){cnt[k]=0}); rows.forEach(function(r){cnt[r.kind]=(cnt[r.kind]||0)+1});
+    var tabs=[['all','ทั้งหมด',rows.length,'#14213D']].concat(Object.keys(LBL).map(function(k){return [k,LBL[k][1],cnt[k],LBL[k][2]]}));
+    $('ct-tabs').innerHTML=tabs.map(function(t){return '<button type="button" class="c-tab'+(filter===t[0]?' on':'')+(t[2]?'':' z')+'" style="--c:'+t[3]+'" onclick="centralFilter(\''+t[0]+'\')">'+(t[0]==='all'?'':'<i></i>')+t[1]+' <b>'+t[2].toLocaleString()+'</b></button>'}).join('');
+    var q=($('ct-q').value||'').trim().toLowerCase();
+    var list=rows.filter(function(r){ if(filter!=='all'&&r.kind!==filter) return false; return !q||(r.oldT+' '+r.oldB+' '+r.nT+' '+r.nB).toLowerCase().indexOf(q)>-1; });
+    var show=list.slice(0,limit), tb='', cd='', last=null, perDay={};
+    list.forEach(function(r){ perDay[r.date]=(perDay[r.date]||0)+1; });
+    show.forEach(function(r){
+      var L=LBL[r.kind]||['wait',r.kind,'#94a3b8'];
+      var old=r.oldT?'<b>'+esc((r.type&&r.kind==='renew'?r.type+' ':'')+r.oldT)+'</b>'+(r.oldM?'<small>'+AB[r.oldM-1]+'</small>':''):'';
+      var nw=r.nT?'<b>'+esc(r.nT)+'</b>'+(r.nB?' <small>เล่ม '+esc(r.nB)+'</small>':''):'';
+      if(r.date!==last){ last=r.date; tb+='<tr class="gd"><td colspan="7">'+dLabel(r.date)+' · '+perDay[r.date]+' รายการ</td></tr>'; cd+='<div class="cd-h">'+dLabel(r.date)+'<span>'+perDay[r.date]+' รายการ</span></div>'; }
+      tb+='<tr><td><span class="bd '+L[0]+'">'+L[1]+'</span></td><td class="tk">'+(old||'-')+'</td><td>'+esc(r.oldB)+'</td><td class="r">'+fmt(r.oldA)+'</td><td class="tk">'+(nw||'-')+'</td><td class="r">'+fmt(r.nA)+'</td><td class="nt">'+esc(r.note)+'</td></tr>';
+      var main=old||nw, amt=r.nA!==''&&r.nA!=null?r.nA:r.oldA;
+      var sub='';
+      if(r.oldB) sub+='เล่ม <b>'+esc(r.oldB)+'</b>';
+      if(r.oldT&&r.nT) sub+=' <span class="ar">→</span> ตั๋วใหม่ '+nw;
+      if(r.oldT&&r.nT&&r.oldA!==''&&r.oldA!=null&&Number(r.oldA)!==Number(r.nA)) sub+='<span class="gap"></span><span>(ยอดเดิม '+fmt(r.oldA)+')</span>';
+      var note=r.note&&r.note!==L[1]?r.note:'';
+      cd+='<div class="cd"><div class="tk"><span class="bd '+L[0]+'">'+L[1]+'</span>'+(main||'-')+'</div><div class="am">'+fmt(amt)+'</div>'+(sub?'<div class="sub">'+sub+'</div>':'')+(note?'<div class="nt">'+esc(note)+'</div>':'')+'</div>';
+    });
+    if(!show.length){ var e=q?'ไม่พบ "'+esc(q)+'" — ลองพิมพ์แค่เลขตั๋ว':'ยังไม่มีรายการในหมวดนี้'; tb='<tr><td colspan="7" style="text-align:center;color:#8A93A8;padding:28px">'+e+'</td></tr>'; cd='<div style="text-align:center;color:#8A93A8;padding:28px 10px">'+e+'</div>'; }
+    $('ct-tb').innerHTML=tb; $('ct-cards').innerHTML=cd;
+    $('ct-more').innerHTML='<span>แสดง '+show.length.toLocaleString()+' จาก '+list.length.toLocaleString()+' รายการ</span>'+(list.length>show.length?'<button type="button" onclick="centralMore()">แสดงเพิ่มอีก 300</button>':'');
+  };
+})();
+</script>
 <script id="ct-js">
 (function(){
   var TH=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
@@ -11159,18 +11277,11 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
     return out;
   };
   var LBL={renew:['renew','ต่อตั๋ว'],new:['new','จำนำใหม่'],out:['out','ไถ่ถอน'],chk:['chk','ตรวจ'],wait:['wait','รอ สธ.2'],manual:['manual','คีย์เอง'],diff:['diff','ยอดไม่ตรง'],raw:['raw','ข้อมูลดิบ']};
-  window.centralRender=function(){
-    var rows=ST.rows, cnt={renew:0,new:0,out:0,chk:0,wait:0,manual:0,diff:0,raw:0}; rows.forEach(function(r){cnt[r.kind]++});
-    $('ct-chips').innerHTML=[['ทั้งหมด',rows.length],['ต่อตั๋ว',cnt.renew],['จำนำใหม่',cnt.new],['ไถ่ถอน',cnt.out],['ต้องตรวจ',cnt.chk],['รอ สธ.2',cnt.wait],['คีย์เอง ยังไม่ยืนยัน',cnt.manual],['ยอดไม่ตรง สธ.3',cnt.diff],['ข้อมูลดิบ (ยังอยู่)',cnt.raw]].map(function(c){return '<div class="c-chip"><small>'+c[0]+'</small><b>'+c[1].toLocaleString('th-TH')+'</b></div>'}).join('');
-    var tabs=[['all','ทั้งหมด',rows.length]].concat(Object.keys(LBL).map(function(k){return [k,LBL[k][1],cnt[k]]}));
-    $('ct-tabs').innerHTML=tabs.map(function(t){return '<button type="button" class="c-tab'+(ST.filter===t[0]?' on':'')+'" onclick="centralFilter(\''+t[0]+'\')">'+t[1]+' ('+t[2]+')</button>'}).join('');
-    var q=($('ct-q').value||'').trim().toLowerCase();
-    var list=rows.filter(function(r){ if(ST.filter!=='all'&&r.kind!==ST.filter) return false; return !q||(r.oldT+' '+r.oldB+' '+r.nT+' '+r.nB).toLowerCase().indexOf(q)>-1; });
-    $('ct-tb').innerHTML=list.slice(0,300).map(function(r){ return '<tr><td><span class="bd '+LBL[r.kind][0]+'">'+LBL[r.kind][1]+'</span></td><td>'+esc(r.date)+'</td><td>'+(r.oldT?esc((r.type&&r.kind==='renew'?r.type+' ':'')+r.oldT)+(r.oldM?' <small style="color:#94a3b8">'+AB[r.oldM-1]+'</small>':''):'-')+'</td><td>'+esc(r.oldB)+'</td><td class="r">'+fmt(r.oldA)+'</td><td>'+(r.nT?esc(r.nT)+' / '+esc(r.nB):'')+'</td><td class="r">'+fmt(r.nA)+'</td><td style="white-space:normal;color:#64748b">'+esc(r.note)+'</td></tr>'; }).join('')||'<tr><td colspan="8" style="text-align:center;padding:18px;color:#94a3b8">ยังไม่มีข้อมูล สธ.3 / สธ.2 ที่นำเข้า</td></tr>';
-    $('ct-more').textContent=list.length>300?'แสดง 300 จาก '+list.length+' รายการ (ค้นหาเพื่อกรอง)':'แสดง '+list.length+' รายการ';
-  };
-  window.centralFilter=function(f){ST.filter=f;centralRender()};
-  window.centralOpen=function(){ ST.rows=centralBuild().concat(window.centralManual()).concat(typeof window.rawCentralRows==='function'?window.rawCentralRows():[]).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0}); ST.filter='all'; $('ct-q').value=''; $('ct-modal').classList.add('on'); centralRender(); };
+  window.centralRender=function(){ __ctSetup(); __ctPaint(ST.rows,ST.filter,ST.lim||300); };
+  window.centralFilter=function(f){ST.filter=f;ST.lim=300;centralRender()};
+  window.centralMore=function(){ST.lim=(ST.lim||300)+300;centralRender()};
+  window.centralOpen=function(){ ST.rows=centralBuild().concat(window.centralManual()).concat(typeof window.rawCentralRows==='function'?window.rawCentralRows():[]).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0}); ST.filter='all'; ST.lim=300; $('ct-q').value=''; $('ct-modal').classList.add('on'); centralRender(); };
+  window.ctLimReset=function(){ST.lim=300;centralRender()};
   window.centralClose=function(){ $('ct-modal').classList.remove('on') };
 })();
 </script>
@@ -13566,10 +13677,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน 8fe59ab50615 และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน 875436f81354 และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='8fe59ab50615'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='875436f81354'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;

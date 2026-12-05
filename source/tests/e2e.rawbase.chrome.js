@@ -48,8 +48,8 @@ let fail=0; const ok=(c,m)=>{ if(!c){fail++;console.log('FAIL',m);} else console
   ok(sum0===sum1,'11 สรุปประจำวันทุกวันไม่เปลี่ยนหลังนำเข้า');
   // 12 ทะเบียน
   await pg.evaluate(()=>{ rawClose(); centralOpen(); centralFilter('raw'); }); await sleep(300);
-  const ct=await pg.evaluate(()=>({n:document.querySelectorAll('#ct-tb tr').length,tab:[...document.querySelectorAll('#ct-tabs button')].map(b=>b.textContent).find(t=>/ข้อมูลดิบ/.test(t))}));
-  ok(ct.n===3&&/\(3\)/.test(ct.tab||''),'12 ทะเบียน: แท็บข้อมูลดิบ 3 ใบ (เฉพาะที่ยังอยู่) · '+JSON.stringify(ct));
+  const ct=await pg.evaluate(()=>({n:document.querySelectorAll('#ct-tb tr:not(.gd)').length,tab:[...document.querySelectorAll('#ct-tabs button')].map(b=>b.textContent).find(t=>/ข้อมูลดิบ/.test(t))}));
+  ok(ct.n===3&&/\b3\b/.test(ct.tab||''),'12 ทะเบียน: แท็บข้อมูลดิบ 3 ใบ (เฉพาะที่ยังอยู่) · '+JSON.stringify(ct));
   // 13 หน้าค้นหา
   await pg.evaluate(()=>{ centralClose(); openGlobalSearch(); document.getElementById('global-search-input').value='9101'; executeGlobalSearch(); }); await sleep(800);
   const gs=await pg.evaluate(()=>(document.getElementById('gs-raw')||{innerText:''}).innerText.replace(/\s+/g,' '));
