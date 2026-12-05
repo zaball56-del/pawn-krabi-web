@@ -11,13 +11,13 @@
     window.uiPrompt=function(msg,def,type){
         return new Promise(function(res){
             var l=document.createElement('div'); l.style.cssText='position:fixed;inset:0;z-index:2147483001;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(11,34,68,.55);font-family:Sarabun,sans-serif';
-            var b=document.createElement('div'); b.style.cssText='width:100%;max-width:420px;background:#fff;color:#14213D;border-radius:18px;padding:22px;box-shadow:0 30px 70px -24px rgba(11,34,68,.6)';
+            var b=document.createElement('div'); b.style.cssText='width:100%;max-width:420px;background:#F6F4EE;border-top:5px solid #D9B45A;color:#14213D;border-radius:18px;padding:22px;box-shadow:0 30px 70px -24px rgba(11,34,68,.6)';
             var p=document.createElement('div'); p.style.cssText='white-space:pre-line;font-size:15px;line-height:1.6;margin-bottom:12px'; p.textContent=msg;
             var i=document.createElement('input'); i.type=type||'text'; i.value=def||''; i.style.cssText='width:100%;box-sizing:border-box;height:44px;border:1.5px solid #CBD5E4;border-radius:10px;padding:0 12px;font:500 16px Sarabun,sans-serif;margin-bottom:14px';
             var r=document.createElement('div'); r.style.cssText='display:flex;gap:8px;justify-content:flex-end';
             function done(v){ document.body.removeChild(l); res(v); }
             var c=document.createElement('button'); c.type='button'; c.textContent='ยกเลิก'; c.style.cssText='border:1px solid #CBD5E4;background:#fff;color:#14213D;border-radius:10px;padding:10px 18px;font:600 14px Sarabun,sans-serif;cursor:pointer'; c.onclick=function(){done(null);};
-            var o=document.createElement('button'); o.type='button'; o.textContent='ตกลง'; o.style.cssText='border:0;background:#1D4ED8;color:#fff;border-radius:10px;padding:10px 20px;font:700 14px Sarabun,sans-serif;cursor:pointer'; o.onclick=function(){done(i.value);};
+            var o=document.createElement('button'); o.type='button'; o.textContent='ตกลง'; o.style.cssText='border:0;background:#14213D;color:#fff;border-radius:10px;padding:10px 20px;font:700 14px Sarabun,sans-serif;cursor:pointer'; o.onclick=function(){done(i.value);};
             i.addEventListener('keydown',function(e){ if(e.key==='Enter'){e.preventDefault();done(i.value);} if(e.key==='Escape'){e.preventDefault();done(null);} });
             r.appendChild(c); r.appendChild(o); b.appendChild(p); b.appendChild(i); b.appendChild(r); l.appendChild(b); document.body.appendChild(l); setTimeout(function(){i.focus();i.select();},30);
         });
