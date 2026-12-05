@@ -555,35 +555,7 @@
         body.app-shell:not(.page-home) #toast{background:rgba(15,22,48,.95)}
         body.app-shell:not(.page-home) #ledger-page > section.no-print .bg-emerald-100\/70,body.app-shell:not(.page-home) #balance-mode-badge{background:rgba(45,212,191,.20) !important;color:#99f6e4 !important;border-color:rgba(45,212,191,.45) !important}
         body.app-shell:not(.page-home) #doc-date{background:rgba(255,255,255,.12) !important;color:#fff !important;border-color:rgba(255,255,255,.32) !important;color-scheme:dark}
-        /* หน้าต่างป๊อปอัป: ดำกระจกแบบ Aurora */
-        #mr-box,#cl-box,.mx-box{background:rgba(14,20,44,.97) !important;color:#e8ecf8 !important;border:1px solid rgba(255,255,255,.16);box-shadow:0 30px 80px -20px rgba(0,0,0,.7),0 0 0 1px rgba(129,140,248,.18)}
-        #mr-modal,#cl-modal,.mx-modal{background:rgba(5,8,20,.68) !important}
-        #mr-head,#cl-head,.mx-head{background:linear-gradient(135deg,#4338ca,#0f766e) !important}
-        #mr-ctl,.mx-ctl{background:rgba(255,255,255,.06) !important;border-bottom:1px solid rgba(255,255,255,.12) !important}
-        #mr-ctl label,.mx-ctl label{color:#aab4d4 !important}
-        #mr-ctl select,.mx-ctl select,.mx-ctl input,.cl-in input,.cl-add input,#cl-box select{background:rgba(255,255,255,.09) !important;border:1.5px solid rgba(255,255,255,.22) !important;color:#fff !important}
-        #mr-ctl select option,.mx-ctl select option,#cl-box select option{background:#101630;color:#e8ecf8}
-        #mr-body h3,.cl-sec h3,.mx-body h3{color:#fff !important}
-        #mr-body .s,.mx-note,.cl-note,.ck-i small,#cl-head small,.mx-head small{color:#aab4d4 !important}
-        .mr-t th,.mr-t td,.mx-t th,.mx-t td,.cl-tb td,.cl-tb th{border-color:rgba(255,255,255,.13) !important;color:#e8ecf8}
-        .mr-t th,.mx-t th,.cl-tb th{background:rgba(129,140,248,.20) !important;color:#d4dbff !important}
-        .mr-t tr:last-child td{background:rgba(45,212,191,.10) !important}
-        .cl-sec{border-bottom:1px solid rgba(255,255,255,.1) !important}
-        .cl-line{border-bottom:1px dashed rgba(255,255,255,.16) !important;color:#e8ecf8}
-        .cl-ok{color:#5eead4 !important}.cl-bad{color:#fca5a5 !important}
-        .cl-sm,.ck-go,.ck-clr{background:rgba(255,255,255,.08) !important;border:1px solid rgba(255,255,255,.28) !important;color:#e8ecf8 !important;border-radius:16px !important}
-        .ck-i{border-color:rgba(255,255,255,.14) !important;background:rgba(255,255,255,.05);color:#e8ecf8}
-        .ck-i.bad{border-color:#f87171 !important;background:rgba(248,113,113,.13) !important}
-        .ck-i.warn{border-color:#fbbf24 !important;background:rgba(251,191,36,.12) !important}
-        .ck-tag.bad{background:#fca5a5 !important;color:#7f1d1d !important}.ck-tag.warn{background:#fde68a !important;color:#78350f !important}
-        #mr-box b,#cl-box b,.mx-box b{color:inherit}
-        #mr-box button:not(#mr-head button),.mx-box button:not(.mx-head button),#cl-box button:not(#cl-head button){border-radius:20px !important}
-        #mr-ctl button,.mx-ctl button{background:rgba(255,255,255,.09) !important;color:#e8ecf8 !important;border:1px solid rgba(255,255,255,.28) !important}
-        #mr-ctl button:last-of-type,.mx-ctl button:last-child[style*="1D4ED8"],#cl-box button[style*="1D4ED8"],#cl-box button.cl-pri,.mx-ctl button.pri{background:linear-gradient(135deg,#4338ca,#0f766e) !important;color:#fff !important;border:0 !important}
-        #cl-box button[style*="1D4ED8"],.mx-box button[style*="1D4ED8"]{background:linear-gradient(135deg,#4338ca,#0f766e) !important}
-        #mr-box [style*="047857"],#cl-box [style*="047857"],.mx-box [style*="047857"],.mx-box [style*="065F46"]{color:#5eead4 !important}
-        #mr-box [style*="B91C1C"],#cl-box [style*="B91C1C"],.mx-box [style*="B91C1C"]{color:#fca5a5 !important}
-        .mx-box [style*="color:#5B6678"],.mx-box [style*="color:#3B4660"],#cl-box [style*="color:#5B6678"]{color:#aab4d4 !important}
+        /* หน้าต่างป๊อปอัป (สรุปรายเดือน/ปิดยอดวัน/ตรวจ/ประวัติ/จุดกู้คืน): เดิมเป็นธีมมืด Aurora — 5 ธ.ค. 69 เอาออก ใช้ธีมเดียวกับหน้าสแกนใน modules/popuptheme.html */
         html.theme-dark #mr-box,html.theme-dark #cl-box,html.theme-dark .mx-box{filter:invert(1) hue-rotate(180deg)}
         html.theme-dark #mr-head,html.theme-dark #cl-head,html.theme-dark .mx-head{filter:none}
         }
@@ -5888,7 +5860,7 @@ html body.app-shell:not(.page-home) header > div > div:nth-child(1){margin-right
         function close(v){ l.style.display='none'; l.innerHTML=''; document.removeEventListener('keydown',onKey,true); if(done) done(v); }
         function onKey(e){ if(e.key==='Escape'){ e.stopPropagation(); close(false); } }
         if(withCancel){ var c=document.createElement('button'); c.type='button'; c.textContent=labels.cancel||'ยกเลิก'; c.style.cssText='border:1px solid #CBD5E4;background:#fff;color:#14213D;border-radius:10px;padding:10px 18px;font:600 14px Sarabun,sans-serif;cursor:pointer'; c.onclick=function(){close(false);}; row.appendChild(c); }
-        var ok=document.createElement('button'); ok.type='button'; ok.textContent=labels.ok||(withCancel?'ยืนยัน':'ตกลง'); ok.style.cssText='border:0;background:#1D4ED8;color:#fff;border-radius:10px;padding:10px 20px;font:700 14px Sarabun,sans-serif;cursor:pointer'; ok.onclick=function(){close(true);}; row.appendChild(ok);
+        var ok=document.createElement('button'); ok.type='button'; ok.textContent=labels.ok||(withCancel?'ยืนยัน':'ตกลง'); ok.style.cssText='border:0;background:#14213D;color:#fff;border-radius:10px;padding:10px 20px;font:700 14px Sarabun,sans-serif;cursor:pointer'; ok.onclick=function(){close(true);}; row.appendChild(ok);
         box.appendChild(row); l.appendChild(box); l.style.display='flex'; document.addEventListener('keydown',onKey,true); setTimeout(function(){ ok.focus(); },30);
     }
     window.uiConfirm=function(msg,labels){ return new Promise(function(res){ show(msg,true,res,labels); }); };
@@ -5901,7 +5873,7 @@ html body.app-shell:not(.page-home) header > div > div:nth-child(1){margin-right
         function onKey(e){ if(e.key==='Escape'){ e.stopPropagation(); close(null); } }
         var first=null;
         (opts||[]).forEach(function(o){ var b=document.createElement('button'); b.type='button';
-            var bg=o.kind==='pri'?'#1D4ED8':o.kind==='danger'?'#fff':'#F1F5F9', fg=o.kind==='pri'?'#fff':o.kind==='danger'?'#B42318':'#14213D', bd=o.kind==='danger'?'1px solid #F3B4AE':'0';
+            var bg=o.kind==='pri'?'#14213D':o.kind==='danger'?'#fff':'#F1F5F9', fg=o.kind==='pri'?'#fff':o.kind==='danger'?'#B42318':'#14213D', bd=o.kind==='danger'?'1px solid #F3B4AE':'0';
             b.style.cssText='display:block;width:100%;text-align:left;margin:0 0 8px;border:'+bd+';background:'+bg+';color:'+fg+';border-radius:12px;padding:11px 14px;font:700 14.5px Sarabun,sans-serif;cursor:pointer';
             b.textContent=o.label; if(o.note){ var n=document.createElement('div'); n.style.cssText='font-weight:400;font-size:12.5px;opacity:.85;margin-top:2px'; n.textContent=o.note; b.appendChild(n); }
             b.onclick=function(){ close(o.v); }; box.appendChild(b); if(!first) first=b; });
@@ -5957,13 +5929,13 @@ html body.app-shell:not(.page-home) header > div > div:nth-child(1){margin-right
     window.uiPrompt=function(msg,def,type){
         return new Promise(function(res){
             var l=document.createElement('div'); l.style.cssText='position:fixed;inset:0;z-index:2147483001;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(11,34,68,.55);font-family:Sarabun,sans-serif';
-            var b=document.createElement('div'); b.style.cssText='width:100%;max-width:420px;background:#fff;color:#14213D;border-radius:18px;padding:22px;box-shadow:0 30px 70px -24px rgba(11,34,68,.6)';
+            var b=document.createElement('div'); b.style.cssText='width:100%;max-width:420px;background:#F6F4EE;border-top:5px solid #D9B45A;color:#14213D;border-radius:18px;padding:22px;box-shadow:0 30px 70px -24px rgba(11,34,68,.6)';
             var p=document.createElement('div'); p.style.cssText='white-space:pre-line;font-size:15px;line-height:1.6;margin-bottom:12px'; p.textContent=msg;
             var i=document.createElement('input'); i.type=type||'text'; i.value=def||''; i.style.cssText='width:100%;box-sizing:border-box;height:44px;border:1.5px solid #CBD5E4;border-radius:10px;padding:0 12px;font:500 16px Sarabun,sans-serif;margin-bottom:14px';
             var r=document.createElement('div'); r.style.cssText='display:flex;gap:8px;justify-content:flex-end';
             function done(v){ document.body.removeChild(l); res(v); }
             var c=document.createElement('button'); c.type='button'; c.textContent='ยกเลิก'; c.style.cssText='border:1px solid #CBD5E4;background:#fff;color:#14213D;border-radius:10px;padding:10px 18px;font:600 14px Sarabun,sans-serif;cursor:pointer'; c.onclick=function(){done(null);};
-            var o=document.createElement('button'); o.type='button'; o.textContent='ตกลง'; o.style.cssText='border:0;background:#1D4ED8;color:#fff;border-radius:10px;padding:10px 20px;font:700 14px Sarabun,sans-serif;cursor:pointer'; o.onclick=function(){done(i.value);};
+            var o=document.createElement('button'); o.type='button'; o.textContent='ตกลง'; o.style.cssText='border:0;background:#14213D;color:#fff;border-radius:10px;padding:10px 20px;font:700 14px Sarabun,sans-serif;cursor:pointer'; o.onclick=function(){done(i.value);};
             i.addEventListener('keydown',function(e){ if(e.key==='Enter'){e.preventDefault();done(i.value);} if(e.key==='Escape'){e.preventDefault();done(null);} });
             r.appendChild(c); r.appendChild(o); b.appendChild(p); b.appendChild(i); b.appendChild(r); l.appendChild(b); document.body.appendChild(l); setTimeout(function(){i.focus();i.select();},30);
         });
@@ -13678,10 +13650,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน 5114497cee5b และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน b91d41a45b8a และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='5114497cee5b'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='b91d41a45b8a'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
@@ -15773,6 +15745,47 @@ html body .cl-add:not(#_x){grid-template-columns:1fr !important}
   var oc=window.centralOpen; if(typeof oc==='function') window.centralOpen=function(){ var r=oc.apply(this,arguments); try{addBtn()}catch(e){} return r; };
 })();
 </script>
+
+<style id="popuptheme-css">
+@media screen{
+/* ป๊อปอัพทุกอันใช้ธีมเดียวกับหน้าสแกน: หัวกรมท่า ขอบทอง · พื้นครีม · ปุ่มหลักกรมท่า (เฉพาะป๊อปอัพ ไม่แตะหน้าตาราง) */
+:root{--pt-n1:#1F3260;--pt-n2:#14213D;--pt-gold:#D9B45A;--pt-gt:#F4E3B0;--pt-cream:#F6F4EE;--pt-line:#E2DCCB}
+/* กล่อง */
+html body :is(#ol-modal .cv-pn,#ir-modal .cv-pn,#hd-modal .h-box,#custody-modal .cu-card,#rb-modal .rb-box,#sor2-modal .s2-box,#st-modal .s-box,#mr-box,#cl-box,.mx-modal .mx-box,#pdf-import-modal>div,#pdf-compare-modal>div,#cc-modal .cc-box,#prune-modal>div,#scantest-modal>div,#print-preview-modal>div):not(#_x):not(#_y){background:var(--pt-cream) !important;color:var(--pt-n2) !important;border:0 !important}
+/* หัว */
+html body :is(#ol-modal .cv-hd,#ir-modal .cv-hd,#hd-modal .h-head,#custody-modal .cu-head,#rb-modal .rb-hd,#sor2-modal .s2-head,#st-modal .s-head,#mr-head,#cl-head,.mx-modal .mx-head,#pdf-import-modal>div>div:first-child,#pdf-compare-modal>div>div:first-child,#scantest-modal>div>div:first-child):not(#_x):not(#_y){background:linear-gradient(135deg,var(--pt-n1),var(--pt-n2)) !important;border-bottom:3px solid var(--pt-gold) !important;color:#fff !important}
+html body :is(#ol-modal .cv-hd,#ir-modal .cv-hd,#hd-modal .h-head,#custody-modal .cu-head,#rb-modal .rb-hd,#sor2-modal .s2-head,#st-modal .s-head,#mr-head,#cl-head,.mx-modal .mx-head,#pdf-import-modal>div>div:first-child,#pdf-compare-modal>div>div:first-child,#scantest-modal>div>div:first-child) :is(h2,h3,b,strong):not(#_x):not(#_y){color:var(--pt-gt) !important}
+html body :is(#ol-modal .cv-hd,#ir-modal .cv-hd,#hd-modal .h-head,#custody-modal .cu-head,#rb-modal .rb-hd,#sor2-modal .s2-head,#st-modal .s-head,#mr-head,#cl-head,.mx-modal .mx-head,#pdf-import-modal>div>div:first-child,#pdf-compare-modal>div>div:first-child,#scantest-modal>div>div:first-child) :is(p,small,span:not(.fa-solid)):not(#_x):not(#_y){color:#C9D2E6 !important}
+/* ปุ่มปิด (×) */
+html body :is(#ol-modal .cv-x,#ir-modal .cv-x,#hd-modal .h-x,#custody-modal .cu-x,#rb-modal .rb-hd button,#sor2-modal .s2-x,#st-modal .s-x,#mr-x,#cl-x,.mx-modal .mx-head button,#pdf-import-modal>div>div:first-child>button,#pdf-compare-modal>div>div:first-child>button,#scantest-modal #st-x):not(#_x):not(#_y){background:rgba(255,255,255,.12) !important;border:1px solid rgba(255,255,255,.2) !important;color:#fff !important;border-radius:12px !important;min-width:38px;min-height:38px;box-shadow:none !important}
+html body :is(#pdf-import-modal,#pdf-compare-modal)>div>div:first-child>button span:not(#_x){color:#fff !important}
+/* ปุ่มหลัก */
+html body :is(#cu-save,#ol-save,.ir-go,.rb-go,.s2-go,#pdf-import-confirm,#cc-go,#mr-modal .ds-btn.pri,#cl-modal .ds-btn.pri,.mx-modal .ds-btn.pri,#print-preview-modal>div>div:first-child button:first-of-type):not(#_x):not(#_y){background:var(--pt-n2) !important;background-image:none !important;color:#fff !important;border:0 !important;box-shadow:0 4px 10px -4px rgba(20,33,61,.5) !important}
+html body :is(#cu-save,#ol-save,.ir-go,.rb-go,.s2-go,#pdf-import-confirm,#cc-go) *:not(#_x){color:#fff !important}
+/* ปุ่มรอง */
+html body :is(.rb-cl,.s2-cancel,#cc-x,#st-modal .s-foot button,#mr-modal .ds-btn:not(.pri),#cl-modal .ds-btn:not(.pri),.mx-modal .ds-btn:not(.pri),#pdf-import-modal>div>div:last-child>button:first-child):not(#_x):not(#_y){background:#fff !important;color:var(--pt-n2) !important;border:1.5px solid #D8D2C2 !important;box-shadow:none !important}
+/* 5 หน้าต่างที่เคยเป็นธีมมืด: ตาราง/ช่องกรอก (สรุปรายเดือน · ปิดยอดวัน · ตรวจความสอดคล้อง · ประวัติ · จุดกู้คืน) */
+html body :is(#mr-box,#cl-box,.mx-modal .mx-box) :is(#mr-ctl,#mr-body,.cl-sec,.mx-body):not(#_x):not(#_y){background:transparent !important}
+html body :is(#mr-box,#cl-box,.mx-modal .mx-box) :is(table):not(#_x):not(#_y){background:#fff !important;border-radius:12px;overflow:hidden}
+html body :is(#mr-box,#cl-box,.mx-modal .mx-box) :is(th,thead td):not(#_x):not(#_y){background:#F1EDE2 !important;color:#5B6478 !important;border-color:var(--pt-line) !important}
+html body :is(#mr-box,#cl-box,.mx-modal .mx-box) td:not(#_x):not(#_y){border-color:#F1EDE2 !important}
+html body :is(#mr-box,#cl-box,.mx-modal .mx-box) :is(input,select):not(#_x):not(#_y){background:#fff !important;color:var(--pt-n2) !important;border:1.5px solid #D8D2C2 !important}
+html body :is(#mr-box,#cl-box,.mx-modal .mx-box) :is(.cl-line):not(#_x):not(#_y){border-color:var(--pt-line) !important}
+/* กล่องเล็กไม่มีหัว: แถบทองด้านบน */
+html body :is(#cc-modal .cc-box,#prune-modal>div):not(#_x):not(#_y){border-top:5px solid var(--pt-gold) !important}
+html body :is(#cc-modal .cc-box h3,#prune-modal>div>div:first-child):not(#_x):not(#_y){color:var(--pt-n2) !important}
+/* กล่องแจ้งเตือน/ยืนยัน (ui-dialog: สไตล์ inline) */
+html body #ui-dialog>div:not(#_x){background:var(--pt-cream) !important;border-top:5px solid var(--pt-gold) !important;color:var(--pt-n2) !important}
+html body #ui-dialog>div input:not(#_x){background:#fff !important;border:1.5px solid #D8D2C2 !important;color:var(--pt-n2) !important}
+html body :is(#mr-box,#cl-box,.mx-modal .mx-box) :is(.cl-sec):not(#_x):not(#_y){border-color:var(--pt-line) !important}
+html body :is(#pdf-import-modal,#pdf-compare-modal) .s3tab.on:not(#_x):not(#_y){background:var(--pt-n2) !important;color:#fff !important}
+html body :is(#pdf-import-modal,#pdf-compare-modal) .s3tabs:not(#_x):not(#_y){background:var(--pt-cream) !important}
+html body :is(#pdf-import-modal,#pdf-compare-modal) button:is(.bg-indigo-600,.bg-violet-600,.bg-purple-600,.bg-blue-700,.bg-indigo-700):not(#_x):not(#_y){background:var(--pt-n2) !important;color:#fff !important}
+html body #scantest-modal>div>div:first-child:not(#_x):not(#_y){padding:8px 10px !important;border-radius:12px !important;margin-bottom:10px !important}
+
+html body :is(#mr-box,#cl-box,.mx-modal .mx-box,#cc-modal,#prune-modal,#scantest-modal,#custody-modal,#rb-modal,#st-modal,#hd-modal,#sor2-modal) button:is([style*="1D4ED8"],[style*="1d4ed8"],[style*="2563EB"],[style*="2563eb"]):not(#_x):not(#_y){background:var(--pt-n2) !important;color:#fff !important}
+}
+</style>
 
 </body>
 </html>

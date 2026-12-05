@@ -1,0 +1,40 @@
+<style id="popuptheme-css">
+@media screen{
+/* ป๊อปอัพทุกอันใช้ธีมเดียวกับหน้าสแกน: หัวกรมท่า ขอบทอง · พื้นครีม · ปุ่มหลักกรมท่า (เฉพาะป๊อปอัพ ไม่แตะหน้าตาราง) */
+:root{--pt-n1:#1F3260;--pt-n2:#14213D;--pt-gold:#D9B45A;--pt-gt:#F4E3B0;--pt-cream:#F6F4EE;--pt-line:#E2DCCB}
+/* กล่อง */
+html body :is(#ol-modal .cv-pn,#ir-modal .cv-pn,#hd-modal .h-box,#custody-modal .cu-card,#rb-modal .rb-box,#sor2-modal .s2-box,#st-modal .s-box,#mr-box,#cl-box,.mx-modal .mx-box,#pdf-import-modal>div,#pdf-compare-modal>div,#cc-modal .cc-box,#prune-modal>div,#scantest-modal>div,#print-preview-modal>div):not(#_x):not(#_y){background:var(--pt-cream) !important;color:var(--pt-n2) !important;border:0 !important}
+/* หัว */
+html body :is(#ol-modal .cv-hd,#ir-modal .cv-hd,#hd-modal .h-head,#custody-modal .cu-head,#rb-modal .rb-hd,#sor2-modal .s2-head,#st-modal .s-head,#mr-head,#cl-head,.mx-modal .mx-head,#pdf-import-modal>div>div:first-child,#pdf-compare-modal>div>div:first-child,#scantest-modal>div>div:first-child):not(#_x):not(#_y){background:linear-gradient(135deg,var(--pt-n1),var(--pt-n2)) !important;border-bottom:3px solid var(--pt-gold) !important;color:#fff !important}
+html body :is(#ol-modal .cv-hd,#ir-modal .cv-hd,#hd-modal .h-head,#custody-modal .cu-head,#rb-modal .rb-hd,#sor2-modal .s2-head,#st-modal .s-head,#mr-head,#cl-head,.mx-modal .mx-head,#pdf-import-modal>div>div:first-child,#pdf-compare-modal>div>div:first-child,#scantest-modal>div>div:first-child) :is(h2,h3,b,strong):not(#_x):not(#_y){color:var(--pt-gt) !important}
+html body :is(#ol-modal .cv-hd,#ir-modal .cv-hd,#hd-modal .h-head,#custody-modal .cu-head,#rb-modal .rb-hd,#sor2-modal .s2-head,#st-modal .s-head,#mr-head,#cl-head,.mx-modal .mx-head,#pdf-import-modal>div>div:first-child,#pdf-compare-modal>div>div:first-child,#scantest-modal>div>div:first-child) :is(p,small,span:not(.fa-solid)):not(#_x):not(#_y){color:#C9D2E6 !important}
+/* ปุ่มปิด (×) */
+html body :is(#ol-modal .cv-x,#ir-modal .cv-x,#hd-modal .h-x,#custody-modal .cu-x,#rb-modal .rb-hd button,#sor2-modal .s2-x,#st-modal .s-x,#mr-x,#cl-x,.mx-modal .mx-head button,#pdf-import-modal>div>div:first-child>button,#pdf-compare-modal>div>div:first-child>button,#scantest-modal #st-x):not(#_x):not(#_y){background:rgba(255,255,255,.12) !important;border:1px solid rgba(255,255,255,.2) !important;color:#fff !important;border-radius:12px !important;min-width:38px;min-height:38px;box-shadow:none !important}
+html body :is(#pdf-import-modal,#pdf-compare-modal)>div>div:first-child>button span:not(#_x){color:#fff !important}
+/* ปุ่มหลัก */
+html body :is(#cu-save,#ol-save,.ir-go,.rb-go,.s2-go,#pdf-import-confirm,#cc-go,#mr-modal .ds-btn.pri,#cl-modal .ds-btn.pri,.mx-modal .ds-btn.pri,#print-preview-modal>div>div:first-child button:first-of-type):not(#_x):not(#_y){background:var(--pt-n2) !important;background-image:none !important;color:#fff !important;border:0 !important;box-shadow:0 4px 10px -4px rgba(20,33,61,.5) !important}
+html body :is(#cu-save,#ol-save,.ir-go,.rb-go,.s2-go,#pdf-import-confirm,#cc-go) *:not(#_x){color:#fff !important}
+/* ปุ่มรอง */
+html body :is(.rb-cl,.s2-cancel,#cc-x,#st-modal .s-foot button,#mr-modal .ds-btn:not(.pri),#cl-modal .ds-btn:not(.pri),.mx-modal .ds-btn:not(.pri),#pdf-import-modal>div>div:last-child>button:first-child):not(#_x):not(#_y){background:#fff !important;color:var(--pt-n2) !important;border:1.5px solid #D8D2C2 !important;box-shadow:none !important}
+/* 5 หน้าต่างที่เคยเป็นธีมมืด: ตาราง/ช่องกรอก (สรุปรายเดือน · ปิดยอดวัน · ตรวจความสอดคล้อง · ประวัติ · จุดกู้คืน) */
+html body :is(#mr-box,#cl-box,.mx-modal .mx-box) :is(#mr-ctl,#mr-body,.cl-sec,.mx-body):not(#_x):not(#_y){background:transparent !important}
+html body :is(#mr-box,#cl-box,.mx-modal .mx-box) :is(table):not(#_x):not(#_y){background:#fff !important;border-radius:12px;overflow:hidden}
+html body :is(#mr-box,#cl-box,.mx-modal .mx-box) :is(th,thead td):not(#_x):not(#_y){background:#F1EDE2 !important;color:#5B6478 !important;border-color:var(--pt-line) !important}
+html body :is(#mr-box,#cl-box,.mx-modal .mx-box) td:not(#_x):not(#_y){border-color:#F1EDE2 !important}
+html body :is(#mr-box,#cl-box,.mx-modal .mx-box) :is(input,select):not(#_x):not(#_y){background:#fff !important;color:var(--pt-n2) !important;border:1.5px solid #D8D2C2 !important}
+html body :is(#mr-box,#cl-box,.mx-modal .mx-box) :is(.cl-line):not(#_x):not(#_y){border-color:var(--pt-line) !important}
+/* กล่องเล็กไม่มีหัว: แถบทองด้านบน */
+html body :is(#cc-modal .cc-box,#prune-modal>div):not(#_x):not(#_y){border-top:5px solid var(--pt-gold) !important}
+html body :is(#cc-modal .cc-box h3,#prune-modal>div>div:first-child):not(#_x):not(#_y){color:var(--pt-n2) !important}
+/* กล่องแจ้งเตือน/ยืนยัน (ui-dialog: สไตล์ inline) */
+html body #ui-dialog>div:not(#_x){background:var(--pt-cream) !important;border-top:5px solid var(--pt-gold) !important;color:var(--pt-n2) !important}
+html body #ui-dialog>div input:not(#_x){background:#fff !important;border:1.5px solid #D8D2C2 !important;color:var(--pt-n2) !important}
+html body :is(#mr-box,#cl-box,.mx-modal .mx-box) :is(.cl-sec):not(#_x):not(#_y){border-color:var(--pt-line) !important}
+html body :is(#pdf-import-modal,#pdf-compare-modal) .s3tab.on:not(#_x):not(#_y){background:var(--pt-n2) !important;color:#fff !important}
+html body :is(#pdf-import-modal,#pdf-compare-modal) .s3tabs:not(#_x):not(#_y){background:var(--pt-cream) !important}
+html body :is(#pdf-import-modal,#pdf-compare-modal) button:is(.bg-indigo-600,.bg-violet-600,.bg-purple-600,.bg-blue-700,.bg-indigo-700):not(#_x):not(#_y){background:var(--pt-n2) !important;color:#fff !important}
+html body #scantest-modal>div>div:first-child:not(#_x):not(#_y){padding:8px 10px !important;border-radius:12px !important;margin-bottom:10px !important}
+
+html body :is(#mr-box,#cl-box,.mx-modal .mx-box,#cc-modal,#prune-modal,#scantest-modal,#custody-modal,#rb-modal,#st-modal,#hd-modal,#sor2-modal) button:is([style*="1D4ED8"],[style*="1d4ed8"],[style*="2563EB"],[style*="2563eb"]):not(#_x):not(#_y){background:var(--pt-n2) !important;color:#fff !important}
+}
+</style>
