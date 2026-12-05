@@ -58,3 +58,4 @@ dragsafe.html
 qsverify.html
 tkwpen.html
 narrowfix.html
+dupcheck.html

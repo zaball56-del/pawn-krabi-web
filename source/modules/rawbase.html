@@ -160,6 +160,7 @@
   }
   /* ตั๋วในข้อมูลดิบที่ยังไม่จบ ณ วันที่เปิดอยู่ (ใช้กับตัวตรวจดอกเบี้ย) */
   window.rawActiveRows=function(){ var I=buildFind().idx, out=[]; for(var k in I) out=out.concat(I[k]); return out; };
+  window.rawAllRows=function(){ build(); return RAW.rows.slice(); };   /* ตรวจเลขซ้ำ (อ่านอย่างเดียว) */
   window.rawStats=function(){ var s=build(); return {active:s.active,ended:s.ended,total:RAW.rows.length,files:RAW.files.slice()}; };
 
   /* ค้นจากข้อมูลดิบ (เฉพาะใบที่ยังไม่จบ) · คืนรูปแบบเดียวกับ ticketFind */

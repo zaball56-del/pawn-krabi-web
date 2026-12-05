@@ -11448,6 +11448,7 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
   }
   /* ตั๋วในข้อมูลดิบที่ยังไม่จบ ณ วันที่เปิดอยู่ (ใช้กับตัวตรวจดอกเบี้ย) */
   window.rawActiveRows=function(){ var I=buildFind().idx, out=[]; for(var k in I) out=out.concat(I[k]); return out; };
+  window.rawAllRows=function(){ build(); return RAW.rows.slice(); };   /* ตรวจเลขซ้ำ (อ่านอย่างเดียว) */
   window.rawStats=function(){ var s=build(); return {active:s.active,ended:s.ended,total:RAW.rows.length,files:RAW.files.slice()}; };
 
   /* ค้นจากข้อมูลดิบ (เฉพาะใบที่ยังไม่จบ) · คืนรูปแบบเดียวกับ ticketFind */
@@ -13677,10 +13678,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน 875436f81354 และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน 5114497cee5b และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='875436f81354'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='5114497cee5b'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
@@ -15613,6 +15614,165 @@ html body .ir-form .ir-go:not(#_x){grid-column:auto !important}
 html body .cl-add:not(#_x){grid-template-columns:1fr !important}
 }
 </style>
+
+<style id="dup-css">
+/* ตรวจเลขตั๋วซ้ำ (อ่านอย่างเดียว ไม่แก้ข้อมูล) · เปิดจากปุ่มในทะเบียนทรัพย์รับจำนำ */
+#dup-modal{position:fixed;inset:0;z-index:78;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(15,23,42,.55)}
+#dup-modal.on{display:flex}
+#dup-modal .d-box{width:100%;max-width:980px;max-height:94vh;display:flex;flex-direction:column;overflow:hidden;border-radius:20px;background:#F6F4EE;color:#14213D;box-shadow:0 24px 70px rgba(15,23,42,.3);font-family:Sarabun,sans-serif}
+#dup-modal .d-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:linear-gradient(135deg,#1F3260,#14213D);border-bottom:3px solid #D9B45A}
+#dup-modal .d-head h3{margin:0;font:800 19px Sarabun,sans-serif;color:#F4E3B0}
+#dup-modal .d-head p{margin:2px 0 0;font-size:12.5px;color:#C9D2E6}
+#dup-modal .d-x{width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.12);color:#fff;font-size:20px;cursor:pointer;flex:none}
+#dup-modal .d-body{padding:14px 18px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+#dup-modal .d-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#dup-modal .d-sum button{text-align:left;border:1.5px solid #E2DCCB;background:#fff;border-radius:14px;padding:10px 12px;cursor:pointer;font:inherit;color:#14213D}
+#dup-modal .d-sum button.on{border-color:#14213D;box-shadow:0 0 0 2px #14213D inset}
+#dup-modal .d-sum small{display:block;font-size:12.5px;color:#6B7280;font-weight:700}
+#dup-modal .d-sum b{display:block;font:800 24px/1.2 Sarabun,sans-serif}
+#dup-modal .d-sum i{display:block;font-style:normal;font-size:12px;color:#8A93A8}
+#dup-modal .d-sum b.ok{color:#15803D}#dup-modal .d-sum b.bad{color:#B91C1C}
+#dup-modal .d-why{background:#fff;border:1px solid #E2DCCB;border-radius:14px;padding:10px 12px}
+#dup-modal .d-why h4{margin:0 0 6px;font:800 14px Sarabun,sans-serif}
+#dup-modal .d-why ul{margin:0;padding-left:18px;font-size:13px;line-height:1.6}
+#dup-modal .d-why li b{color:#14213D}
+#dup-modal .d-why .n{display:inline-block;min-width:26px;text-align:center;border-radius:8px;background:#F1EDE2;font-weight:800;margin-right:6px}
+#dup-modal .d-why .lv-bad .n{background:#FEE2E2;color:#B91C1C}#dup-modal .d-why .lv-ok .n{background:#DCFCE7;color:#15803D}#dup-modal .d-why .lv-mid .n{background:#FEF3C7;color:#92400E}
+#dup-modal .d-g{background:#fff;border:1px solid #E7E1D0;border-radius:14px;padding:10px 12px}
+#dup-modal .d-g .t{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:800 16px Sarabun,sans-serif}
+#dup-modal .d-g .t small{font:600 12.5px Sarabun,sans-serif;color:#8A93A8}
+#dup-modal .d-g .lv{border-radius:8px;padding:2px 8px;font-size:12px;font-weight:800}
+#dup-modal .lv.bad{background:#FEE2E2;color:#B91C1C}#dup-modal .lv.mid{background:#FEF3C7;color:#92400E}#dup-modal .lv.ok{background:#DCFCE7;color:#15803D}
+#dup-modal .d-g .r{font-size:13px;color:#4B5563;margin:4px 0 6px}
+#dup-modal .d-g table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+#dup-modal .d-g td{padding:4px 6px;border-top:1px solid #F1EDE2;white-space:nowrap}
+#dup-modal .d-g td.a{text-align:right}
+#dup-modal .d-empty{text-align:center;color:#15803D;font-weight:800;padding:24px 10px;background:#fff;border-radius:14px;border:1px solid #E2DCCB}
+#dup-modal .d-more{font-size:12.5px;color:#6B7280;text-align:center}
+#dup-modal .d-foot{padding:10px 18px;border-top:1px solid #E2DCCB;display:flex;justify-content:flex-end;background:#fff}
+#dup-modal .d-foot button{border:0;border-radius:12px;padding:10px 26px;background:#14213D;color:#fff;font:700 15px Sarabun,sans-serif;cursor:pointer}
+#ct-modal .c-dup{flex:none;height:44px;padding:0 12px;border:1.5px solid #D8D2C2;border-radius:12px;background:#fff;color:#1F3260;font:700 13px Sarabun,sans-serif;display:flex;align-items:center;gap:6px;cursor:pointer}
+#ct-modal .c-dup svg{width:18px;height:18px}
+@media (max-width:640px){
+ #dup-modal{padding:0;align-items:stretch}
+ #dup-modal .d-box{max-height:none;height:100%;border-radius:0}
+ #dup-modal .d-body{padding:10px 12px}
+ #dup-modal .d-sum{gap:6px}
+ #dup-modal .d-sum button{padding:8px 9px}
+ #dup-modal .d-sum b{font-size:20px}
+ #dup-modal .d-sum small{font-size:11.5px}
+ #dup-modal .d-g table td:nth-child(5){white-space:normal}
+ #ct-modal .c-dup span{display:none}
+ #ct-modal .c-dup{width:44px;justify-content:center;padding:0}
+}
+@media print{#dup-modal{display:none !important}}
+</style>
+<div id="dup-modal" class="no-print" role="dialog" aria-modal="true" aria-label="ตรวจเลขตั๋วซ้ำ">
+ <div class="d-box">
+  <div class="d-head"><div><h3>ตรวจเลขตั๋วซ้ำในเดือนเดียวกัน</h3><p>เลขตั๋ว + เล่ม + เดือนของตั๋ว ที่โผล่มากกว่า 1 ครั้ง · อ่านอย่างเดียว ไม่แก้ข้อมูล</p></div><button type="button" class="d-x" onclick="dupCheckClose()" aria-label="ปิด">✕</button></div>
+  <div class="d-body" id="dup-body"></div>
+  <div class="d-foot"><button type="button" onclick="dupCheckClose()">ปิด</button></div>
+ </div>
+</div>
+<script id="dup-js">
+(function(){
+  var TH=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  var AB=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  var ST={tab:'db',res:null};
+  function $(i){return document.getElementById(i)}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function N(v){ var t=String(v==null?'':v).trim(); if(!t) return ''; return /^\d+(?:\.0+)?$/.test(t)?String(Number(t)):t.toLowerCase(); }
+  function num(v){var n=parseFloat(String(v==null?'':v).replace(/,/g,''));return isNaN(n)?0:n}
+  function fmt(n){return n===''||n==null?'':Number(n).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2})}
+  function dth(k){ var p=String(k||'').split('-'); return p.length<3?String(k||''):(+p[2])+' '+AB[+p[1]-1]+' '+String(+p[0]+543).slice(2); }
+  function gap(a,b){ var x=Date.parse(a),y=Date.parse(b); return isNaN(x)||isNaN(y)?0:Math.abs(x-y)/864e5; }
+  var WHY={
+    dbSameDayPdf:['bad','สธ.3 ซ้ำในวันเดียว','บรรทัดซ้ำใน สธ.3 หรือนำเข้า สธ.3 ของวันนั้น 2 รอบ → ยอดรายการ/จำนวนเงินของวันนั้นเกินจริง'],
+    dbSameDayMix:['bad','คีย์เอง + สธ.3 วันเดียวกัน','คีย์ตั๋วใบนี้เองแล้ว นำเข้า สธ.3 มาอีกแถว ไม่ได้รวมเป็นแถวเดียว → นับ 2 ครั้ง'],
+    dbSameDayKey:['bad','คีย์ซ้ำในวันเดียว','คีย์ตั๋วใบเดียวกัน 2 แถวในวันเดียว (กดบันทึกซ้ำ หรือคีย์ผิดช่อง)'],
+    dbFileTwice:['bad','นำเข้าไฟล์ สธ.3 เดียวกันคนละวัน','รายการ สธ.3 ของ 2 วันซ้ำกันหลายใบ → น่าจะเลือกวันที่ผิดตอนนำเข้า'],
+    dbLater:['mid','ตั๋วโผล่อีกหลังจบไปแล้ว','ตั๋วใบนี้ถูก ส/พ/ผ/ถ ไปแล้ว (ได้ตั๋วใหม่หรือไถ่แล้ว) แต่ไปโผล่อีกวันอื่นในเดือนเดียวกัน → มักเป็นคีย์เลขตั๋ว/เดือนผิด'],
+    dbYear:['ok','คนละปี (เลขวนซ้ำ)','เลขตั๋วเริ่มใหม่ทุกเดือน ห่างกันเกินครึ่งปี = คนละใบ ปกติ ไม่กระทบ'],
+    tkSameDay:['bad','ตารางเขียนตั๋ว: คีย์ซ้ำในวันเดียว','เขียนตั๋วใบเดียวกัน 2 แถวในวันเดียว → ยอดรวมวันนั้นเกิน'],
+    tkLater:['mid','ตารางเขียนตั๋ว: ออกเลขเดียวกันคนละวัน','ตั๋วใหม่ออกซ้ำเลขเดิมไม่ได้ → แถวหนึ่งน่าจะคีย์เลข/เล่ม/เดือนผิด'],
+    tkYear:['ok','ตารางเขียนตั๋ว: คนละปี','ห่างกันเกินครึ่งปี = คนละใบ ปกติ'],
+    rawSame:['bad','ข้อมูลดิบ: ใบเดียวกันซ้ำ','วันที่จำนำเดียวกันแต่มี 2 แถว → ควรตัดซ้ำตอนนำเข้า'],
+    rawYear:['ok','ข้อมูลดิบ: คนละปี','เลข+เล่ม+เดือนเดียวกันแต่วันที่จำนำคนละปี = คนละใบ ระบบแยกด้วยวันที่'],
+    rawBook:['mid','ข้อมูลดิบ: เลข+เดือนเดียวกันคนละเล่ม','ใบเก่าปีก่อนกับใบปีนี้ยังค้างทั้งคู่ → ตอนค้นต้องใส่เล่มด้วย ไม่งั้นระบบไม่รู้ว่าใบไหน']
+  };
+  function scanDb(){
+    var G={}, out=[]; if(typeof db==='undefined') return out;
+    Object.keys(db).forEach(function(dk){ var d=db[dk]; if(!/^\d{4}-\d\d-\d\d$/.test(dk)||!d||!d.data) return;
+      Object.keys(d.data).forEach(function(mn){ var mi=TH.indexOf(String(mn).trim())+1, rows=d.data[mn]; if(mi<1||!Array.isArray(rows)) return;
+        rows.forEach(function(r,ix){ if(!r||!String(r.ticket||'').trim()) return; var b=N(r.importBook||r.book), k=mi+'|'+N(r.ticket)+'|'+b;
+          (G[k]=G[k]||[]).push({date:dk,mi:mi,t:String(r.ticket).trim(),b:String(r.importBook||r.book||'').trim(),a:num(r.amount),ty:String(r.type||'').trim(),src:r.importSource==='PDF'?'สธ.3':'คีย์เอง',row:ix+1}); }); }); });
+    /* วันคู่ที่มี สธ.3 ซ้ำกันหลายใบ = นำเข้าไฟล์เดียวกันสองวัน */
+    var pair={}; Object.keys(G).forEach(function(k){ var e=G[k].filter(function(x){return x.src==='สธ.3'}); if(e.length<2) return; for(var i=0;i<e.length;i++) for(var j=i+1;j<e.length;j++) if(e[i].date!==e[j].date&&gap(e[i].date,e[j].date)<200){ var p=[e[i].date,e[j].date].sort().join('~'); pair[p]=(pair[p]||0)+1; } });
+    Object.keys(G).forEach(function(k){ var e=G[k]; if(e.length<2) return; e.sort(function(x,y){return x.date<y.date?-1:x.date>y.date?1:x.row-y.row});
+      var why; var days={}; e.forEach(function(x){days[x.date]=(days[x.date]||[]).concat(x)});
+      var same=Object.keys(days).filter(function(d){return days[d].length>1})[0];
+      if(same){ var s=days[same], pdf=s.filter(function(x){return x.src==='สธ.3'}).length; why=pdf===s.length?'dbSameDayPdf':pdf?'dbSameDayMix':'dbSameDayKey'; }
+      else { var far=e.every(function(x,i){return !i||gap(e[i-1].date,x.date)>=200});
+        if(far) why='dbYear';
+        else { var p=e.length===2&&e[0].src==='สธ.3'&&e[1].src==='สธ.3'?[e[0].date,e[1].date].sort().join('~'):''; why=p&&pair[p]>=5?'dbFileTwice':'dbLater'; } }
+      out.push({k:k,why:why,e:e});
+    });
+    return out;
+  }
+  function scanTkw(){
+    var G={}, out=[]; if(typeof window.tkwAll!=='function') return out;
+    window.tkwAll().forEach(function(D){ D.m.forEach(function(mi,g){ mi=+mi; if(!(mi>=1&&mi<=12)) return; (D.r[g]||[]).forEach(function(x,ix){ if(!x||!String(x[0]||'').trim()) return;
+      var k=mi+'|'+N(x[0])+'|'+N(x[2]); (G[k]=G[k]||[]).push({date:D.k,mi:mi,t:String(x[0]).trim(),b:String(x[2]||'').trim(),a:num(x[1]),ty:'',src:'เขียนตั๋ว',row:ix+1}); }); }); });
+    Object.keys(G).forEach(function(k){ var e=G[k]; if(e.length<2) return; e.sort(function(x,y){return x.date<y.date?-1:x.date>y.date?1:x.row-y.row});
+      var dd={}, same=e.some(function(x){ if(dd[x.date]) return true; dd[x.date]=1; return false; });
+      var far=e.every(function(x,i){return !i||gap(e[i-1].date,x.date)>=200});
+      out.push({k:k,why:same?'tkSameDay':far?'tkYear':'tkLater',e:e}); });
+    return out;
+  }
+  function scanRaw(rows){
+    var G={}, H={}, out=[]; (rows||[]).forEach(function(r){ if(!r||!N(r.t)) return; var e={date:r.d,mi:r.m,t:String(r.t),b:String(r.b||''),a:num(r.a),ty:r._end?'จบแล้ว':'ยังค้าง',src:'ข้อมูลดิบ ณ '+dth(r.s),end:!!r._end};
+      var k=r.m+'|'+N(r.t)+'|'+N(r.b); (G[k]=G[k]||[]).push(e); if(!r._end){ var h=r.m+'|'+N(r.t); (H[h]=H[h]||{})[N(r.b)]=(H[h][N(r.b)]||[]).concat(e); } });
+    Object.keys(G).forEach(function(k){ var e=G[k]; if(e.length<2) return; var ds={}, same=e.some(function(x){ if(ds[x.date]) return true; ds[x.date]=1; return false; });
+      out.push({k:k,why:same?'rawSame':'rawYear',e:e}); });
+    Object.keys(H).forEach(function(h){ var bs=Object.keys(H[h]); if(bs.length<2) return; var e=[]; bs.forEach(function(b){ e=e.concat(H[h][b]); }); out.push({k:h+'|*',why:'rawBook',e:e}); });
+    return out;
+  }
+  function render(){
+    var R=ST.res, list=R[ST.tab], body=$('dup-body');
+    function cntBad(a){ return a.filter(function(g){return WHY[g.why][0]!=='ok'}).length; }
+    var tabs=[['db','ฐานข้อมูล (บัญชีรายวัน)',R.db],['tk','ตารางเขียนตั๋ว',R.tk],['raw','ข้อมูลดิบ',R.raw]];
+    var h='<div class="d-sum">'+tabs.map(function(t){ var b=cntBad(t[2]); return '<button type="button" class="'+(ST.tab===t[0]?'on':'')+'" onclick="dupCheckTab(\''+t[0]+'\')"><small>'+t[1]+'</small><b class="'+(b?'bad':'ok')+'">'+(b?b+' กลุ่ม':'ไม่ซ้ำ')+'</b><i>'+(t[0]==='raw'&&R.rawNA?'ยังไม่ได้นำเข้า':'ตรวจ '+R.n[t[0]].toLocaleString()+' แถว'+(t[2].length-b?' · คนละปี '+(t[2].length-b):''))+'</i></button>'; }).join('')+'</div>';
+    var byWhy={}; list.forEach(function(g){ byWhy[g.why]=(byWhy[g.why]||0)+1; });
+    var order=Object.keys(WHY).filter(function(w){return byWhy[w]});
+    if(order.length) h+='<div class="d-why"><h4>ซ้ำเพราะอะไร</h4><ul>'+order.map(function(w){ var W=WHY[w]; return '<li class="lv-'+W[0]+'"><span class="n">'+byWhy[w]+'</span><b>'+W[1]+'</b> — '+W[2]+'</li>'; }).join('')+'</ul></div>';
+    var show=list.slice().sort(function(a,b){ var o={bad:0,mid:1,ok:2}; return o[WHY[a.why][0]]-o[WHY[b.why][0]]; });
+    if(!show.length) h+='<div class="d-empty">✔ ไม่พบเลขตั๋ว + เล่มซ้ำในเดือนเดียวกัน</div>';
+    show.slice(0,200).forEach(function(g){ var W=WHY[g.why], f=g.e[0];
+      h+='<div class="d-g"><div class="t"><span class="lv '+W[0]+'">'+W[1]+'</span>ตั๋ว '+esc(f.t)+' <small>'+(g.why==='rawBook'?'หลายเล่ม':'เล่ม '+esc(f.b||'-'))+' · เดือน '+AB[f.mi-1]+'</small></div><div class="r">'+W[2]+'</div><table>'+
+        g.e.map(function(x){ return '<tr><td>'+dth(x.date)+'</td><td>'+esc(x.src)+'</td><td>'+esc(x.ty||'')+'</td><td>'+(g.why==='rawBook'?'เล่ม '+esc(x.b):(x.row?'แถว '+x.row:''))+'</td><td class="a">'+fmt(x.a)+'</td></tr>'; }).join('')+'</table></div>'; });
+    if(show.length>200) h+='<div class="d-more">แสดง 200 จาก '+show.length+' กลุ่ม</div>';
+    body.innerHTML=h;
+  }
+  window.dupCheckTab=function(t){ ST.tab=t; render(); };
+  window.dupCheckRun=function(){
+    var raw=[], rawNA=true; try{ if(typeof window.rawStats==='function'&&window.rawStats().total){ rawNA=false; window.rawActiveRows(); } }catch(e){}
+    try{ if(!rawNA&&typeof window.rawAllRows==='function') raw=window.rawAllRows(); }catch(e){}
+    var nDb=0; if(typeof db!=='undefined') Object.keys(db).forEach(function(dk){ var d=db[dk]; if(/^\d{4}-\d\d-\d\d$/.test(dk)&&d&&d.data) Object.keys(d.data).forEach(function(mn){ if(TH.indexOf(String(mn).trim())>=0&&Array.isArray(d.data[mn])) d.data[mn].forEach(function(r){ if(r&&String(r.ticket||'').trim()) nDb++; }); }); });
+    var nTk=0; try{ (window.tkwAll?window.tkwAll():[]).forEach(function(D){ D.r.forEach(function(g){ (g||[]).forEach(function(x){ if(x&&String(x[0]||'').trim()) nTk++; }); }); }); }catch(e){}
+    ST.res={db:scanDb(),tk:scanTkw(),raw:scanRaw(raw),rawNA:rawNA,n:{db:nDb,tk:nTk,raw:raw.length}};
+    return ST.res;
+  };
+  window.dupCheckOpen=function(){ var go=function(){ window.dupCheckRun(); var R=ST.res; ST.tab=(R.db.some(function(g){return WHY[g.why][0]!=='ok'})||(!R.tk.length&&!R.raw.length))?'db':R.tk.length?'tk':'raw'; render(); $('dup-modal').classList.add('on'); };
+    if(window.rawReady&&window.rawReady.then) window.rawReady.then(go,go); else go(); };
+  window.dupCheckClose=function(){ $('dup-modal').classList.remove('on'); };
+  /* ปุ่มในทะเบียนทรัพย์รับจำนำ */
+  function addBtn(){ var top=document.querySelector('#ct-modal .c-top'); if(!top||top.querySelector('.c-dup')) return;
+    var b=document.createElement('button'); b.type='button'; b.className='c-dup'; b.title='ตรวจเลขตั๋วซ้ำในเดือนเดียวกัน';
+    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>ตรวจเลขซ้ำ</span>';
+    b.onclick=window.dupCheckOpen; top.insertBefore(b,top.querySelector('.c-info')); }
+  var oc=window.centralOpen; if(typeof oc==='function') window.centralOpen=function(){ var r=oc.apply(this,arguments); try{addBtn()}catch(e){} return r; };
+})();
+</script>
 
 </body>
 </html>
