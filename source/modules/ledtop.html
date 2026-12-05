@@ -75,3 +75,40 @@ html body.app-shell:not(.page-home) #ledger-page #m-ctl:not(#_x) *:not(#_y){-web
 html body.app-shell:not(.page-home) #ledger-page #m-tabs button:not(.on):not(#_x):not(#_y){background:rgba(255,255,255,.88) !important}
 }
 </style>
+<style id="msum-v2">
+/* มือถือ: การ์ดสรุปวัน แบบช่องสีพาสเทล + ไอคอน (ยกมา ฟ้า · รับจำนำ เขียว · ไถ่ถอน ครีม · คงเหลือ กรมท่า) · ไม่เกี่ยวกับสูตร/งานพิมพ์ */
+@media screen and (max-width:640px){
+html body.app-shell:not(.page-home) #ledger-page #m-date:not(#_x):not(#_y){display:block !important;padding:10px 10px 6px !important;border-radius:20px 20px 0 0 !important}
+html body.app-shell:not(.page-home) #ledger-page #m-date:not(#_x):not(#_y) > *{vertical-align:middle}
+html body.app-shell:not(.page-home) #ledger-page #m-date:not(#_x):not(#_y)::before{content:none}
+html body.app-shell:not(.page-home) #ledger-page #m-date .ic:not(#_x):not(#_y){display:inline-flex !important;color:#14213D !important;margin:0 6px 0 4px}
+html body.app-shell:not(.page-home) #ledger-page #m-date .ic *:not(#_x){color:#14213D !important}
+html body.app-shell:not(.page-home) #ledger-page #m-date .ic svg{width:22px;height:22px}
+html body.app-shell:not(.page-home) #ledger-page #m-date .dn:not(#_x):not(#_y){color:#14213D !important;font:800 16px Sarabun,sans-serif !important;margin-right:4px}
+html body.app-shell:not(.page-home) #ledger-page #m-date .dd:not(#_x):not(#_y){color:#14213D !important;font:800 16px Sarabun,sans-serif !important}
+html body.app-shell:not(.page-home) #ledger-page #m-date .dd b:not(#_x):not(#_y){font-size:20px !important}
+html body.app-shell:not(.page-home) #ledger-page #m-sum:not(#_x):not(#_y){gap:4px !important;padding:2px 8px 8px !important}
+html body.app-shell:not(.page-home) #ledger-page #m-sum button:not(#_x):not(#_y){padding:8px 6px 7px 9px !important;border-radius:14px !important}
+html body.app-shell:not(.page-home) #ledger-page #m-sum button:not(#_x):not(#_y)::before{content:none !important}
+html body.app-shell:not(.page-home) #ledger-page #m-sum button.t0:not(#_x):not(#_y){background:#EAF2FB !important}
+html body.app-shell:not(.page-home) #ledger-page #m-sum button.t1:not(#_x):not(#_y){background:#ECF6EE !important}
+html body.app-shell:not(.page-home) #ledger-page #m-sum button.t2:not(#_x):not(#_y){background:#FBF4E6 !important}
+html body.app-shell:not(.page-home) #ledger-page #m-sum small:not(#_x):not(#_y){display:flex !important;align-items:center;gap:4px;color:#14213D !important;font:700 clamp(11px,3.4vw,13.5px) Sarabun,sans-serif !important;white-space:nowrap;overflow:hidden}
+html body.app-shell:not(.page-home) #ledger-page #m-sum small span:not(#_x){color:inherit !important;overflow:hidden;text-overflow:ellipsis}
+html body.app-shell:not(.page-home) #ledger-page #m-sum .mi:not(#_x){flex:none;width:clamp(15px,4.6vw,19px);height:clamp(15px,4.6vw,19px)}
+html body.app-shell:not(.page-home) #ledger-page #m-sum .t0 .mi:not(#_x),html body.app-shell:not(.page-home) #ledger-page #m-sum .t0 .mi *:not(#_x){color:#D99A1E !important}
+html body.app-shell:not(.page-home) #ledger-page #m-sum .t1 .mi:not(#_x),html body.app-shell:not(.page-home) #ledger-page #m-sum .t1 .mi *:not(#_x){color:#2E9A55 !important}
+html body.app-shell:not(.page-home) #ledger-page #m-sum .t2 .mi:not(#_x),html body.app-shell:not(.page-home) #ledger-page #m-sum .t2 .mi *:not(#_x){color:#E58A1F !important}
+html body.app-shell:not(.page-home) #ledger-page #m-sum .t3 .mi:not(#_x),html body.app-shell:not(.page-home) #ledger-page #m-sum .t3 .mi *:not(#_x){color:#E8EDF7 !important}
+html body.app-shell:not(.page-home) #ledger-page #m-sum b:not(#_x):not(#_y){font:800 clamp(17px,5.6vw,22px)/1.25 Sarabun,sans-serif !important;margin-top:2px}
+html body.app-shell:not(.page-home) #ledger-page #m-sum .t0 b:not(#_x):not(#_y){color:#1D3F7A !important}
+html body.app-shell:not(.page-home) #ledger-page #m-sum i:not(#_x):not(#_y){color:#7C7766 !important;font:600 clamp(10.5px,3.2vw,12.5px) Sarabun,sans-serif !important}
+html body.app-shell:not(.page-home) #ledger-page #m-sum button.k small:not(#_x):not(#_y){color:#fff !important}
+html body.app-shell:not(.page-home) #ledger-page #m-sum button.k b:not(#_x):not(#_y){color:#F2C94C !important}
+html body.app-shell:not(.page-home) #ledger-page #m-sum button.k i:not(#_x):not(#_y){color:#fff !important}
+}
+@media screen and (max-width:360px){
+html body.app-shell:not(.page-home) #ledger-page #m-sum .mi:not(#_x):not(#_y){display:none !important}
+html body.app-shell:not(.page-home) #ledger-page #m-sum button:not(#_x):not(#_y){padding-left:7px !important;padding-right:4px !important}
+}
+</style>
