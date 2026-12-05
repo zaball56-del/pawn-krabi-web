@@ -36,5 +36,23 @@ html body :is(#pdf-import-modal,#pdf-compare-modal) button:is(.bg-indigo-600,.bg
 html body #scantest-modal>div>div:first-child:not(#_x):not(#_y){padding:8px 10px !important;border-radius:12px !important;margin-bottom:10px !important}
 
 html body :is(#mr-box,#cl-box,.mx-modal .mx-box,#cc-modal,#prune-modal,#scantest-modal,#custody-modal,#rb-modal,#st-modal,#hd-modal,#sor2-modal) button:is([style*="1D4ED8"],[style*="1d4ed8"],[style*="2563EB"],[style*="2563eb"]):not(#_x):not(#_y){background:var(--pt-n2) !important;color:#fff !important}
+/* ธีมมืด (กลับสีทั้งหน้า): กลับสีป๊อปอัพคืนทั้งกล่อง ให้หน้าตาเหมือนหน้าสแกน (หน้าสแกนทำแบบนี้อยู่แล้วใน 02-base) */
+html.theme-dark body :is(#ol-modal .cv-pn,#ir-modal .cv-pn,#hd-modal .h-box,#custody-modal .cu-card,#rb-modal .rb-box,#sor2-modal .s2-box,#st-modal .s-box,#mr-box,#cl-box,.mx-modal .mx-box,#pdf-compare-modal>div,#cc-modal .cc-box,#prune-modal>div,#scantest-modal>div,#ct-modal .c-box,#dup-modal .d-box):not(#_x):not(#_y){filter:invert(1) hue-rotate(180deg) !important}
+html.theme-dark body :is(#ol-modal .cv-hd,#ir-modal .cv-hd,#hd-modal .h-head,#custody-modal .cu-head,#rb-modal .rb-hd,#sor2-modal .s2-head,#st-modal .s-head,#mr-head,#cl-head,.mx-modal .mx-head,#pdf-import-modal>div>div:first-child,#pdf-compare-modal>div>div:first-child,#scantest-modal>div>div:first-child,#ct-modal .c-head,#dup-modal .d-head):not(#_x):not(#_y){filter:none !important}
 }
 </style>
+<script id="popup-esc">
+/* Esc ปิดป๊อปอัพบนสุด สำหรับอันที่ยังไม่มี (ทะเบียน · ตรวจเลขซ้ำ · วันหยุด · นำเข้า สธ.2 · ข้อมูลดิบ) — อันอื่นมีของตัวเองอยู่แล้ว */
+(function(){
+  var L=[['dup-modal','dupCheckClose'],['ct-modal','centralClose'],['hd-modal','holidayClose'],['sor2-modal','closeSor2Modal'],['rb-modal','rawClose']];
+  function shown(el){ if(!el) return false; var c=getComputedStyle(el); return c.display!=='none'&&c.visibility!=='hidden'&&!el.classList.contains('hidden'); }
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Escape'||e.defaultPrevented) return;
+    var ui=document.getElementById('ui-dialog'); if(ui&&shown(ui)&&ui.children.length) return;   /* กล่องยืนยันจัดการ Esc เอง */
+    var best=null, bz=-1;
+    L.forEach(function(x){ var el=document.getElementById(x[0]); if(!shown(el)||typeof window[x[1]]!=='function') return; var z=+getComputedStyle(el).zIndex||0; if(z>bz){bz=z;best=x;} });
+    if(!best) return;
+    e.preventDefault(); e.stopPropagation(); window[best[1]]();
+  });
+})();
+</script>
