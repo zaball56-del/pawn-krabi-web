@@ -429,6 +429,22 @@
             if (window.uiConfirm) window.uiConfirm(q, { ok: 'ยกเลิกการติด', cancel: 'กลับ' }).then(ok => { if (ok) go(); });
             else if (confirm(q)) go();
         }
+        function qsFindPrevUse(monthName, ticket, book, curKey) {
+            /* หาแถวตั๋วเดิมเดียวกัน (เลข + เล่มถ้ามีทั้งคู่ + คอลัมน์เดือนเดียวกัน) ในวันก่อนหน้า ไม่เกิน 200 วัน (เลขวนซ้ำคนละปี) */
+            const t = normalizeCompareTicket(ticket), b = book ? normalizeCompareTicket(book) : '';
+            const cur = Date.parse(curKey); let best = null;
+            Object.keys(db).forEach(k => {
+                if (!/^\d{4}-\d\d-\d\d$/.test(k) || k >= curKey) return;
+                const gap = (cur - Date.parse(k)) / 864e5; if (!(gap > 0 && gap < 200)) return;
+                const d = db[k], rows = d && d.data && d.data[monthName]; if (!Array.isArray(rows)) return;
+                rows.forEach(r => {
+                    if (!r || !r.type || !String(r.ticket || '').trim() || normalizeCompareTicket(r.ticket) !== t) return;
+                    const rb = r.book || r.importBook; if (rb && b && normalizeCompareTicket(rb) !== b) return;
+                    if (!best || k > best.date) best = { date: k, type: r.type, newTicket: r.newTicket || '' };
+                });
+            });
+            return best;
+        }
         function submitQuickScan() {
             const type = qsEl('qs-type').value;
             const mNum = parseInt(qsEl('qs-month').value, 10);
@@ -482,6 +498,12 @@
             if (newTicket) {
                 const dup = qsFindLinkedNew(newBook, newTicket, updating ? rows[idx] : null);
                 if (dup && !confirm('ตั๋วใหม่ ' + (newBook ? 'เล่ม ' + newBook + ' ' : '') + 'เลข ' + newTicket + ' เคยถูกติดไว้แล้ว\nวันที่ ' + dup.date + ' · ' + dup.month + ' · ตั๋วเดิม ' + dup.ticket + '\n\nต้องการบันทึกซ้ำหรือไม่?')) return false;
+            }
+            // 2.5) ตั๋วเดิมใบนี้ (เลข + เล่ม + เดือน) เคยถูก ส/พ/ผ/ถ ไปแล้วในวันก่อน → ถามก่อน (มักคีย์เลข/เดือนผิด)
+            if (!updating) {
+                const prev = qsFindPrevUse(monthName, oldTicket, oldBook, currentDate);
+                if (prev && !confirm('ตั๋วเดิม ' + oldTicket + (oldBook ? ' เล่ม ' + oldBook : '') + ' เดือน' + monthName + ' เคยบันทึกไปแล้ว\nวันที่ ' + prev.date + ' · ประเภท ' + (prev.type || '-') + (prev.newTicket ? ' · ได้ตั๋วใหม่ ' + prev.newTicket : '') + '\n\nตั๋วใบนี้ใช้ไม่ได้แล้ว อาจคีย์เลข/เล่ม/เดือนผิด\nยังต้องการบันทึกหรือไม่?')) return false;
+                if (window.__confirmBlocked) return false;
             }
             // 3) ไม่พบตั๋วเดิม -> เพิ่มในแถวว่างแถวแรก (เหมือนเดิม)
             if (!updating) {

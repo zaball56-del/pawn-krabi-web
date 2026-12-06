@@ -2186,6 +2186,22 @@ html body.app-shell:not(.page-home) header > div > div:nth-child(1){margin-right
             if (window.uiConfirm) window.uiConfirm(q, { ok: 'ยกเลิกการติด', cancel: 'กลับ' }).then(ok => { if (ok) go(); });
             else if (confirm(q)) go();
         }
+        function qsFindPrevUse(monthName, ticket, book, curKey) {
+            /* หาแถวตั๋วเดิมเดียวกัน (เลข + เล่มถ้ามีทั้งคู่ + คอลัมน์เดือนเดียวกัน) ในวันก่อนหน้า ไม่เกิน 200 วัน (เลขวนซ้ำคนละปี) */
+            const t = normalizeCompareTicket(ticket), b = book ? normalizeCompareTicket(book) : '';
+            const cur = Date.parse(curKey); let best = null;
+            Object.keys(db).forEach(k => {
+                if (!/^\d{4}-\d\d-\d\d$/.test(k) || k >= curKey) return;
+                const gap = (cur - Date.parse(k)) / 864e5; if (!(gap > 0 && gap < 200)) return;
+                const d = db[k], rows = d && d.data && d.data[monthName]; if (!Array.isArray(rows)) return;
+                rows.forEach(r => {
+                    if (!r || !r.type || !String(r.ticket || '').trim() || normalizeCompareTicket(r.ticket) !== t) return;
+                    const rb = r.book || r.importBook; if (rb && b && normalizeCompareTicket(rb) !== b) return;
+                    if (!best || k > best.date) best = { date: k, type: r.type, newTicket: r.newTicket || '' };
+                });
+            });
+            return best;
+        }
         function submitQuickScan() {
             const type = qsEl('qs-type').value;
             const mNum = parseInt(qsEl('qs-month').value, 10);
@@ -2239,6 +2255,12 @@ html body.app-shell:not(.page-home) header > div > div:nth-child(1){margin-right
             if (newTicket) {
                 const dup = qsFindLinkedNew(newBook, newTicket, updating ? rows[idx] : null);
                 if (dup && !confirm('ตั๋วใหม่ ' + (newBook ? 'เล่ม ' + newBook + ' ' : '') + 'เลข ' + newTicket + ' เคยถูกติดไว้แล้ว\nวันที่ ' + dup.date + ' · ' + dup.month + ' · ตั๋วเดิม ' + dup.ticket + '\n\nต้องการบันทึกซ้ำหรือไม่?')) return false;
+            }
+            // 2.5) ตั๋วเดิมใบนี้ (เลข + เล่ม + เดือน) เคยถูก ส/พ/ผ/ถ ไปแล้วในวันก่อน → ถามก่อน (มักคีย์เลข/เดือนผิด)
+            if (!updating) {
+                const prev = qsFindPrevUse(monthName, oldTicket, oldBook, currentDate);
+                if (prev && !confirm('ตั๋วเดิม ' + oldTicket + (oldBook ? ' เล่ม ' + oldBook : '') + ' เดือน' + monthName + ' เคยบันทึกไปแล้ว\nวันที่ ' + prev.date + ' · ประเภท ' + (prev.type || '-') + (prev.newTicket ? ' · ได้ตั๋วใหม่ ' + prev.newTicket : '') + '\n\nตั๋วใบนี้ใช้ไม่ได้แล้ว อาจคีย์เลข/เล่ม/เดือนผิด\nยังต้องการบันทึกหรือไม่?')) return false;
+                if (window.__confirmBlocked) return false;
             }
             // 3) ไม่พบตั๋วเดิม -> เพิ่มในแถวว่างแถวแรก (เหมือนเดิม)
             if (!updating) {
@@ -13650,10 +13672,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน 6754a74691a4 และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน d8d09bcb2025 และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='6754a74691a4'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='d8d09bcb2025'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
@@ -15668,6 +15690,8 @@ html body .cl-add:not(#_x){grid-template-columns:1fr !important}
     tkSameDay:['bad','ตารางเขียนตั๋ว: คีย์ซ้ำในวันเดียว','เขียนตั๋วใบเดียวกัน 2 แถวในวันเดียว → ยอดรวมวันนั้นเกิน'],
     tkLater:['mid','ตารางเขียนตั๋ว: ออกเลขเดียวกันคนละวัน','ตั๋วใหม่ออกซ้ำเลขเดิมไม่ได้ → แถวหนึ่งน่าจะคีย์เลข/เล่ม/เดือนผิด'],
     tkYear:['ok','ตารางเขียนตั๋ว: คนละปี','ห่างกันเกินครึ่งปี = คนละใบ ปกติ'],
+    ntDup:['bad','ตั๋วใหม่ติดซ้ำ','เลขตั๋วใหม่ + เล่มเดียวกันถูกติดให้ตั๋วเดิม 2 ใบ ในเดือนเดียวกัน → ใบหนึ่งน่าจะคีย์เลขตั๋วใหม่ผิด'],
+    ntYear:['ok','ตั๋วใหม่: คนละปี','เลขตั๋วใหม่วนซ้ำคนละปี ปกติ'],
     rawSame:['bad','ข้อมูลดิบ: ใบเดียวกันซ้ำ','วันที่จำนำเดียวกันแต่มี 2 แถว → ควรตัดซ้ำตอนนำเข้า'],
     rawYear:['ok','ข้อมูลดิบ: คนละปี','เลข+เล่ม+เดือนเดียวกันแต่วันที่จำนำคนละปี = คนละใบ ระบบแยกด้วยวันที่'],
     rawBook:['mid','ข้อมูลดิบ: เลข+เดือนเดียวกันคนละเล่ม','ใบเก่าปีก่อนกับใบปีนี้ยังค้างทั้งคู่ → ตอนค้นต้องใส่เล่มด้วย ไม่งั้นระบบไม่รู้ว่าใบไหน']
@@ -15689,6 +15713,14 @@ html body .cl-add:not(#_x){grid-template-columns:1fr !important}
         else { var p=e.length===2&&e[0].src==='สธ.3'&&e[1].src==='สธ.3'?[e[0].date,e[1].date].sort().join('~'):''; why=p&&pair[p]>=5?'dbFileTwice':'dbLater'; } }
       out.push({k:k,why:why,e:e});
     });
+    /* ตั๋วใหม่ที่ติดในตารางรักษาของ (newTicket + newBook + เดือนที่ออก) */
+    var NG={};
+    Object.keys(db).forEach(function(dk){ var d=db[dk]; if(!/^\d{4}-\d\d-\d\d$/.test(dk)||!d||!d.data) return; var mi=+dk.slice(5,7);
+      Object.keys(d.data).forEach(function(mn){ if(TH.indexOf(String(mn).trim())<0||!Array.isArray(d.data[mn])) return;
+        d.data[mn].forEach(function(r,ix){ if(!r||!String(r.newTicket||'').trim()) return; var k=mi+'|'+N(r.newTicket)+'|'+N(r.newBook);
+          (NG[k]=NG[k]||[]).push({date:dk,mi:mi,t:String(r.newTicket).trim(),b:String(r.newBook||'').trim(),a:num(r.newAmount),ty:'ตั๋วใหม่ของ '+String(r.type||'')+' '+String(r.ticket||''),src:r.importSource==='PDF'?'สธ.3':'คีย์เอง',row:ix+1}); }); }); });
+    Object.keys(NG).forEach(function(k){ var e=NG[k]; if(e.length<2) return; e.sort(function(x,y){return x.date<y.date?-1:x.date>y.date?1:x.row-y.row});
+      var far=e.every(function(x,i){return !i||gap(e[i-1].date,x.date)>=200}); out.push({k:'n'+k,why:far?'ntYear':'ntDup',e:e}); });
     return out;
   }
   function scanTkw(){

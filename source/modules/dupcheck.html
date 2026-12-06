@@ -79,6 +79,8 @@
     tkSameDay:['bad','ตารางเขียนตั๋ว: คีย์ซ้ำในวันเดียว','เขียนตั๋วใบเดียวกัน 2 แถวในวันเดียว → ยอดรวมวันนั้นเกิน'],
     tkLater:['mid','ตารางเขียนตั๋ว: ออกเลขเดียวกันคนละวัน','ตั๋วใหม่ออกซ้ำเลขเดิมไม่ได้ → แถวหนึ่งน่าจะคีย์เลข/เล่ม/เดือนผิด'],
     tkYear:['ok','ตารางเขียนตั๋ว: คนละปี','ห่างกันเกินครึ่งปี = คนละใบ ปกติ'],
+    ntDup:['bad','ตั๋วใหม่ติดซ้ำ','เลขตั๋วใหม่ + เล่มเดียวกันถูกติดให้ตั๋วเดิม 2 ใบ ในเดือนเดียวกัน → ใบหนึ่งน่าจะคีย์เลขตั๋วใหม่ผิด'],
+    ntYear:['ok','ตั๋วใหม่: คนละปี','เลขตั๋วใหม่วนซ้ำคนละปี ปกติ'],
     rawSame:['bad','ข้อมูลดิบ: ใบเดียวกันซ้ำ','วันที่จำนำเดียวกันแต่มี 2 แถว → ควรตัดซ้ำตอนนำเข้า'],
     rawYear:['ok','ข้อมูลดิบ: คนละปี','เลข+เล่ม+เดือนเดียวกันแต่วันที่จำนำคนละปี = คนละใบ ระบบแยกด้วยวันที่'],
     rawBook:['mid','ข้อมูลดิบ: เลข+เดือนเดียวกันคนละเล่ม','ใบเก่าปีก่อนกับใบปีนี้ยังค้างทั้งคู่ → ตอนค้นต้องใส่เล่มด้วย ไม่งั้นระบบไม่รู้ว่าใบไหน']
@@ -100,6 +102,14 @@
         else { var p=e.length===2&&e[0].src==='สธ.3'&&e[1].src==='สธ.3'?[e[0].date,e[1].date].sort().join('~'):''; why=p&&pair[p]>=5?'dbFileTwice':'dbLater'; } }
       out.push({k:k,why:why,e:e});
     });
+    /* ตั๋วใหม่ที่ติดในตารางรักษาของ (newTicket + newBook + เดือนที่ออก) */
+    var NG={};
+    Object.keys(db).forEach(function(dk){ var d=db[dk]; if(!/^\d{4}-\d\d-\d\d$/.test(dk)||!d||!d.data) return; var mi=+dk.slice(5,7);
+      Object.keys(d.data).forEach(function(mn){ if(TH.indexOf(String(mn).trim())<0||!Array.isArray(d.data[mn])) return;
+        d.data[mn].forEach(function(r,ix){ if(!r||!String(r.newTicket||'').trim()) return; var k=mi+'|'+N(r.newTicket)+'|'+N(r.newBook);
+          (NG[k]=NG[k]||[]).push({date:dk,mi:mi,t:String(r.newTicket).trim(),b:String(r.newBook||'').trim(),a:num(r.newAmount),ty:'ตั๋วใหม่ของ '+String(r.type||'')+' '+String(r.ticket||''),src:r.importSource==='PDF'?'สธ.3':'คีย์เอง',row:ix+1}); }); }); });
+    Object.keys(NG).forEach(function(k){ var e=NG[k]; if(e.length<2) return; e.sort(function(x,y){return x.date<y.date?-1:x.date>y.date?1:x.row-y.row});
+      var far=e.every(function(x,i){return !i||gap(e[i-1].date,x.date)>=200}); out.push({k:'n'+k,why:far?'ntYear':'ntDup',e:e}); });
     return out;
   }
   function scanTkw(){
