@@ -7,7 +7,7 @@
 <script>
 (function(){
   var KEY='pawn_print_trim', SPARE=2;
-  function on(){ try{ return localStorage.getItem(KEY)!=='0'; }catch(e){ return true; } }
+  function on(){ if(typeof window.__ptMem==='boolean') return window.__ptMem; /* จำในหน้าไว้ด้วย เผื่อบันทึกลงเครื่องไม่ได้ (พื้นที่เต็ม) */ try{ return localStorage.getItem(KEY)!=='0'; }catch(e){ return true; } }
   function trim(){
     var box=document.getElementById('print-preview-table-container'); if(!box) return 0;
     var rows=[].slice.call(box.querySelectorAll('tbody > tr')).filter(function(tr){ var f=tr.firstElementChild; return f&&/^\d+$/.test(f.textContent.trim()); });
@@ -23,7 +23,7 @@
     var btn=document.querySelector('#print-preview-modal button[onclick="printCurrentPreview()"]'); if(!btn) return;
     var l=document.createElement('label'); l.id='pf-opt'; l.innerHTML='<input type="checkbox" id="pf-ck"> ตัดแถวว่างท้ายตาราง <small id="pf-note"></small>';
     btn.parentNode.insertBefore(l,btn); var ck=l.querySelector('input'); ck.checked=on();
-    ck.onchange=function(){ try{ localStorage.setItem(KEY,ck.checked?'1':'0'); }catch(e){} try{ openPrintPreview(); }catch(e){} try{ var sa=document.getElementById('print-preview-scroll-area'); if(sa) sa.scrollTop=0; }catch(e){} };
+    ck.onchange=function(){ window.__ptMem=!!ck.checked; try{ localStorage.setItem(KEY,ck.checked?'1':'0'); }catch(e){} try{ openPrintPreview(); }catch(e){} try{ var sa=document.getElementById('print-preview-scroll-area'); if(sa) sa.scrollTop=0; }catch(e){} };
   }
   var op=window.openPrintPreview; if(typeof op==='function'){ window.openPrintPreview=function(){ var r=op.apply(this,arguments); try{ mount(); var ck0=document.getElementById('pf-ck'); if(ck0) ck0.checked=on(); /* ค่าตั้งใช้ร่วมกับตารางเขียนตั๋ว → อ่านใหม่ทุกครั้งที่เปิด */ var n=on()?trim():0; note(n); }catch(e){ console.error(e); } try{ wfit(); sfit(); }catch(e){} return r; }; try{ openPrintPreview=window.openPrintPreview; }catch(e){} }
   var zs=null;

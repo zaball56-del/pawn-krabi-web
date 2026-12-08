@@ -206,7 +206,7 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
       var renew=rN-(S2.newN||0), renewAmt=rA-(S2.newAmt||0), dN=(S2.n||0)-rN, dA=Math.round(((S2.amt||0)-rA)*100)/100;
       h+='<div class="cv-src main"><div class="cv-row"><div>นำเข้า สธ.2<small>'+esc(S2.file||'')+(at?' · '+at.toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')+'</small></div><b>'+fmt(S2.amt)+'</b></div>'
         +'<div class="cv-row"><div>จำนำใหม่<small>ตั๋วที่ไม่มีตั๋วเดิม</small></div><b>'+fmt(S2.newN)+' ราย · '+fmt(S2.newAmt)+'</b></div>'
-        +'<div class="cv-row"><div>ต่อ/เปลี่ยนตั๋ว (ส/พ/ผ)<small>ออกตั๋วใหม่แทนตั๋วเดิม</small></div><b>'+fmt(renew)+' ราย · '+fmt(renewAmt)+'</b></div></div>'+(hasR&&(dN||dA)?'<div class="cv-row" style="color:#b45309"><div>ยอดรวมท้าย สธ.2 ต่างจากที่อ่านได้<small>บัญชีใช้ยอดรวมท้าย สธ.2</small></div><b>'+(dN>0?'+':'')+fmt(dN)+' ราย · '+(dA>0?'+':'')+fmt(dA)+'</b></div>':'')+'</div>';
+        +'<div class="cv-row"><div>ต่อ/เปลี่ยนตั๋ว (ส/พ/ผ)<small>ออกตั๋วใหม่แทนตั๋วเดิม</small></div><b>'+fmt(renew)+' ราย · '+fmt(renewAmt)+'</b></div>'+(hasR&&(dN||dA)?'<div class="cv-row" style="color:#b45309"><div>ยอดรวมท้าย สธ.2 ต่างจากที่อ่านได้<small>บัญชีใช้ยอดรวมท้าย สธ.2</small></div><b>'+(dN>0?'+':'')+fmt(dN)+' ราย · '+(dA>0?'+':'')+fmt(dA)+'</b></div>':'')+'</div>';
       var setA=P?cn(P.amount):cn(S2.amt), setC=P?cn(P.count):cn(S2.n);
       if(Math.round(setA)!==Math.round(s.a)||setC!==s.c) h+='<div class="cv-warn">ยอดในสรุปประจำวัน ('+fmt(s.c)+' ราย / '+fmt(s.a)+') ไม่เท่ายอด สธ.2 ('+fmt(setC)+' ราย / '+fmt(setA)+') — ช่องรับจำนำถูกพิมพ์แก้หลังนำเข้า</div>';
       if(Array.isArray(S2.rows)&&S2.rows.length){

@@ -8576,7 +8576,7 @@ html body.app-shell header > div > div:nth-child(2) > button:not(#hdr-gear){min-
     var okN=P.total?(n===P.total.n):null, okA=P.total?(Math.abs(sum-P.total.amt)<0.01):null;
     var chips=[
       ['ok',okN===false||okA===false?'bad':'ok','อ่านได้ / ยอดรายงาน',fmt0(n)+' ราย',okN===null?'ไม่พบยอดรวมท้ายรายงาน':(okN&&okA?'✓ ตรงกับยอดรวมในรายงาน':'✗ ไม่ตรง รายงาน '+fmt0(P.total.n)+' ราย / '+fmt(P.total.amt))],
-      ['amt','ok','เงินต้นรวม',fmt(sum),'บาท'],
+      ['amt','ok','เงินต้นรวม (อ่านได้)',fmt(sum),'บาท'],
       ['new','new','จำนำใหม่ (ไม่มีตั๋วเดิม)',fmt0(cnt.new)+' ราย',fmt(amt.new)+' บาท'],
       ['rn','ok','ต่อตั๋ว (มีตั๋วเดิม)',fmt0(n-cnt.new)+' ราย',fmt(amt.renew)+' บาท'],
       ['w',(cnt.conflict+cnt.nofound)?'warn':'ok','ต้องตรวจ',fmt0(cnt.conflict+cnt.nofound)+' ราย',cnt.conflict+' ขัดกับบัญชี · '+cnt.nofound+' ไม่พบตั๋วเดิม']];
@@ -10534,7 +10534,7 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
   $('tkw-find').onclick=function(){ P.classList.toggle('s-on'); if(P.classList.contains('s-on')) $('tkw-q').focus(); else { $('tkw-q').value=''; mark(''); } };
   function mark(q){ var first=null; [].forEach.call(T.querySelectorAll('input[data-f="0"]'),function(el){ var hit=q&&el.value.indexOf(q)>=0; el.classList.toggle('hit',!!hit); if(hit&&!first) first=el; }); return first; }
   $('tkw-q').oninput=function(){ var q=this.value.trim(), f=mark(q); if(!f&&q&&!wide.matches){ for(var g=0;g<NG();g++){ if(day.r[g].some(function(x){return x[0].indexOf(q)>=0})){ setCur(g); f=mark(q); break; } } } if(f){ if(wide.matches) setCur(+f.dataset.g); f.scrollIntoView({block:'center'}); } };
-  function trimOn(){ try{ return localStorage.getItem('pawn_print_trim')!=='0'; }catch(e){ return true; } }
+  function trimOn(){ if(typeof window.__ptMem==='boolean') return window.__ptMem; try{ return localStorage.getItem('pawn_print_trim')!=='0'; }catch(e){ return true; } }
   function ptrim(){ var rows=[].slice.call(document.querySelectorAll('#tkw-table tbody tr:not(.tot)')); rows.forEach(function(r){ r.classList.remove('pt-hide'); }); if(!trimOn()) return 0;
     var last=-1; rows.forEach(function(r,i){ if([].some.call(r.querySelectorAll('input'),function(x){ return String(x.value||'').trim()!==''; })) last=i; });
     var keep=Math.min(rows.length,Math.max(last+3,6)), n=0; for(var i=keep;i<rows.length;i++){ rows[i].classList.add('pt-hide'); n++; } return n; }
@@ -10554,7 +10554,7 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
   function pvFit(){ var P=$('tkw-pv-paper'), box=P.parentNode, k=Math.max(0.5,Math.min(1,(box.clientWidth-24)/1123)); P.style.zoom=k; }
   function pvClose(){ $('tkw-page').classList.remove('pv-on'); }
   window.addEventListener('resize',function(){ if($('tkw-page').classList.contains('pv-on')) pvFit(); });
-  $('tkw-pv-tck').onchange=function(){ try{ localStorage.setItem('pawn_print_trim',this.checked?'1':'0'); }catch(e){} pvOpen(); };
+  $('tkw-pv-tck').onchange=function(){ window.__ptMem=!!this.checked; try{ localStorage.setItem('pawn_print_trim',this.checked?'1':'0'); }catch(e){} pvOpen(); };
   $('tkw-pv-x').onclick=pvClose; $('tkw-pv-go').onclick=function(){ var b=this; b.disabled=true; b.textContent='⏳ กำลังเตรียมพิมพ์…'; setTimeout(function(){ pvClose(); setTimeout(function(){ try{ window.print(); }catch(e){} setTimeout(function(){ b.disabled=false; b.textContent='🖨 พิมพ์จริง'; },800); },60); },30); };
   $('tkw-print').onclick=pvOpen;
 
@@ -11920,7 +11920,7 @@ body.tbl-lock #ledger-tbody td,body.tbl-lock #tkw-table td{cursor:not-allowed}
 <script>
 (function(){
   var KEY='pawn_print_trim', SPARE=2;
-  function on(){ try{ return localStorage.getItem(KEY)!=='0'; }catch(e){ return true; } }
+  function on(){ if(typeof window.__ptMem==='boolean') return window.__ptMem; /* จำในหน้าไว้ด้วย เผื่อบันทึกลงเครื่องไม่ได้ (พื้นที่เต็ม) */ try{ return localStorage.getItem(KEY)!=='0'; }catch(e){ return true; } }
   function trim(){
     var box=document.getElementById('print-preview-table-container'); if(!box) return 0;
     var rows=[].slice.call(box.querySelectorAll('tbody > tr')).filter(function(tr){ var f=tr.firstElementChild; return f&&/^\d+$/.test(f.textContent.trim()); });
@@ -11936,7 +11936,7 @@ body.tbl-lock #ledger-tbody td,body.tbl-lock #tkw-table td{cursor:not-allowed}
     var btn=document.querySelector('#print-preview-modal button[onclick="printCurrentPreview()"]'); if(!btn) return;
     var l=document.createElement('label'); l.id='pf-opt'; l.innerHTML='<input type="checkbox" id="pf-ck"> ตัดแถวว่างท้ายตาราง <small id="pf-note"></small>';
     btn.parentNode.insertBefore(l,btn); var ck=l.querySelector('input'); ck.checked=on();
-    ck.onchange=function(){ try{ localStorage.setItem(KEY,ck.checked?'1':'0'); }catch(e){} try{ openPrintPreview(); }catch(e){} try{ var sa=document.getElementById('print-preview-scroll-area'); if(sa) sa.scrollTop=0; }catch(e){} };
+    ck.onchange=function(){ window.__ptMem=!!ck.checked; try{ localStorage.setItem(KEY,ck.checked?'1':'0'); }catch(e){} try{ openPrintPreview(); }catch(e){} try{ var sa=document.getElementById('print-preview-scroll-area'); if(sa) sa.scrollTop=0; }catch(e){} };
   }
   var op=window.openPrintPreview; if(typeof op==='function'){ window.openPrintPreview=function(){ var r=op.apply(this,arguments); try{ mount(); var ck0=document.getElementById('pf-ck'); if(ck0) ck0.checked=on(); /* ค่าตั้งใช้ร่วมกับตารางเขียนตั๋ว → อ่านใหม่ทุกครั้งที่เปิด */ var n=on()?trim():0; note(n); }catch(e){ console.error(e); } try{ wfit(); sfit(); }catch(e){} return r; }; try{ openPrintPreview=window.openPrintPreview; }catch(e){} }
   var zs=null;
@@ -13679,10 +13679,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน ac67fa9d1fc0 และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน 9573e6594a49 และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='ac67fa9d1fc0'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='9573e6594a49'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
@@ -14334,7 +14334,7 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
       var renew=rN-(S2.newN||0), renewAmt=rA-(S2.newAmt||0), dN=(S2.n||0)-rN, dA=Math.round(((S2.amt||0)-rA)*100)/100;
       h+='<div class="cv-src main"><div class="cv-row"><div>นำเข้า สธ.2<small>'+esc(S2.file||'')+(at?' · '+at.toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')+'</small></div><b>'+fmt(S2.amt)+'</b></div>'
         +'<div class="cv-row"><div>จำนำใหม่<small>ตั๋วที่ไม่มีตั๋วเดิม</small></div><b>'+fmt(S2.newN)+' ราย · '+fmt(S2.newAmt)+'</b></div>'
-        +'<div class="cv-row"><div>ต่อ/เปลี่ยนตั๋ว (ส/พ/ผ)<small>ออกตั๋วใหม่แทนตั๋วเดิม</small></div><b>'+fmt(renew)+' ราย · '+fmt(renewAmt)+'</b></div></div>'+(hasR&&(dN||dA)?'<div class="cv-row" style="color:#b45309"><div>ยอดรวมท้าย สธ.2 ต่างจากที่อ่านได้<small>บัญชีใช้ยอดรวมท้าย สธ.2</small></div><b>'+(dN>0?'+':'')+fmt(dN)+' ราย · '+(dA>0?'+':'')+fmt(dA)+'</b></div>':'')+'</div>';
+        +'<div class="cv-row"><div>ต่อ/เปลี่ยนตั๋ว (ส/พ/ผ)<small>ออกตั๋วใหม่แทนตั๋วเดิม</small></div><b>'+fmt(renew)+' ราย · '+fmt(renewAmt)+'</b></div>'+(hasR&&(dN||dA)?'<div class="cv-row" style="color:#b45309"><div>ยอดรวมท้าย สธ.2 ต่างจากที่อ่านได้<small>บัญชีใช้ยอดรวมท้าย สธ.2</small></div><b>'+(dN>0?'+':'')+fmt(dN)+' ราย · '+(dA>0?'+':'')+fmt(dA)+'</b></div>':'')+'</div>';
       var setA=P?cn(P.amount):cn(S2.amt), setC=P?cn(P.count):cn(S2.n);
       if(Math.round(setA)!==Math.round(s.a)||setC!==s.c) h+='<div class="cv-warn">ยอดในสรุปประจำวัน ('+fmt(s.c)+' ราย / '+fmt(s.a)+') ไม่เท่ายอด สธ.2 ('+fmt(setC)+' ราย / '+fmt(setA)+') — ช่องรับจำนำถูกพิมพ์แก้หลังนำเข้า</div>';
       if(Array.isArray(S2.rows)&&S2.rows.length){

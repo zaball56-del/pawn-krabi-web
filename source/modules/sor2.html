@@ -221,7 +221,7 @@
     var okN=P.total?(n===P.total.n):null, okA=P.total?(Math.abs(sum-P.total.amt)<0.01):null;
     var chips=[
       ['ok',okN===false||okA===false?'bad':'ok','อ่านได้ / ยอดรายงาน',fmt0(n)+' ราย',okN===null?'ไม่พบยอดรวมท้ายรายงาน':(okN&&okA?'✓ ตรงกับยอดรวมในรายงาน':'✗ ไม่ตรง รายงาน '+fmt0(P.total.n)+' ราย / '+fmt(P.total.amt))],
-      ['amt','ok','เงินต้นรวม',fmt(sum),'บาท'],
+      ['amt','ok','เงินต้นรวม (อ่านได้)',fmt(sum),'บาท'],
       ['new','new','จำนำใหม่ (ไม่มีตั๋วเดิม)',fmt0(cnt.new)+' ราย',fmt(amt.new)+' บาท'],
       ['rn','ok','ต่อตั๋ว (มีตั๋วเดิม)',fmt0(n-cnt.new)+' ราย',fmt(amt.renew)+' บาท'],
       ['w',(cnt.conflict+cnt.nofound)?'warn':'ok','ต้องตรวจ',fmt0(cnt.conflict+cnt.nofound)+' ราย',cnt.conflict+' ขัดกับบัญชี · '+cnt.nofound+' ไม่พบตั๋วเดิม']];
