@@ -8582,13 +8582,15 @@ html body.app-shell header > div > div:nth-child(2) > button:not(#hdr-gear){min-
     // สรุปหมวดจำนำ
     var dk=$('s2-date').value, day=(typeof db!=='undefined')?db[dk]:null, srow=day&&day.data&&day.data['สรุปประจำวัน']&&day.data['สรุปประจำวัน'][1]||{};
     var curC=num(srow.count),curA=num(srow.amount);
-    var diff=(curC||curA)&&(curC!==n||Math.abs(curA-sum)>0.009);
+    /* ยอด "รับจำนำ" ยึดบรรทัด "รวม" ท้าย สธ.2 (ผู้ใช้ตัดสิน 8 ธ.ค. 69) · ไม่พบบรรทัดรวม → ใช้จำนวนแถวที่อ่านได้ */
+    var tOk=totOk(P), useN=tOk?P.total.n:n, useA=tOk?P.total.amt:sum;
+    var diff=(curC||curA)&&(curC!==useN||Math.abs(curA-useA)>0.009);
     S.setSummary=S.setSummary===undefined?true:S.setSummary; if(S.fillT===undefined) S.fillT=true;
     /* อ่านได้ไม่ครบ (ยอดไม่ตรงท้ายรายงาน) = ห้ามเติม ถ อัตโนมัติ กันแถวที่จริงเป็น ส/พ/ผ กลายเป็น ถ */
     var badTot=!(okN===true&&okA===true); S.fillLock=badTot; if(badTot) S.fillT=false;
     $('s2-sum').innerHTML='<b>หมวดจำนำ</b> · จำนำใหม่ '+fmt0(cnt.new)+' ราย ('+fmt(amt.new)+') + ต่อตั๋ว '+fmt0(n-cnt.new)+' ราย ('+fmt(amt.renew)+') = <b>'+fmt0(n)+' ราย / '+fmt(sum)+' บาท</b>'
       +'<br>สรุปประจำวัน แถว "รับจำนำ" ตอนนี้: '+(curC||curA?fmt0(curC)+' ราย / '+fmt(curA)+' บาท'+(diff?' <b style="color:#b45309">⚠ ไม่ตรงกับ สธ.2</b>':' ✓ ตรงกับ สธ.2'):'ยังว่าง')
-      +'<label class="chk"><input type="checkbox" id="s2-setsum" '+(S.setSummary?'checked':'')+' onchange="sor2SetSum(this.checked)"> ตั้งยอด "รับจำนำ" ในสรุปประจำวันเป็น '+fmt0(n)+' ราย / '+fmt(sum)+' บาท</label>'
+      +'<label class="chk"><input type="checkbox" id="s2-setsum" '+(S.setSummary?'checked':'')+' onchange="sor2SetSum(this.checked)"> ตั้งยอด "รับจำนำ" ในสรุปประจำวันเป็น '+fmt0(useN)+' ราย / '+fmt(useA)+' บาท'+(tOk?' <span style="font-weight:400;color:#64748b">(ตามยอดรวมท้าย สธ.2)</span>':' <span style="font-weight:400;color:#b45309">(ไม่พบยอดรวมท้าย สธ.2 · ใช้จำนวนที่อ่านได้)</span>')+'</label>'
       +(function(){ var nb=blankRows(day,S.res).length; return nb?'<label class="chk"'+(S.fillLock?' style="opacity:.55"':'')+'><input type="checkbox" id="s2-fillt" '+(S.fillT?'checked':'')+(S.fillLock?' disabled':'')+' onchange="sor2FillT(this.checked)"> เติมประเภท <b>ถ</b> (ไถ่ถอน) ให้แถวที่มีเลขตั๋วแต่ไม่อยู่ใน สธ.2 อีก <b>'+fmt0(nb)+'</b> แถว'+(S.fillLock?' <b style="color:#b91c1c">· ปิดไว้ เพราะ'+(okN===null?'ไม่พบยอดรวมท้ายรายงานให้เทียบ':'อ่านไฟล์ได้ไม่ครบ (ยอดไม่ตรงท้ายรายงาน)')+'</b>':'')+'</label>':''; })();
     if(S.addCol===undefined) S.addCol=true;
     if(colMissing(day,dk)) $('s2-sum').innerHTML+='<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#fef3c7;border:1px solid #fcd34d;color:#78350f"><b>⚠ บัญชีวันที่ '+esc(dk)+' ยังไม่มีคอลัมน์เดือน'+esc(mnOf(dk))+'</b> — ตั๋วใหม่จาก สธ.2 จะเข้ายอดของเดือนนี้ ถ้ายังไม่มีคอลัมน์ ยอดยกไปรวมจะไม่ตรงคงเหลือ'
@@ -8667,11 +8669,14 @@ html body.app-shell header > div > div:nth-child(2) > button:not(#hdr-gear){min-
       showAlert();
     }catch(e){ console.error(e); $('s2-st').innerHTML='<b style="color:#b91c1c">อ่าน PDF ไม่สำเร็จ</b> '+esc(e.message||e); }
   };
+  function totOk(P){ var t=P&&P.total; return !!(t&&isFinite(t.n)&&t.n>0&&isFinite(t.amt)&&t.amt>0); }
   window.sor2Commit=function(){
     var P=S.parsed,dk=$('s2-date').value; if(!P||!/^\d{4}-\d\d-\d\d$/.test(dk)) return alert('กรุณาเลือกวันที่');
     if(typeof db==='undefined') return;
     if(db[dk]&&db[dk].sor2&&!confirm('วันที่ '+dk+' เคยนำเข้า สธ.2 แล้ว\nต้องการเขียนทับข้อมูลเดิมหรือไม่?')) return;
     var a=analyze(P,dk), n=P.rows.length, sum=P.rows.reduce(function(s,r){return s+r.amount},0);
+    /* ยอดรับจำนำ + ยอดบวกช่องเดือน = บรรทัด "รวม" ท้าย สธ.2 (ผู้ใช้ตัดสิน 8 ธ.ค. 69) */
+    if(totOk(P)){ n=P.total.n; sum=P.total.amt; }
     var nNew=a.res.filter(function(o){return o.kind==='new'}), newAmt=nNew.reduce(function(s,o){return s+o.row.amount},0);
     var willFill=0,willFix=0;
     a.res.forEach(function(o,i){ if(o.kind==='fill'||o.kind==='ok'){ if(o.fill.length) willFill++; } else if(o.kind==='conflict'&&S.fix[i]) willFix++; });
@@ -13672,10 +13677,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน d8d09bcb2025 และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน 4e1086344c29 และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='d8d09bcb2025'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='4e1086344c29'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
