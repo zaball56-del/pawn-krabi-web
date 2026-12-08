@@ -8376,7 +8376,7 @@ html body.app-shell header > div > div:nth-child(2) > button:not(#hdr-gear){min-
 #sor2-modal .s2-tab{border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:999px;padding:5px 14px;font:inherit;font-size:12.5px;cursor:pointer}
 #sor2-modal .s2-tab.on{background:#4f46e5;border-color:#4f46e5;color:#fff;font-weight:700}
 #sor2-modal .s2-sug{font-size:13px;padding:10px 12px;border-radius:12px;background:#fffbeb;border:1px solid #fcd34d;color:#78350f;line-height:1.6}#sor2-modal .s2-sug button{margin-top:6px;border:0;border-radius:8px;padding:6px 14px;background:#f59e0b;color:#fff;font:inherit;font-weight:700;cursor:pointer}#sor2-modal .s2-sum{font-size:13px;line-height:1.7;padding:10px 12px;border-radius:12px;background:#eef2ff;border:1px solid #c7d2fe;color:#312e81}
-#sor2-modal .s2-sum label.chk{display:flex;gap:8px;align-items:center;margin:4px 0 0;font-weight:700;color:#1e1b4b;font-size:13px}
+#sor2-modal .s2-sum label.chk input{margin:0 8px 0 0;vertical-align:-2px;text-indent:0}#sor2-modal .s2-sum label.chk{display:block;padding-left:24px;text-indent:-24px;line-height:1.6;margin:4px 0 0;font-weight:700;color:#1e1b4b;font-size:13px}
 #sor2-modal .s2-tw{flex:none;border:1px solid #e2e8f0;border-radius:12px;overflow:auto;max-height:42vh;background:#fff}
 #sor2-modal table{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}
 #sor2-modal th{position:sticky;top:0;background:#e0e7ff;color:#312e81;padding:8px;text-align:left;font-weight:700;border-bottom:1px solid #c7d2fe}
@@ -8454,7 +8454,9 @@ html body.app-shell header > div > div:nth-child(2) > button:not(#hdr-gear){min-
         if(!isM&&!isT) return;
         var nr=items.filter(function(i){return Math.abs(i.y-it.y)<=5&&i!==it});
         var a=nr.filter(function(i){return /^[\d,]+\.\d\d$/.test(i.s.trim())})[0], c2=nr.filter(function(i){return /^[\d,]+$/.test(i.s.trim())})[0];
-        if(a&&c2){ var o={n:num(c2.s),amt:num(a.s)}; if(isM) tot.month=tot.month||o; else tot.total=tot.total||o; }
+        /* ยอดรวมจริงมีคำว่า "ราย" และ "บาท" อยู่บรรทัดเดียวกัน (กันคำว่า "รวม" ในรายละเอียดทรัพย์) → ใช้บรรทัดสุดท้ายแบบนี้ก่อน · ไม่มีเลยค่อยใช้บรรทัดแรกแบบเดิม */
+        var rb=nr.some(function(i){return i.s.trim()==='ราย'})&&nr.some(function(i){return i.s.trim()==='บาท'});
+        if(a&&c2){ var o={n:num(c2.s),amt:num(a.s)}, k=isM?'month':'total', kr=k+'RB'; if(rb) tot[kr]=o; else if(!tot[k]) tot[k]=o; }
       });
       var anchors=items.filter(function(i){return i.x>60&&i.x<130&&/^\d{1,6}\s*\/\s*\d{1,4}$/.test(i.s.trim())});
       anchors.forEach(function(a){
@@ -8480,7 +8482,7 @@ html body.app-shell header > div > div:nth-child(2) > button:not(#hdr-gear){min-
       if(isNaN(f.amount)&&!isNaN(r.amount)) f.amount=r.amount; });
     rows=dedup;
     var all=pages.join(' \n ');
-    var out={rows:rows,dupLines:dupN,date:'',total:tot.total||null,month:tot.month||null,goldBuy:null,goldSell:null};
+    var out={rows:rows,dupLines:dupN,date:'',total:tot.totalRB||tot.total||null,month:tot.monthRB||tot.month||null,goldBuy:null,goldSell:null};
     var dm=new RegExp('(\\d{1,2})\\s*('+TH.join('|')+')\\s*(\\d{4})').exec(pages[0]||'');
     if(dm){var yy=Number(dm[3]); if(yy>2400) yy-=543; out.date=yy+'-'+String(TH.indexOf(dm[2])+1).padStart(2,'0')+'-'+String(Number(dm[1])).padStart(2,'0');}
     var gb=/ซ.{0,3}อบาทละ\s*([\d,]+\.\d\d)/.exec(pages[0]||''), gs=/ขายบาทละ\s*([\d,]+\.\d\d)/.exec(pages[0]||'');
@@ -8588,7 +8590,7 @@ html body.app-shell header > div > div:nth-child(2) > button:not(#hdr-gear){min-
     S.setSummary=S.setSummary===undefined?true:S.setSummary; if(S.fillT===undefined) S.fillT=true;
     /* อ่านได้ไม่ครบ (ยอดไม่ตรงท้ายรายงาน) = ห้ามเติม ถ อัตโนมัติ กันแถวที่จริงเป็น ส/พ/ผ กลายเป็น ถ */
     var badTot=!(okN===true&&okA===true); S.fillLock=badTot; if(badTot) S.fillT=false;
-    $('s2-sum').innerHTML='<b>หมวดจำนำ</b> · จำนำใหม่ '+fmt0(cnt.new)+' ราย ('+fmt(amt.new)+') + ต่อตั๋ว '+fmt0(n-cnt.new)+' ราย ('+fmt(amt.renew)+') = <b>'+fmt0(n)+' ราย / '+fmt(sum)+' บาท</b>'
+    $('s2-sum').innerHTML='<b>หมวดจำนำ</b> · จำนำใหม่ '+fmt0(cnt.new)+' ราย ('+fmt(amt.new)+') + ต่อตั๋ว '+fmt0(n-cnt.new)+' ราย ('+fmt(amt.renew)+') = อ่านได้ <b>'+fmt0(n)+' ราย / '+fmt(sum)+' บาท</b>'+(tOk&&(useN!==n||Math.abs(useA-sum)>0.009)?' · <b style="color:#b45309">บัญชีใช้ยอดรวมท้าย สธ.2: '+fmt0(useN)+' ราย / '+fmt(useA)+' บาท</b>':'')
       +'<br>สรุปประจำวัน แถว "รับจำนำ" ตอนนี้: '+(curC||curA?fmt0(curC)+' ราย / '+fmt(curA)+' บาท'+(diff?' <b style="color:#b45309">⚠ ไม่ตรงกับ สธ.2</b>':' ✓ ตรงกับ สธ.2'):'ยังว่าง')
       +'<label class="chk"><input type="checkbox" id="s2-setsum" '+(S.setSummary?'checked':'')+' onchange="sor2SetSum(this.checked)"> ตั้งยอด "รับจำนำ" ในสรุปประจำวันเป็น '+fmt0(useN)+' ราย / '+fmt(useA)+' บาท'+(tOk?' <span style="font-weight:400;color:#64748b">(ตามยอดรวมท้าย สธ.2)</span>':' <span style="font-weight:400;color:#b45309">(ไม่พบยอดรวมท้าย สธ.2 · ใช้จำนวนที่อ่านได้)</span>')+'</label>'
       +(function(){ var nb=blankRows(day,S.res).length; return nb?'<label class="chk"'+(S.fillLock?' style="opacity:.55"':'')+'><input type="checkbox" id="s2-fillt" '+(S.fillT?'checked':'')+(S.fillLock?' disabled':'')+' onchange="sor2FillT(this.checked)"> เติมประเภท <b>ถ</b> (ไถ่ถอน) ให้แถวที่มีเลขตั๋วแต่ไม่อยู่ใน สธ.2 อีก <b>'+fmt0(nb)+'</b> แถว'+(S.fillLock?' <b style="color:#b91c1c">· ปิดไว้ เพราะ'+(okN===null?'ไม่พบยอดรวมท้ายรายงานให้เทียบ':'อ่านไฟล์ได้ไม่ครบ (ยอดไม่ตรงท้ายรายงาน)')+'</b>':'')+'</label>':''; })();
@@ -13677,10 +13679,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน 4e1086344c29 และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน 357da2539367 และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='4e1086344c29'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='357da2539367'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;

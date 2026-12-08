@@ -56,5 +56,18 @@ const CHECK=([dk])=>{ const S='สรุปประจำวัน', n=v=>Numbe
     ok(r.ym20===r.bal19&&r.bal20===r.sum20,'['+name+'] วันถัดไปยอดต่อเนื่อง');
     ok(r.r801==='ถ/9001/230/2500.4','['+name+'] ยังเติมข้อมูลตั๋วจากแถวที่อ่านได้ตามเดิม');
     ok(!pg.errs.length,'['+name+'] ไม่มี error '+pg.errs.join('|')); await pg.close(); }
+  { /* ตัวอ่าน: คำว่า "รวม" ในรายละเอียดทรัพย์ต้องไม่ถูกนับเป็นยอดรวม · ใช้บรรทัดที่มี "ราย"+"บาท" */
+    const pg=await page(b,false);
+    const r=await pg.evaluate(async()=>{ const I=(s,x,y)=>({str:s,transform:[1,0,0,1,x,y]});
+      const pg1=[I('ส 801/8',70,700),I('9001/230',100,700),I('รวม',200,700),I('5',350,700),I('35,000.00',450,700),
+                 I('9002/230',100,680),I('2',350,680),I('1,000.00',450,680),
+                 I('รวม',200,600),I('ราย',379,600),I('2',348,600),I('36,000.00',413,600),I('บาท',491,600),
+                 I('ตั้งแต่ต้นเดือนรวม',150,580),I('50',225,580),I('ราย',269,580),I('900,000.00',294,580),I('บาท',392,580)];
+      const orig=window.__ensurePdfjs; window.__ensurePdfjs=async()=>({getDocument:()=>({promise:Promise.resolve({numPages:1,getPage:async()=>({getTextContent:async()=>({items:pg1})})})})});
+      try{ const P=await window.__sor2.parse(new ArrayBuffer(8)); return {rows:P.rows.length,total:P.total,month:P.month}; } finally{ window.__ensurePdfjs=orig; } });
+    console.log('   parse',JSON.stringify(r));
+    ok(r.total&&r.total.n===2&&r.total.amt===36000,'[ตัวอ่าน] ไม่หยิบ "รวม" ในรายละเอียดทรัพย์ · ใช้บรรทัดยอดรวมจริง');
+    ok(r.month&&r.month.n===50,'[ตัวอ่าน] ยอดตั้งแต่ต้นเดือนอ่านได้');
+    ok(!pg.errs.length,'[ตัวอ่าน] ไม่มี error '+pg.errs.join('|')); await pg.close(); }
   await b.close(); console.log(fail?'❌ FAIL '+fail:'✅ ผ่านทั้งหมด'); process.exit(fail?1:0);
 })();
