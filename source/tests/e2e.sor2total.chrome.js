@@ -47,6 +47,8 @@ const CHECK=([dk])=>{ const S='สรุปประจำวัน', n=v=>Numbe
     await pg.evaluate(()=>sor2Commit()); await sleep(300);
     await pg.evaluate(()=>{ currentDate='2026-11-20'; syncBroughtForwardForDate('2026-11-20',false); renderTable(); });
     const r=await pg.evaluate(CHECK,['2026-11-19']);
+    const pb=await pg.evaluate(()=>{ currentDate='2026-11-19'; renderTable(); window.cvOpenPledge(); const m=document.getElementById('pb-modal'); const t=m?m.innerText.replace(/\s+/g,' '):''; const c=m&&m.querySelector('.cv-x,.cv-close,button'); return t; });
+    console.log('   ที่มา',(pb.match(/ต่อ\/เปลี่ยนตั๋ว.{0,120}/)||[''])[0]);
     const want=exp.split('/'); console.log('   ',name,JSON.stringify({s1:r.s1,sor2:r.sor2,bal19:r.bal19,sum19:r.sum19}));
     ok(lbl.includes('ตั้งยอด "รับจำนำ" ในสรุปประจำวันเป็น '+want[0]+' ราย')&&(hasTot?lbl.includes('ตามยอดรวมท้าย สธ.2'):lbl.includes('ไม่พบยอดรวมท้าย')),'['+name+'] ป้ายติ๊กบอกยอดที่จะตั้ง');
     ok(r.s1===exp,'['+name+'] สรุปประจำวัน "รับจำนำ" = '+exp+' (ได้ '+r.s1+')');
@@ -54,6 +56,7 @@ const CHECK=([dk])=>{ const S='สรุปประจำวัน', n=v=>Numbe
     ok(r.sor2==='พฤศจิกายน '+want[0]+' '+want[1],'['+name+'] ยอดบวกช่องเดือนพฤศจิกายน = '+exp+' (ได้ '+r.sor2+')');
     ok(r.bal19===r.sum19,'['+name+'] คงเหลือ = ยกไปรวม ('+r.bal19+' vs '+r.sum19+')');
     ok(r.ym20===r.bal19&&r.bal20===r.sum20,'['+name+'] วันถัดไปยอดต่อเนื่อง');
+    ok(/ต่อ\/เปลี่ยนตั๋ว \(ส\/พ\/ผ\) ออกตั๋วใหม่แทนตั๋วเดิม 2 ราย/.test(pb)&&(hasTot?/ต่างจากที่อ่านได้ บัญชีใช้ยอดรวมท้าย สธ.2 -1 ราย/.test(pb):!/ต่างจากที่อ่านได้/.test(pb)),'['+name+'] หน้าที่มาของยอดรับจำนำ: ต่อตั๋วนับจากแถว (2 ราย) + บอกส่วนต่างยอดรวม');
     ok(r.r801==='ถ/9001/230/2500.4','['+name+'] ยังเติมข้อมูลตั๋วจากแถวที่อ่านได้ตามเดิม');
     ok(!pg.errs.length,'['+name+'] ไม่มี error '+pg.errs.join('|')); await pg.close(); }
   { /* ตัวอ่าน: คำว่า "รวม" ในรายละเอียดทรัพย์ต้องไม่ถูกนับเป็นยอดรวม · ใช้บรรทัดที่มี "ราย"+"บาท" */

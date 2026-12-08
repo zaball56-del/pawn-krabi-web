@@ -11936,9 +11936,9 @@ body.tbl-lock #ledger-tbody td,body.tbl-lock #tkw-table td{cursor:not-allowed}
     var btn=document.querySelector('#print-preview-modal button[onclick="printCurrentPreview()"]'); if(!btn) return;
     var l=document.createElement('label'); l.id='pf-opt'; l.innerHTML='<input type="checkbox" id="pf-ck"> ตัดแถวว่างท้ายตาราง <small id="pf-note"></small>';
     btn.parentNode.insertBefore(l,btn); var ck=l.querySelector('input'); ck.checked=on();
-    ck.onchange=function(){ try{ localStorage.setItem(KEY,ck.checked?'1':'0'); }catch(e){} try{ openPrintPreview(); }catch(e){} };
+    ck.onchange=function(){ try{ localStorage.setItem(KEY,ck.checked?'1':'0'); }catch(e){} try{ openPrintPreview(); }catch(e){} try{ var sa=document.getElementById('print-preview-scroll-area'); if(sa) sa.scrollTop=0; }catch(e){} };
   }
-  var op=window.openPrintPreview; if(typeof op==='function'){ window.openPrintPreview=function(){ var r=op.apply(this,arguments); try{ mount(); var n=on()?trim():0; note(n); }catch(e){ console.error(e); } try{ wfit(); sfit(); }catch(e){} return r; }; try{ openPrintPreview=window.openPrintPreview; }catch(e){} }
+  var op=window.openPrintPreview; if(typeof op==='function'){ window.openPrintPreview=function(){ var r=op.apply(this,arguments); try{ mount(); var ck0=document.getElementById('pf-ck'); if(ck0) ck0.checked=on(); /* ค่าตั้งใช้ร่วมกับตารางเขียนตั๋ว → อ่านใหม่ทุกครั้งที่เปิด */ var n=on()?trim():0; note(n); }catch(e){ console.error(e); } try{ wfit(); sfit(); }catch(e){} return r; }; try{ openPrintPreview=window.openPrintPreview; }catch(e){} }
   var zs=null;
   function wfit(){ wreset(); var m=document.getElementById('print-preview-modal'); if(!m||m.classList.contains('hidden')) return;
     var t=document.querySelector('#print-preview-table-container table'); if(!t) return; var old=t.style.width; t.style.width='0px'; var w=t.offsetWidth; t.style.width=old;
@@ -13679,10 +13679,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน 357da2539367 และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน ac67fa9d1fc0 และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='357da2539367'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='ac67fa9d1fc0'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
@@ -14329,10 +14329,12 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
     var s=sumRow(k,1), h='<section class="cv-sec"><div class="cv-sub">'+esc(dlong(k))+'</div><div class="cv-hero"><b>'+fmt(s.a)+' บาท</b><span>'+fmt(s.c)+' ราย · ยอดรับจำนำในสรุปประจำวัน</span></div>';
     var S2=day&&day.sor2, P=day&&day.pledgeSor2, M=day&&day.pledgeManual;
     if(S2){ var at=S2.at&&typeof S2.at==='number'?new Date(S2.at):null;
-      var renew=(S2.n||0)-(S2.newN||0), renewAmt=(S2.amt||0)-(S2.newAmt||0);
+      /* ต่อตั๋ว = แถวที่อ่านได้ − จำนำใหม่ (นับจากแถวทั้งคู่) · S2.n/amt = ยอดรวมท้าย สธ.2 อาจต่างจากแถวที่อ่านได้ (8 ธ.ค. 69) */
+      var hasR=Array.isArray(S2.rows)&&S2.rows.length, rN=hasR?S2.rows.length:(S2.n||0), rA=hasR?S2.rows.reduce(function(t,r){return t+(Number(r&&r[6])||0)},0):(S2.amt||0);
+      var renew=rN-(S2.newN||0), renewAmt=rA-(S2.newAmt||0), dN=(S2.n||0)-rN, dA=Math.round(((S2.amt||0)-rA)*100)/100;
       h+='<div class="cv-src main"><div class="cv-row"><div>นำเข้า สธ.2<small>'+esc(S2.file||'')+(at?' · '+at.toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')+'</small></div><b>'+fmt(S2.amt)+'</b></div>'
         +'<div class="cv-row"><div>จำนำใหม่<small>ตั๋วที่ไม่มีตั๋วเดิม</small></div><b>'+fmt(S2.newN)+' ราย · '+fmt(S2.newAmt)+'</b></div>'
-        +'<div class="cv-row"><div>ต่อ/เปลี่ยนตั๋ว (ส/พ/ผ)<small>ออกตั๋วใหม่แทนตั๋วเดิม</small></div><b>'+fmt(renew)+' ราย · '+fmt(renewAmt)+'</b></div></div>';
+        +'<div class="cv-row"><div>ต่อ/เปลี่ยนตั๋ว (ส/พ/ผ)<small>ออกตั๋วใหม่แทนตั๋วเดิม</small></div><b>'+fmt(renew)+' ราย · '+fmt(renewAmt)+'</b></div></div>'+(hasR&&(dN||dA)?'<div class="cv-row" style="color:#b45309"><div>ยอดรวมท้าย สธ.2 ต่างจากที่อ่านได้<small>บัญชีใช้ยอดรวมท้าย สธ.2</small></div><b>'+(dN>0?'+':'')+fmt(dN)+' ราย · '+(dA>0?'+':'')+fmt(dA)+'</b></div>':'')+'</div>';
       var setA=P?cn(P.amount):cn(S2.amt), setC=P?cn(P.count):cn(S2.n);
       if(Math.round(setA)!==Math.round(s.a)||setC!==s.c) h+='<div class="cv-warn">ยอดในสรุปประจำวัน ('+fmt(s.c)+' ราย / '+fmt(s.a)+') ไม่เท่ายอด สธ.2 ('+fmt(setC)+' ราย / '+fmt(setA)+') — ช่องรับจำนำถูกพิมพ์แก้หลังนำเข้า</div>';
       if(Array.isArray(S2.rows)&&S2.rows.length){
