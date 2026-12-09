@@ -40,7 +40,7 @@
     p.then(function(){ var D2=rd(); if(D2) runTkw(dk,recs,D2); else noData(dk); },function(){ noData(dk); });
   }
   function runTkw(dk,recs,D){
-    var keyed=[]; D.m.forEach(function(m,g){ (D.r[g]||[]).forEach(function(x,i){ var t=nt(x[0]); if(t==='') return; keyed.push({month:+m,monthName:MN[m-1],ticket:t,amount:parseFloat(String(x[1]||'').replace(/,/g,''))||0,book:String(x[2]||''),row:i+1}); }); });
+    var keyed=[]; D.m.forEach(function(m,g){ (D.r[g]||[]).forEach(function(x,i){ var t=nt(x[0]); if(t==='') return; keyed.push({month:+m,monthName:MN[m-1],ticket:t,amount:parseFloat(String(x[1]||'').replace(/[,\s]/g,''))||0,book:String(x[2]||''),row:i+1}); }); });
     var byKeyT=new Map(); keyed.forEach(function(r){ var k=r.month+'|'+r.ticket; if(!byKeyT.has(k)) byKeyT.set(k,[]); byKeyT.get(k).push(r); });
     var pdfKeys=new Map(); recs.forEach(function(r){ var k=r.month+'|'+nt(r.ticket); pdfKeys.set(k,(pdfKeys.get(k)||0)+1); });
     var res=[],ok=0,am=0,miss=0,mm=0,ex=0,du=0,used=new Set();

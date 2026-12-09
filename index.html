@@ -10332,7 +10332,7 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
     day.pen=pv; day.cn=n-1; if(day.cls&&day.cls.length) day.cls.pop(); if(day.cls&&day.cls.length) day.cl=day.cls[day.cls.length-1]; else delete day.cl;
     commit(); penPaint(); penUI(); }
   function commit(){ day.u=Date.now(); if(day.pen) penStamp(day.pen); store[key]=day; save(); try{ markDirty(key); }catch(e){} try{ penPaint(); }catch(e){} }
-  function num(s){ var v=parseFloat(String(s||'').replace(/,/g,'')); return isNaN(v)?0:v; }
+  function num(s){ var v=parseFloat(String(s||'').replace(/[,\s]/g,'')); /* ตัดเว้นวรรคด้วย เช่น "1 000" = 1,000 (แก้บั๊ค 9 ธ.ค. 69) */ return isNaN(v)?0:v; }
   function fmt(v){ return v?v.toLocaleString('en-US'):'0'; }
   function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
   function totals(g){ var c=0,s=0; day.r[g].forEach(function(x){ if(x[0]!==''||x[1]!=='') c++; s=Math.round((s+num(x[1]))*100)/100; }); return {c:c,s:s}; }
@@ -10422,7 +10422,7 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
       penSet(pc,true); try{ showToast('ปิดบัญชีครั้งที่ '+nx+' แล้ว · ตัวเลขที่เขียนต่อจากนี้เป็นปากกาสี'+PENN[pc]); }catch(_){} } });
   $('tkw-tabs').onclick=function(e){ var b=e.target.closest('[data-tab]'); if(b) setCur(+b.dataset.tab); };
   var T=$('tkw-table');
-  T.addEventListener('input',function(e){ var el=e.target; if(el.tagName!=='INPUT') return; var g=+el.dataset.g,i=+el.dataset.i,f=+el.dataset.f; var k=g+'/'+i+'/'+f; if(undo._k!==k){ snap(); undo._k=k; } ensure(g,i); day.r[g][i][f]=el.value; if(f===0&&(day.r[g][i][2]||day.r[g][i][3])){ day.r[g][i][2]=''; day.r[g][i][3]=''; var sm=el.parentNode.querySelector('small,.bk-tag'); if(sm) sm.remove(); el.classList.remove('hb'); } commit(); tot(); tabs(); });
+  T.addEventListener('input',function(e){ var el=e.target; if(el.tagName!=='INPUT') return; var g=+el.dataset.g,i=+el.dataset.i,f=+el.dataset.f; var k=g+'/'+i+'/'+f; if(undo._k!==k){ snap(); undo._k=k; } ensure(g,i); if(f===1&&/-/.test(el.value)){ el.value=el.value.replace(/-/g,''); try{ if(typeof showToast==='function') showToast('ยอดเงินในตารางเขียนตั๋วติดลบไม่ได้'); }catch(_){} } /* ไม่รับยอดติดลบ เหมือนหน้าต่างคีย์ตั๋ว (แก้บั๊ค 9 ธ.ค. 69) */ day.r[g][i][f]=el.value; if(f===0&&(day.r[g][i][2]||day.r[g][i][3])){ day.r[g][i][2]=''; day.r[g][i][3]=''; var sm=el.parentNode.querySelector('small,.bk-tag'); if(sm) sm.remove(); el.classList.remove('hb'); } commit(); tot(); tabs(); });
   T.addEventListener('focusin',function(e){ var el=e.target; if(el.tagName==='INPUT'&&el.dataset.f==='1'){ el.value=el.value.replace(/,/g,''); } });
   T.addEventListener('focusout',function(e){ var el=e.target; if(el.tagName==='INPUT'&&el.dataset.f==='1'){ el.value=el.value===''?'':fmt(num(el.value)); } undo._k=''; });
   T.addEventListener('change',function(e){ var s=e.target; if(s.tagName==='SELECT'){ snap(); var g=+s.dataset.m; if(s.value==='del'){ delCol(g); render(); return; } var nm=+s.value, dg=day.m.indexOf(nm); if(dg>=0&&dg!==g){ undo.pop(); try{ showToast('มีคอลัมน์เดือน'+MN[nm]+'อยู่แล้ว (คอลัมน์ที่ '+(dg+1)+') เลือกเดือนซ้ำไม่ได้'); }catch(_){} render(); return; } day.m[g]=nm; commit(); render(); } });
@@ -12183,7 +12183,7 @@ body.tbl-lock #ledger-tbody td,body.tbl-lock #tkw-table td{cursor:not-allowed}
     p.then(function(){ var D2=rd(); if(D2) runTkw(dk,recs,D2); else noData(dk); },function(){ noData(dk); });
   }
   function runTkw(dk,recs,D){
-    var keyed=[]; D.m.forEach(function(m,g){ (D.r[g]||[]).forEach(function(x,i){ var t=nt(x[0]); if(t==='') return; keyed.push({month:+m,monthName:MN[m-1],ticket:t,amount:parseFloat(String(x[1]||'').replace(/,/g,''))||0,book:String(x[2]||''),row:i+1}); }); });
+    var keyed=[]; D.m.forEach(function(m,g){ (D.r[g]||[]).forEach(function(x,i){ var t=nt(x[0]); if(t==='') return; keyed.push({month:+m,monthName:MN[m-1],ticket:t,amount:parseFloat(String(x[1]||'').replace(/[,\s]/g,''))||0,book:String(x[2]||''),row:i+1}); }); });
     var byKeyT=new Map(); keyed.forEach(function(r){ var k=r.month+'|'+r.ticket; if(!byKeyT.has(k)) byKeyT.set(k,[]); byKeyT.get(k).push(r); });
     var pdfKeys=new Map(); recs.forEach(function(r){ var k=r.month+'|'+nt(r.ticket); pdfKeys.set(k,(pdfKeys.get(k)||0)+1); });
     var res=[],ok=0,am=0,miss=0,mm=0,ex=0,du=0,used=new Set();
@@ -13679,10 +13679,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน 9573e6594a49 และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน 25270bc11025 และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='9573e6594a49'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='25270bc11025'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
