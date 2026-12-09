@@ -60,3 +60,4 @@ tkwpen.html
 narrowfix.html
 dupcheck.html
 popuptheme.html
+qsamt.html

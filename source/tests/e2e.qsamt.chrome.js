@@ -1,0 +1,21 @@
+// คีย์ด่วน: ไม่มียอด → ไม่บันทึก (เดิมลง 0) · ยอดติดลบ → ไม่บันทึก · ตั๋วที่มีในตารางพร้อมยอดแล้ว ไม่ใส่ยอดก็บันทึกได้ (9 ธ.ค. 69)
+const {chromium}=require('playwright'); const path=require('path'); const FILE=process.env.FILE||path.join(__dirname,'../../index.html'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let fail=0; const ok=(c,m)=>{ if(!c) fail++; console.log((c?'ok  ':'FAIL')+' '+m); };
+(async()=>{ const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--disable-dev-shm-usage']});
+ const pg=await (await b.newContext({viewport:{width:1300,height:900}})).newPage(); pg.on('dialog',d=>d.accept()); const errs=[]; pg.on('pageerror',e=>errs.push(String(e)));
+ await pg.route('**/*',r=>r.request().url().startsWith('file:')?r.continue():r.abort());
+ await pg.goto('file://'+FILE,{waitUntil:'domcontentloaded'}); await sleep(3000);
+ await pg.evaluate(()=>{ document.querySelectorAll('#login-modal').forEach(e=>e.style.display='none'); Object.keys(db).forEach(k=>delete db[k]);
+   currentDate='2026-12-09'; const d=getCurrentDayData(); d.months=['พฤศจิกายน','ธันวาคม','','','','']; d.data['พฤศจิกายน']=d.data['พฤศจิกายน']||Array.from({length:d.totalRows},(_,i)=>({type:'',ticket:'',amount:'',count:'',origIdx:i,timestamp:''})); d.data['พฤศจิกายน'][0]={type:'',ticket:'800',book:'21',amount:2500,count:'',origIdx:0,timestamp:''};
+   saveDB(); renderTable(); localStorage.setItem('pawn_qs_auto','0'); window.uiConfirm=async()=>true; openQuickScanModal(); }); await sleep(400);
+ const go=async(t,m,tk,bk,am)=>{ await pg.evaluate(([t,m,tk,bk,am])=>{ qsClearFields(false); qsPickType(t); const set=(id,v)=>{ const e=document.getElementById(id); e.value=v; e.dispatchEvent(new Event('input',{bubbles:true})); }; set('qs-month',m); set('qs-ticket',tk); set('qs-book',bk); },[t,m,tk,bk,am]); await sleep(700);
+   await pg.evaluate(am=>{ const e=document.getElementById('qs-amount'); e.value=am; e.dispatchEvent(new Event('input',{bubbles:true})); },am); await sleep(100);
+   await pg.evaluate(()=>submitQuickScan()); await sleep(500);
+   return pg.evaluate(tk=>({msg:document.getElementById('qs-msg').textContent, row:(db[currentDate].data['พฤศจิกายน']||[]).find(r=>r&&r.ticket===tk&&r.type)||null, act:document.activeElement.id}),tk); };
+ let r=await go('ถ','11','701','5','');      ok(!r.row&&/ใส่ยอดเงิน/.test(r.msg)&&r.act==='qs-amount','1 ไม่มียอด → ไม่บันทึก + บอกให้ใส่ยอด ('+r.msg+')');
+ r=await go('ถ','11','702','5','-500');       ok(!r.row&&/ติดลบ/.test(r.msg),'2 ยอดติดลบ → ไม่บันทึก ('+r.msg+')');
+ r=await go('ถ','11','703','5','0');          ok(!r.row,'3 ยอด 0 (ตั๋วไม่มีในตาราง) → ไม่บันทึก');
+ r=await go('ถ','11','800','21','');          ok(r.row&&+r.row.amount===2500,'4 ตั๋วมีในตารางพร้อมยอด 2,500 · ไม่ใส่ยอด → บันทึกได้ ใช้ยอดเดิม '+JSON.stringify(r.row&&r.row.amount));
+ r=await go('ถ','11','704','5','3,000');      ok(r.row&&+r.row.amount===3000,'5 ยอดปกติ 3,000 → บันทึก');
+ ok(!errs.length,'ไม่มี error '+errs.join('|'));
+ console.log(fail?'FAILED '+fail:'ALL PASS'); await b.close(); process.exit(fail?1:0); })();

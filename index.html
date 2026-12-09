@@ -13679,10 +13679,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน 25270bc11025 และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน f43b963bc2e2 และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='25270bc11025'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='f43b963bc2e2'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
@@ -15843,6 +15843,39 @@ html.theme-dark body :is(#ol-modal .cv-hd,#ir-modal .cv-hd,#hd-modal .h-head,#cu
     if(!best) return;
     e.preventDefault(); e.stopPropagation(); window[best[1]]();
   });
+})();
+</script>
+
+<script id="qsamt-js">
+/* คีย์ด่วน: ตรวจยอดเงินก่อนบันทึก (แก้บั๊ค 9 ธ.ค. 69)
+   1) ไม่มียอดเงิน และในตารางวันนี้ไม่มีแถวตั๋วนี้ที่มียอดอยู่แล้ว → ไม่บันทึก (เดิมลงเป็น 0 บาท)
+   2) ยอดติดลบ (ตั๋วเดิม/ตั๋วใหม่) → ไม่บันทึก (ตารางบัญชียังพิมพ์ติดลบได้ตามเดิม)
+   ครอบนอกสุด → ตรวจก่อนหน้าต่าง "ตรวจก่อนบันทึก" · ไม่แตะสูตร */
+(function(){
+  var orig=window.submitQuickScan; if(typeof orig!=='function') return;
+  function el(id){ return document.getElementById(id); }
+  function v(id){ var e=el(id); return e?String(e.value||'').replace(/,/g,'').trim():''; }
+  function n(s){ try{ return cleanNumberString(s); }catch(e){ var x=parseFloat(s); return isNaN(x)?0:x; } }
+  function nt(s){ try{ return normalizeCompareTicket(s); }catch(e){ return String(s||'').trim(); } }
+  function stop(msg,id){ try{ qsSetMsg(msg,'err'); }catch(e){} var e=el(id); if(e){ try{ e.focus(); if(e.select) e.select(); }catch(_){} } return false; }
+  function tableHasAmount(mNum,tk,bk){
+    try{ var m=thaiMonths[mNum-1], d=getCurrentDayData(), rows=(d&&d.data&&d.data[m])||[];
+      for(var i=0;i<rows.length;i++){ var r=rows[i]; if(!r||!String(r.ticket||'').trim()||nt(r.ticket)!==nt(tk)) continue;
+        var rb=r.book||r.importBook; if(rb&&bk&&nt(rb)!==nt(bk)) continue; return n(r.amount)>0; }
+    }catch(e){}
+    return false;
+  }
+  window.submitQuickScan=function(){
+    try{
+      var type=v('qs-type'), mNum=parseInt(v('qs-month'),10), tk=v('qs-ticket'), bk=v('qs-book'), a=v('qs-amount'), na=v('qs-new-amount');
+      if(type&&mNum>=1&&mNum<=12&&tk){   /* ข้อผิดพลาดพื้นฐานอื่นให้ฟังก์ชันเดิมแจ้ง */
+        if(a!==''&&n(a)<0) return stop('ยอดเงินติดลบไม่ได้ — ตรวจช่องยอดเงิน','qs-amount');
+        if(na!==''&&n(na)<0) return stop('ยอดเงินตั๋วใหม่ติดลบไม่ได้ — ตรวจช่องยอดเงิน','qs-new-amount');
+        if((a===''||!(n(a)>0))&&!tableHasAmount(mNum,tk,bk)) return stop('กรุณาใส่ยอดเงินตั๋วเดิม','qs-amount');
+      }
+    }catch(e){}
+    return orig.apply(this,arguments);
+  };
 })();
 </script>
 
