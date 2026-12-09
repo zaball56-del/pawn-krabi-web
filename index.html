@@ -13681,10 +13681,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน a15418f2ef62 และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน a5d44be3ac18 และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='a15418f2ef62'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='a5d44be3ac18'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
@@ -14518,7 +14518,7 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
   var AB=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-  function num(v){ var n=parseFloat(String(v==null?'':v).replace(/,/g,'')); return isFinite(n)?n:0; }
+  function num(v){ var n=parseFloat(String(v==null?'':v).replace(/[,\s]/g,'')); /* ตัดเว้นวรรคด้วย "1 000" = 1,000 (แก้บั๊ค 9 ธ.ค. 69) */ return isFinite(n)?n:0; }
   function N(v){ try{ return window.ticketNorm(v); }catch(e){ return String(v||'').trim(); } }
   function f2(n){ return Number(n).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2}); }
   function f0(n){ return Number(n).toLocaleString('th-TH',{maximumFractionDigits:2}); }
@@ -15019,7 +15019,7 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
   var AB=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-  function num(v){ var n=parseFloat(String(v==null?'':v).replace(/,/g,'')); return isFinite(n)?n:0; }
+  function num(v){ var n=parseFloat(String(v==null?'':v).replace(/[,\s]/g,'')); /* ตัดเว้นวรรคด้วย "1 000" = 1,000 (แก้บั๊ค 9 ธ.ค. 69) */ return isFinite(n)?n:0; }
   function N(v){ try{ return window.ticketNorm(v); }catch(e){ return String(v||'').trim(); } }
   function f2(n){ return Number(n).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2}); }
   function f0(n){ return Number(n).toLocaleString('th-TH',{maximumFractionDigits:2}); }

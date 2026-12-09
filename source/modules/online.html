@@ -158,7 +158,7 @@
   var AB=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-  function num(v){ var n=parseFloat(String(v==null?'':v).replace(/,/g,'')); return isFinite(n)?n:0; }
+  function num(v){ var n=parseFloat(String(v==null?'':v).replace(/[,\s]/g,'')); /* ตัดเว้นวรรคด้วย "1 000" = 1,000 (แก้บั๊ค 9 ธ.ค. 69) */ return isFinite(n)?n:0; }
   function N(v){ try{ return window.ticketNorm(v); }catch(e){ return String(v||'').trim(); } }
   function f2(n){ return Number(n).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2}); }
   function f0(n){ return Number(n).toLocaleString('th-TH',{maximumFractionDigits:2}); }
