@@ -1,0 +1,58 @@
+<script id="newday-js">
+/* เปิดแอปค้างข้ามเที่ยงคืน → วันที่ไม่เปลี่ยนตาม (หาบั๊ค 9 ธ.ค. 69)
+   เดิม: เลือก "วันนี้" ครั้งเดียวตอนเปิดแอป (initApp) · เปิดค้างข้ามคืนแล้วสแกน/คีย์ตอนเช้า → ลงวันเมื่อวาน
+   ตอนนี้: เช็คทุก 30 วินาที + ตอนกลับมาที่แอป · ถ้าขึ้นวันใหม่และหน้าจอยังอยู่ที่ "วันนี้ของเมื่อวาน"
+     - ไม่ได้พิมพ์/เปิดหน้าคีย์อยู่ → เปลี่ยนไปวันนี้เอง + แจ้ง
+     - กำลังพิมพ์/เปิดหน้าคีย์ด่วน/หน้าต่างถามอยู่ → ขึ้นแถบให้กดไปวันนี้ (ไม่เปลี่ยนกลางคัน)
+     - ผู้ใช้เลือกดูวันอื่นไว้เอง → ไม่ยุ่ง · ไม่แตะข้อมูล/สูตร */
+(function(){ try{
+  function $(i){ return document.getElementById(i); }
+  function today(){ try{ return getTodayLocalDateStr(); }catch(e){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); } }
+  var TM=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  function th(k){ var p=String(k).split('-'); return p.length===3?(+p[2])+' '+TM[+p[1]-1]+' '+(+p[0]+543):k; }
+  var last=today(), pending=null;
+  function appOn(){ var a=$('app-container'); return !!a&&a.style.display==='flex'; }
+  function vis(e){ return !!e&&!e.classList.contains('hidden')&&getComputedStyle(e).display!=='none'; }
+  function busy(){
+    if(vis($('quick-scan-modal'))) return true;
+    var tp=$('tkw-page'); if(tp&&tp.classList.contains('sq-on')&&document.body.classList.contains('tkw-open')) return true;
+    if(vis($('ui-dialog'))) return true;
+    var a=document.activeElement; if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.id!=='doc-date'&&a.id!=='tkw-date') return true;
+    return false; }
+  function tkwOn(){ return document.body.classList.contains('tkw-open'); }
+  function onPrev(prev){ return currentDate===prev||(tkwOn()&&$('tkw-date')&&$('tkw-date').value===prev); }
+  function go(t,prev){
+    hideBar(); pending=null; last=t;
+    try{ if(currentDate===prev){ var d=$('doc-date'); if(d){ d.value=t; changeDate(); } } }catch(e){}
+    try{ if(tkwOn()&&typeof window.tkwOpen==='function'&&$('tkw-date')&&$('tkw-date').value===prev) window.tkwOpen(); }catch(e){}
+    try{ if(typeof showToast==='function') showToast('ขึ้นวันใหม่แล้ว · เปลี่ยนเป็นวันที่ '+th(t)); }catch(e){}
+  }
+  function hideBar(){ var b=$('nd-bar'); if(b) b.remove(); }
+  function showBar(t,prev){
+    if($('nd-bar')) return;
+    if(!$('nd-css')){ var st=document.createElement('style'); st.id='nd-css'; st.textContent=
+      '#nd-bar{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:100000;width:min(460px,calc(100vw - 20px));box-sizing:border-box;background:#14213D;color:#fff;border:2px solid #D9B45A;border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.4}'
+      +'#nd-bar b{color:#F6D98B}#nd-bar .nd-t{flex:1}#nd-bar button{border:0;border-radius:10px;min-height:40px;padding:0 14px;font:inherit;font-weight:700;cursor:pointer}'
+      +'#nd-go{background:#D9B45A;color:#14213D}#nd-x{background:transparent;color:#cbd5e1;padding:0 8px !important}'
+      +'@media print{#nd-bar{display:none !important}}';
+      document.head.appendChild(st); }
+    var b=document.createElement('div'); b.id='nd-bar'; b.setAttribute('role','alert');
+    b.innerHTML='<div class="nd-t">ขึ้นวันใหม่แล้ว <b>'+th(t)+'</b><br>หน้าจอยังเป็นวันที่ '+th(prev)+' — รายการที่บันทึกจะลงวันเก่า</div><button type="button" id="nd-go">ไปวันนี้</button><button type="button" id="nd-x" aria-label="ปิด">✕</button>';
+    document.body.appendChild(b);
+    $('nd-go').onclick=function(){ go(t,prev); };
+    $('nd-x').onclick=function(){ hideBar(); pending=null; last=t; };   /* ปิด = ตั้งใจอยู่วันเดิม ไม่ถามซ้ำวันนี้ */
+  }
+  function check(){
+    var t=today(); if(t===last) return;
+    if(!appOn()){ last=t; return; }                       /* หน้าเข้าสู่ระบบ: initApp จะเลือกวันนี้ให้เองตอนเข้า */
+    var prev=pending||last;
+    if(!onPrev(prev)){ last=t; pending=null; hideBar(); return; }   /* เลือกดูวันอื่นไว้เอง → ไม่ยุ่ง */
+    if(busy()){ pending=prev; showBar(t,prev); return; }
+    go(t,prev);
+  }
+  window.__newdayCheck=check;
+  setInterval(check,30000);
+  window.addEventListener('focus',check);
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') check(); });
+}catch(e){} })();
+</script>
