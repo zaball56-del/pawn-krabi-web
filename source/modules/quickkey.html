@@ -5,6 +5,8 @@
     if(window.__qkBound||typeof window.handleQSEnter!=='function') return; window.__qkBound=1;
     var orig=window.handleQSEnter;
     window.handleQSEnter=function(e,next){
+      /* กด Enter ตอนช่องเลขตั๋วว่าง (เช่น กด Enter เกินหลังบันทึก) → เคอร์เซอร์อยู่ที่เดิม · กันบาร์โค้ดใบถัดไปลงผิดช่อง (9 ธ.ค. 69) */
+      if(e&&e.key==='Enter'&&e.target&&e.target.id==='qs-ticket'&&!String(e.target.value||'').trim()){ e.preventDefault(); return; }
       if(e&&e.key==='Enter'&&e.target&&(e.target.id==='qs-ticket'||e.target.id==='qs-book')){
         try{ if(window.__qsRun) window.__qsRun(); }catch(x){}
         var A=$('qs-amount'),B=$('qs-book');

@@ -8738,6 +8738,8 @@ html body.app-shell header > div > div:nth-child(2) > button:not(#hdr-gear){min-
     if(window.__qkBound||typeof window.handleQSEnter!=='function') return; window.__qkBound=1;
     var orig=window.handleQSEnter;
     window.handleQSEnter=function(e,next){
+      /* กด Enter ตอนช่องเลขตั๋วว่าง (เช่น กด Enter เกินหลังบันทึก) → เคอร์เซอร์อยู่ที่เดิม · กันบาร์โค้ดใบถัดไปลงผิดช่อง (9 ธ.ค. 69) */
+      if(e&&e.key==='Enter'&&e.target&&e.target.id==='qs-ticket'&&!String(e.target.value||'').trim()){ e.preventDefault(); return; }
       if(e&&e.key==='Enter'&&e.target&&(e.target.id==='qs-ticket'||e.target.id==='qs-book')){
         try{ if(window.__qsRun) window.__qsRun(); }catch(x){}
         var A=$('qs-amount'),B=$('qs-book');
@@ -13679,10 +13681,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน f43b963bc2e2 และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน a15418f2ef62 และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='f43b963bc2e2'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='a15418f2ef62'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;

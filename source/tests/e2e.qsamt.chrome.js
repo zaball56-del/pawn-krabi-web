@@ -1,4 +1,4 @@
-// คีย์ด่วน: ไม่มียอด → ไม่บันทึก (เดิมลง 0) · ยอดติดลบ → ไม่บันทึก · ตั๋วที่มีในตารางพร้อมยอดแล้ว ไม่ใส่ยอดก็บันทึกได้ (9 ธ.ค. 69)
+// คีย์ด่วน: Enter ตอนเลขตั๋วว่างไม่เลื่อนเคอร์เซอร์ · ไม่มียอด → ไม่บันทึก (เดิมลง 0) · ยอดติดลบ → ไม่บันทึก · ตั๋วที่มีในตารางพร้อมยอดแล้ว ไม่ใส่ยอดก็บันทึกได้ (9 ธ.ค. 69)
 const {chromium}=require('playwright'); const path=require('path'); const FILE=process.env.FILE||path.join(__dirname,'../../index.html'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let fail=0; const ok=(c,m)=>{ if(!c) fail++; console.log((c?'ok  ':'FAIL')+' '+m); };
 (async()=>{ const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--disable-dev-shm-usage']});
@@ -17,5 +17,7 @@ let fail=0; const ok=(c,m)=>{ if(!c) fail++; console.log((c?'ok  ':'FAIL')+' '+m
  r=await go('ถ','11','703','5','0');          ok(!r.row,'3 ยอด 0 (ตั๋วไม่มีในตาราง) → ไม่บันทึก');
  r=await go('ถ','11','800','21','');          ok(r.row&&+r.row.amount===2500,'4 ตั๋วมีในตารางพร้อมยอด 2,500 · ไม่ใส่ยอด → บันทึกได้ ใช้ยอดเดิม '+JSON.stringify(r.row&&r.row.amount));
  r=await go('ถ','11','704','5','3,000');      ok(r.row&&+r.row.amount===3000,'5 ยอดปกติ 3,000 → บันทึก');
+ await pg.evaluate(()=>{ qsClearFields(true); }); await pg.focus('#qs-ticket'); await pg.keyboard.press('Enter'); await pg.keyboard.press('Enter'); await sleep(200);
+ ok(await pg.evaluate(()=>document.activeElement.id)==='qs-ticket','6 กด Enter ตอนช่องเลขตั๋วว่าง → เคอร์เซอร์อยู่ช่องเลขตั๋ว (กันบาร์โค้ดลงผิดช่อง)');
  ok(!errs.length,'ไม่มี error '+errs.join('|'));
  console.log(fail?'FAILED '+fail:'ALL PASS'); await b.close(); process.exit(fail?1:0); })();
