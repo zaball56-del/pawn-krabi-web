@@ -2527,10 +2527,11 @@
                                 if (row && row.ticket !== undefined && row.ticket !== null) {
                                     let tStr = String(row.ticket).trim().toLowerCase();
                                     const nStr = String(row.newTicket || '').trim().toLowerCase();
-                                    const bOld = String(row.book || '').trim().toLowerCase(), bNew = String(row.newBook || '').trim().toLowerCase();
+                                    const bOld = String(row.book || row.importBook || '').trim().toLowerCase(), bNew = String(row.newBook || '').trim().toLowerCase();   /* แถวนำเข้า สธ.3 เก็บเล่มใน importBook (แก้บั๊ค 9 ธ.ค. 69) */
+                                    const _nq = (v) => { try { return normalizeCompareTicket(v); } catch (e) { return String(v || '').trim(); } }, _eq = (x, y) => x !== '' && y !== '' && _nq(x) === _nq(y);   /* เทียบแบบตัดเลข 0 ข้างหน้า: 055 = 55 */
                                     /* ระบุเล่มที่: ต้องตรงทั้งเลขที่และเล่มที่ (ตั๋วเดิมหรือตั๋วใหม่) */
-                                    const hitOld = tStr !== '' && (bookQ ? (tStr === query && bOld === bookQ) : tStr.includes(query));
-                                    const hitNew = nStr !== '' && (bookQ ? (nStr === query && bNew === bookQ) : nStr.includes(query));
+                                    const hitOld = tStr !== '' && (bookQ ? (_eq(tStr, query) && _eq(bOld, bookQ)) : (tStr.includes(query) || _eq(tStr, query)));
+                                    const hitNew = nStr !== '' && (bookQ ? (_eq(nStr, query) && _eq(bNew, bookQ)) : (nStr.includes(query) || _eq(nStr, query)));
                                     if (hitOld || hitNew) {
                                         results.push({ 
                                             date: dKey, 
@@ -2538,7 +2539,7 @@
                                             type: row.type || '', 
                                             ticket: row.ticket, 
                                             amount: row.amount || '',
-                                            timestamp: row.timestamp || '-', book: row.book || '', newTicket: row.newTicket || '', newBook: row.newBook || '', newAmount: (row.newAmount === undefined ? '' : row.newAmount), viaNew: !hitOld
+                                            timestamp: row.timestamp || '-', book: row.book || row.importBook || '', newTicket: row.newTicket || '', newBook: row.newBook || '', newAmount: (row.newAmount === undefined ? '' : row.newAmount), viaNew: !hitOld
                                         });
                                     }
                                 }

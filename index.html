@@ -4284,10 +4284,11 @@ html body.app-shell:not(.page-home) header > div > div:nth-child(1){margin-right
                                 if (row && row.ticket !== undefined && row.ticket !== null) {
                                     let tStr = String(row.ticket).trim().toLowerCase();
                                     const nStr = String(row.newTicket || '').trim().toLowerCase();
-                                    const bOld = String(row.book || '').trim().toLowerCase(), bNew = String(row.newBook || '').trim().toLowerCase();
+                                    const bOld = String(row.book || row.importBook || '').trim().toLowerCase(), bNew = String(row.newBook || '').trim().toLowerCase();   /* แถวนำเข้า สธ.3 เก็บเล่มใน importBook (แก้บั๊ค 9 ธ.ค. 69) */
+                                    const _nq = (v) => { try { return normalizeCompareTicket(v); } catch (e) { return String(v || '').trim(); } }, _eq = (x, y) => x !== '' && y !== '' && _nq(x) === _nq(y);   /* เทียบแบบตัดเลข 0 ข้างหน้า: 055 = 55 */
                                     /* ระบุเล่มที่: ต้องตรงทั้งเลขที่และเล่มที่ (ตั๋วเดิมหรือตั๋วใหม่) */
-                                    const hitOld = tStr !== '' && (bookQ ? (tStr === query && bOld === bookQ) : tStr.includes(query));
-                                    const hitNew = nStr !== '' && (bookQ ? (nStr === query && bNew === bookQ) : nStr.includes(query));
+                                    const hitOld = tStr !== '' && (bookQ ? (_eq(tStr, query) && _eq(bOld, bookQ)) : (tStr.includes(query) || _eq(tStr, query)));
+                                    const hitNew = nStr !== '' && (bookQ ? (_eq(nStr, query) && _eq(bNew, bookQ)) : (nStr.includes(query) || _eq(nStr, query)));
                                     if (hitOld || hitNew) {
                                         results.push({ 
                                             date: dKey, 
@@ -4295,7 +4296,7 @@ html body.app-shell:not(.page-home) header > div > div:nth-child(1){margin-right
                                             type: row.type || '', 
                                             ticket: row.ticket, 
                                             amount: row.amount || '',
-                                            timestamp: row.timestamp || '-', book: row.book || '', newTicket: row.newTicket || '', newBook: row.newBook || '', newAmount: (row.newAmount === undefined ? '' : row.newAmount), viaNew: !hitOld
+                                            timestamp: row.timestamp || '-', book: row.book || row.importBook || '', newTicket: row.newTicket || '', newBook: row.newBook || '', newAmount: (row.newAmount === undefined ? '' : row.newAmount), viaNew: !hitOld
                                         });
                                     }
                                 }
@@ -6428,7 +6429,7 @@ html body.app-shell:not(.page-home) header > div > div:nth-child(1){margin-right
             var inc=[];
             (d.months||[]).forEach(function(m){ if(!m) return; (d.data[m]||[]).forEach(function(r,i){ if(!r) return; var ty=String(r.type||'').trim(); if(RED.indexOf(ty)<0) return; var tk=String(r.ticket||'').trim();
                 if(!tk||num(r.amount)===0) inc.push('['+m+'] แถว '+(i+1)+(tk?' ตั๋ว '+tk:' (ไม่มีเลขตั๋ว)')+(num(r.amount)===0?' ไม่มียอดเงิน':''));
-                if(tk){ var key=m+'|'+normT(r.book)+'|'+normT(tk); (seen[key]=seen[key]||[]).push({k:k,m:m,t:tk}); } }); });
+                if(tk){ var key=m+'|'+normT(r.book||r.importBook)+'|'+normT(tk);   /* แถว สธ.3 เก็บเล่มใน importBook (แก้บั๊ค 9 ธ.ค. 69) */ (seen[key]=seen[key]||[]).push({k:k,m:m,t:tk}); } }); });
             if(inc.length) F.push({sev:'warn',date:k,t:'แถวไถ่ถอนข้อมูลไม่ครบ ('+inc.length+' แถว)',x:inc.slice(0,4).join(' · ')+(inc.length>4?' …':'')});
             /* รายการค้างในเดือนที่ไม่ได้แสดงในตาราง (เช่น 2 เครื่อง: เครื่องหนึ่งเอาคอลัมน์ออก/ตัดหลุด อีกเครื่องลงรายการเดือนนั้นพร้อมกัน) → ไม่ถูกนับ */
             try{ var hid=[]; Object.keys(d.data||{}).forEach(function(m){ if(m==='สรุปประจำวัน'||(d.months||[]).indexOf(m)>=0||!Array.isArray(d.data[m])) return;
@@ -6437,7 +6438,7 @@ html body.app-shell:not(.page-home) header > div > div:nth-child(1){margin-right
             if(k===currentDate){ /* ตรวจเพิ่ม (v2): เฉพาะวันที่เปิดอยู่ */
                 var nb=[],nn=[],nd={};
                 (d.months||[]).forEach(function(m){ if(!m||m==='สรุปประจำวัน') return; (d.data[m]||[]).forEach(function(r,i){ if(!r) return; var tk=String(r.ticket||'').trim(), nt=String(r.newTicket||'').trim();
-                    if(tk&&!String(r.book||'').trim()) nb.push('['+m+'] ตั๋ว '+tk+' ไม่มีเล่มที่');
+                    if(tk&&!String(r.book||r.importBook||'').trim()) nb.push('['+m+'] ตั๋ว '+tk+' ไม่มีเล่มที่');
                     if(nt){ if(!String(r.newBook||'').trim()) nb.push('['+m+'] ตั๋วใหม่ '+nt+' ไม่มีเล่มที่'); if(num(r.newAmount)===0) nn.push('['+m+'] ตั๋วใหม่ '+nt+' ไม่มียอดเงิน');
                         var nk=normT(r.newBook)+'|'+normT(nt); (nd[nk]=nd[nk]||[]).push(m); } }); });
                 /* ตรวจเพิ่ม (v3): ตั๋วเดียวกัน (เลข+เงินต้น+เล่มไม่ขัด) อยู่ผิดเดือนซ้ำกัน เช่น คีย์มือผิดเดือนแล้วนำเข้า สธ.3 เติมอีกแถวที่เดือนถูก */
@@ -13681,10 +13682,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน 805f52b5fe03 และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน ae0677289a83 และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='805f52b5fe03'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='ae0677289a83'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
