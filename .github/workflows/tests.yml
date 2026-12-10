@@ -26,7 +26,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: ติดตั้งเครื่องมือ (playwright ใช้ Chrome ที่มีในเครื่อง · ฟอนต์ไทย · pdftoppm)
         run: |
           sudo apt-get update -qq

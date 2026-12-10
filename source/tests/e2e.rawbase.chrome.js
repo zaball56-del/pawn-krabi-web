@@ -20,7 +20,7 @@ let fail=0; const ok=(c,m)=>{ if(!c){fail++;console.log('FAIL',m);} else console
     saveDB(); renderTable(); },M);
   const sum0=await pg.evaluate(()=>JSON.stringify(Object.keys(db).sort().map(k=>(db[k].data['สรุปประจำวัน']||[]).map(r=>r&&(r.count+'/'+r.amount)).join(','))));
   // 1–3 อ่านไฟล์ + หน้านำเข้า
-  await pg.evaluate(()=>rawOpen()); await sleep(300); await pg.setInputFiles('#rb-file',PDF); await sleep(2500);
+  await pg.evaluate(()=>rawOpen()); await sleep(300); await pg.setInputFiles('#rb-file',PDF); await pg.waitForFunction(()=>{ const g=document.getElementById('rb-go'); return g&&!g.disabled; },null,{timeout:20000}).catch(()=>{}); await sleep(300);  /* รออ่าน PDF เสร็จ (เครื่องช้า เช่น GitHub) */
   const prev=await pg.evaluate(()=>document.getElementById('rb-prev').innerText.replace(/\s+/g,' '));
   ok(/อ่านได้ 5 ใบ \/ 210,500/.test(prev)&&/✓ ตรงกับยอดรวมทั้งสิ้นท้ายรายงาน/.test(prev)&&/27\/11\/2569/.test(prev),'1 อ่านได้ 5 ใบ 210,500 ตรงยอดรวมทั้งสิ้น · วันที่พิมพ์ 27/11/2569 · '+prev.slice(0,160));
   ok(/มิถุนายน 2569 5 210,500 ✓ ตรง/.test(prev),'2 เทียบยกไปช่อง มิ.ย. ในตาราง (26/11: 5 ใบ / 210,500) → ✓ ตรง · '+prev.slice(prev.indexOf('มิถุนายน'),prev.indexOf('มิถุนายน')+80));
@@ -76,7 +76,7 @@ let fail=0; const ok=(c,m)=>{ if(!c){fail++;console.log('FAIL',m);} else console
   ok(/^6\|2,?000 · .*ข้อมูลดิบ/.test(tk),'13c สแกนเขียนตั๋ว: 9104 → เดือน 6 ยอด 2,000 · ป้าย "ข้อมูลดิบ" · '+tk);
   await pg.keyboard.press('Escape'); await pg.evaluate(()=>{ try{ document.querySelectorAll('#tkw-scan-x,#tkw-close').forEach(b=>b.click()); }catch(e){} });
   // 14 นำเข้าเดือนเดิมซ้ำ = แทนที่ ไม่ซ้อน
-  await pg.evaluate(()=>rawOpen()); await sleep(200); await pg.setInputFiles('#rb-file',PDF); await sleep(2000); await pg.click('#rb-go'); await sleep(600);
+  await pg.evaluate(()=>rawOpen()); await sleep(200); await pg.setInputFiles('#rb-file',PDF); await pg.waitForFunction(()=>{ const g=document.getElementById('rb-go'); return g&&!g.disabled; },null,{timeout:20000}).catch(()=>{}); await sleep(300); await pg.click('#rb-go'); await sleep(600);
   ok((await pg.evaluate(()=>rawStats().total))===5,'14 นำเข้าไฟล์เดิมซ้ำ → ยัง 5 ใบ (แทนที่ทั้งเดือน ไม่ซ้อน)');
   // 15 ล้างใบที่จบเกิน 60 วัน
   const pr=await pg.evaluate(async()=>{ const D=window.__raw.data(); D.rows.push({t:'9999',b:'1',a:1000,w:'',x:'',d:'2026-06-30',m:6,s:'2026-07-01'}); await window.__raw.set(D);

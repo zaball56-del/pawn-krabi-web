@@ -31,7 +31,7 @@ NFAIL=$(echo -n "$FAILED" | grep -c . || true)
   echo "- ทั้งหมด $TOTAL ไฟล์ · รอบแรกตก $FIRST_FAIL ไฟล์ (รันขนาน $P) · รันซ้ำเฉพาะไฟล์ที่ตกทีละไฟล์ สูงสุด $RETRY รอบ"
   if [ "$NFAIL" = "0" ]; then echo "- **ผ่านทั้งหมด** ✅"; else
     echo "- **ยังตก $NFAIL ไฟล์** ❌"
-    for f in $FAILED; do echo ""; echo "### $f"; echo '```'; grep -m 8 -E 'FAIL|Error|error' "$OUT/logs/$f.retry$RETRY.log" 2>/dev/null || tail -n 8 "$OUT/logs/$f.log"; echo '```'; done
+    for f in $FAILED; do echo ""; echo "### $f"; echo '```'; L="$OUT/logs/$f.retry$RETRY.log"; [ -f "$L" ] || L="$OUT/logs/$f.log"; { grep -m 10 -E 'FAIL|Error|error' "$L"; echo '...'; tail -n 15 "$L"; } | cut -c1-300; echo '```'; done
   fi
 } > "$OUT/summary.md"
 cat "$OUT/summary.md"
