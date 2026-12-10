@@ -8,6 +8,8 @@ let fail=0; const ok=(c,m)=>{ if(!c){fail++;console.log('FAIL',m);} else console
 (async()=>{
   const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--disable-dev-shm-usage','--allow-file-access-from-files']});
   const pg=await (await b.newContext({viewport:{width:1300,height:900}})).newPage(); const errs=[]; pg.on('pageerror',e=>errs.push(String(e).slice(0,200))); pg.on('dialog',d=>d.accept());
+  /* ไม่ต่อ Firebase/Google (บน GitHub ต่อเน็ตได้ → หน้าเข้าสู่ระบบ #fb-auth บังปุ่ม) · อนุญาตเฉพาะ pdf.js จาก CDN */
+  await pg.route('**/*',r=>{ const u=r.request().url(); (/^(file|data|blob):/.test(u)||/^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net)\//.test(u))?r.continue():r.abort(); });
   await pg.goto('file://'+FILE,{waitUntil:'domcontentloaded'}); await sleep(3500);
   const M=['มิถุนายน','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน'];
   await pg.evaluate(async(M)=>{ document.querySelectorAll('#login-modal').forEach(e=>e.style.display='none'); const ac=document.getElementById('app-container'); ac.classList.remove('hidden'); ac.style.display='flex'; goPage('ledger');
