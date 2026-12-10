@@ -1,0 +1,4 @@
+test-results/
+print-compare/
+ci-deps/
+_old*.html

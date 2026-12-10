@@ -7,6 +7,8 @@ let fail=0; const ok=(c,m)=>{ if(!c){fail++;console.log('FAIL',m);} else console
 (async()=>{
   const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--disable-dev-shm-usage','--allow-file-access-from-files']});
   const pg=await (await b.newContext()).newPage(); const errs=[]; pg.on('pageerror',e=>errs.push(String(e).slice(0,150)));
+  /* ไม่ต่อ Firebase/Google (บน GitHub ต่อเน็ตได้ → หน้าเข้าสู่ระบบ #fb-auth บังปุ่ม) · อนุญาตเฉพาะ pdf.js จาก CDN */
+  await pg.route('**/*',r=>{ const u=r.request().url(); (/^(file|data|blob):/.test(u)||/^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net)\//.test(u))?r.continue():r.abort(); });
   await pg.goto('file://'+FILE,{waitUntil:'domcontentloaded'}); await sleep(3500);
   const b64=fs.readFileSync(path.join(__dirname,'fixtures/sor2-pagebreak-dup.pdf')).toString('base64');
   const P=await pg.evaluate(async(b64)=>{ const bin=atob(b64), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return await window.__sor2.parse(u.buffer); },b64);

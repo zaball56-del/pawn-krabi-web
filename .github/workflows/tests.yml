@@ -1,0 +1,66 @@
+# ตรวจงานอัตโนมัติ: build ตรงกับไฟล์ที่ commit · เทสต์ทั้งชุด (รันซ้ำเฉพาะไฟล์ที่ตก) · เทียบงานพิมพ์ก่อน-หลังแก้
+# ไม่เกี่ยวกับการเผยแพร่เว็บ (GitHub Pages ทำงานแยกของมันเอง) · ไม่บล็อกการขึ้นเว็บ
+name: tests
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  tests:
+    name: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_PATH: ${{ github.workspace }}/ci-deps/node_modules
+      TZ: Asia/Bangkok
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: ติดตั้งเครื่องมือ (playwright ใช้ Chrome ที่มีในเครื่อง · ฟอนต์ไทย · pdftoppm)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils fonts-thai-tlwg >/dev/null
+          mkdir -p ci-deps && cd ci-deps && echo '{"name":"ci-deps","private":true}' > package.json && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i --no-audit --no-fund playwright@1.63.0 jsdom@31 >/dev/null
+          /usr/bin/google-chrome --version
+      - name: ตรวจ build (index.html และ version.txt ต้องตรงกับที่สร้างจาก source/)
+        run: |
+          cd source && python3 tools/build.py /tmp/built/index.html
+          cd .. && ok=1
+          cmp -s /tmp/built/index.html index.html || { echo "::error::index.html ไม่ตรงกับที่ build จาก source/ — ลืมรัน build ก่อน commit"; ok=0; }
+          cmp -s /tmp/built/version.txt version.txt || { echo "::error::version.txt ไม่ตรง — ลืมรัน build ก่อน commit"; ok=0; }
+          if [ $ok = 1 ]; then echo "- build ตรงกับไฟล์ที่ commit ✅ (version $(cat version.txt))" >> $GITHUB_STEP_SUMMARY; else echo "- **build ไม่ตรงกับไฟล์ที่ commit** ❌" >> $GITHUB_STEP_SUMMARY; exit 1; fi
+      - name: เทสต์ทั้งชุด (รันซ้ำเฉพาะไฟล์ที่ตก)
+        run: SUMMARY=$GITHUB_STEP_SUMMARY bash source/tools/runtests.sh 4 2
+      - name: เทียบงานพิมพ์ก่อน-หลังแก้
+        if: always()
+        run: |
+          BASE="${{ github.event.pull_request.base.sha || github.event.before }}"
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BASE:index.html" 2>/dev/null; then BASE=$(git rev-parse HEAD~1); fi
+          git show "$BASE:index.html" > /tmp/before.html
+          node source/tools/printcmp.js /tmp/before.html index.html print-compare
+          { echo ""; echo "ก่อนแก้ = \`${BASE:0:7}\` · หลังแก้ = \`${GITHUB_SHA:0:7}\` · ภาพอยู่ใน artifact **print-compare**"; cat print-compare/report.md; } >> $GITHUB_STEP_SUMMARY
+      - name: เก็บภาพงานพิมพ์
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: print-compare
+          path: print-compare/
+          retention-days: 14
+      - name: เก็บ log เทสต์
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-logs
+          path: test-results/
+          retention-days: 7
