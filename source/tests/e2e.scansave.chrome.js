@@ -1,0 +1,21 @@
+// สแกน/คีย์ 1 ใบ → แปลงฐานข้อมูลเพื่อบันทึกครั้งเดียว (เดิม 4) · ข้อมูลยังอยู่หลังเปิดใหม่ · renderTable บันทึกครั้งเดียว (11 ธ.ค. 69)
+const {chromium}=require('playwright'); const path=require('path'); const FILE=process.env.FILE||path.join(__dirname,'../../index.html'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let fail=0; const ok=(c,m)=>{ if(!c) fail++; console.log((c?'ok  ':'FAIL')+' '+m); };
+(async()=>{ const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--disable-dev-shm-usage']});
+ const ctx=await b.newContext({viewport:{width:1300,height:900}}); const pg=await ctx.newPage(); const errs=[]; pg.on('pageerror',e=>errs.push(String(e))); pg.on('dialog',d=>d.accept());
+ await pg.route('**/*',r=>r.request().url().startsWith('file:')||r.request().url().startsWith('data:')?r.continue():r.abort());
+ await pg.goto('file://'+FILE,{waitUntil:'domcontentloaded'}); await sleep(3000);
+ await pg.evaluate(()=>{ document.querySelectorAll('#login-modal').forEach(e=>e.style.display='none'); Object.keys(db).forEach(k=>delete db[k]);
+   currentDate='2026-12-09'; const d=getCurrentDayData(); d.months=['พฤศจิกายน','ธันวาคม','','','','']; saveDB(); renderTable(); localStorage.setItem('pawn_qs_auto','0'); window.uiConfirm=async()=>true;
+   window.__ser=0; const o=serializeDBCompact; serializeDBCompact=function(){ window.__ser++; return o.apply(this,arguments); }; openQuickScanModal(); }); await sleep(300);
+ const r=await pg.evaluate(async()=>{ qsClearFields(false); qsPickType('ถ'); const set=(id,v)=>{ const e=document.getElementById(id); e.value=v; e.dispatchEvent(new Event('input',{bubbles:true})); }; set('qs-month','11'); set('qs-ticket','8801'); set('qs-book','7'); set('qs-amount','2500'); await new Promise(r=>setTimeout(r,500));
+   window.__ser=0; const ret=await submitQuickScan(); const n=window.__ser; window.__ser=0; renderTable(); return {ret,scan:n,render:window.__ser,msg:document.getElementById('qs-msg').textContent}; });
+ console.log('   ',JSON.stringify(r));
+ ok(/บันทึกแล้ว/.test(r.msg),'สแกนบันทึกสำเร็จ');
+ ok(r.scan===1,'สแกน 1 ใบ แปลงฐานข้อมูลบันทึก 1 ครั้ง (ได้ '+r.scan+')');
+ ok(r.render===1,'วาดตารางใหม่ 1 ครั้ง บันทึก 1 ครั้ง (ได้ '+r.render+')');
+ await sleep(800); await pg.reload({waitUntil:'domcontentloaded'}); await sleep(3000);
+ const has=await pg.evaluate(()=>{ const d=db['2026-12-09']; return !!(d&&(d.data['พฤศจิกายน']||[]).find(x=>x&&x.ticket==='8801'&&x.type==='ถ'&&+x.amount===2500)); });
+ ok(has,'เปิดเว็บใหม่ ตั๋ว 8801 ยังอยู่ (บันทึกจริง)');
+ ok(!errs.length,'ไม่มี error '+errs.join('|'));
+ console.log(fail?'FAILED '+fail:'ALL PASS'); await b.close(); process.exit(fail?1:0); })();

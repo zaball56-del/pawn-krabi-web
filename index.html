@@ -2284,9 +2284,12 @@ html body.app-shell:not(.page-home) header > div > div:nth-child(1){margin-right
             row.timestamp = new Date().toLocaleTimeString('th-TH');
             row.attachedAt = new Date().toISOString();
 
+            /* บันทึกรวมครั้งเดียว (เดิมสแกน 1 ใบ = แปลงทั้งฐานข้อมูล 4 รอบ · แก้ 11 ธ.ค. 69) */
+            runWithBatchedSave(() => {
             saveDB();
             renderTable();
-            try { recalculateFutureBroughtForwardBalances(currentDate); } catch (_) {} // เหมือนการเลือกประเภท/ใส่ยอดในตาราง
+            try { recalculateFutureBroughtForwardBalances(currentDate); } catch (_) {}
+            }, 0); // เหมือนการเลือกประเภท/ใส่ยอดในตาราง
             const msg = (updating ? 'ปรับแถวที่ ' : 'เพิ่มแถวที่ ') + (idx + 1) + ' · ' + monthName + ' · ' + type + ' · ' + oldTicket + (newTicket ? ' → ' + newTicket : '');
             qsSetMsg('บันทึกแล้ว: ' + msg, 'ok'); showToast(msg);
             qsClearFields(true); qsRenderRecent(); qsEl('qs-ticket').focus();
@@ -2918,6 +2921,9 @@ html body.app-shell:not(.page-home) header > div > div:nth-child(1){margin-right
             }
         }
         window.__flushSave = flushDeferredSave;
+        /* วาดตารางใหม่ 1 ครั้งเรียกบันทึกข้างใน 2 จุด (updateSummaryColumn + updateDailyBalanceCalculator) → รวมเป็นครั้งเดียว
+           ข้อมูลยังบันทึกทันทีตอนวาดเสร็จเหมือนเดิม แค่ไม่ซ้ำ (แก้ 11 ธ.ค. 69) */
+        { const _renderTableRaw = renderTable; renderTable = function () { const self = this, args = arguments; return runWithBatchedSave(() => _renderTableRaw.apply(self, args), 0); }; }
         window.addEventListener('pagehide', flushDeferredSave);
         window.addEventListener('beforeunload', flushDeferredSave);
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushDeferredSave(); });
@@ -13682,10 +13688,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน aaa9b63d6197 และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน e0b70da73d09 และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='aaa9b63d6197'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='e0b70da73d09'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;

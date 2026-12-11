@@ -527,9 +527,12 @@
             row.timestamp = new Date().toLocaleTimeString('th-TH');
             row.attachedAt = new Date().toISOString();
 
+            /* บันทึกรวมครั้งเดียว (เดิมสแกน 1 ใบ = แปลงทั้งฐานข้อมูล 4 รอบ · แก้ 11 ธ.ค. 69) */
+            runWithBatchedSave(() => {
             saveDB();
             renderTable();
-            try { recalculateFutureBroughtForwardBalances(currentDate); } catch (_) {} // เหมือนการเลือกประเภท/ใส่ยอดในตาราง
+            try { recalculateFutureBroughtForwardBalances(currentDate); } catch (_) {}
+            }, 0); // เหมือนการเลือกประเภท/ใส่ยอดในตาราง
             const msg = (updating ? 'ปรับแถวที่ ' : 'เพิ่มแถวที่ ') + (idx + 1) + ' · ' + monthName + ' · ' + type + ' · ' + oldTicket + (newTicket ? ' → ' + newTicket : '');
             qsSetMsg('บันทึกแล้ว: ' + msg, 'ok'); showToast(msg);
             qsClearFields(true); qsRenderRecent(); qsEl('qs-ticket').focus();
@@ -1161,6 +1164,9 @@
             }
         }
         window.__flushSave = flushDeferredSave;
+        /* วาดตารางใหม่ 1 ครั้งเรียกบันทึกข้างใน 2 จุด (updateSummaryColumn + updateDailyBalanceCalculator) → รวมเป็นครั้งเดียว
+           ข้อมูลยังบันทึกทันทีตอนวาดเสร็จเหมือนเดิม แค่ไม่ซ้ำ (แก้ 11 ธ.ค. 69) */
+        { const _renderTableRaw = renderTable; renderTable = function () { const self = this, args = arguments; return runWithBatchedSave(() => _renderTableRaw.apply(self, args), 0); }; }
         window.addEventListener('pagehide', flushDeferredSave);
         window.addEventListener('beforeunload', flushDeferredSave);
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushDeferredSave(); });
