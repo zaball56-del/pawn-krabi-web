@@ -642,7 +642,7 @@
             document.getElementById('doc-date').value = currentDate;
             updateHeaderInfo(currentDate);
             getCurrentDayData();
-            if (syncBroughtForwardForDate(currentDate, false)) saveDB();
+            if (syncBroughtForwardOnOpen(currentDate)) saveDB();
             renderTable();
             checkBackupReminder();
         }
@@ -977,6 +977,23 @@
             return changed;
         }
 
+        /* เปิดวัน: ยกมาที่เก็บไว้ไม่ตรงยกไปของวันก่อน (ค้างจากการแก้วันเก่าที่ไม่ได้สั่งคำนวณต่อ) → คำนวณใหม่ แล้วส่งต่อวันถัดไป
+           ยกเว้นช่องที่ผู้ใช้พิมพ์ยกมาเอง (bfHand) คงค่าที่พิมพ์ไว้เหมือนเดิม · แก้บั๊ค 11 ธ.ค. 69 */
+        function syncBroughtForwardOnOpen(dateStr) {
+            const day = db[dateStr];
+            if (!day || !Array.isArray(day.months)) return false;
+            const hand = (day.bfHand && typeof day.bfHand === 'object') ? day.bfHand : null, keep = {};
+            if (hand) day.months.forEach((m, i) => { if (m && hand[m]) keep[i] = [day.bf && day.bf[i], day.bfCount && day.bfCount[i]]; });
+            const before = JSON.stringify([day.bf, day.bfCount]);
+            let changed = syncBroughtForwardForDate(dateStr, true);
+            Object.keys(keep).forEach(i => { if (Array.isArray(day.bf)) day.bf[i] = keep[i][0]; if (Array.isArray(day.bfCount)) day.bfCount[i] = keep[i][1]; });
+            const bfChanged = JSON.stringify([day.bf, day.bfCount]) !== before;
+            if (bfChanged) {
+                try { syncDailyOpeningFromMonthlyBF(dateStr, false); recomputeStoredBalance(dateStr); recalculateFutureBroughtForwardBalances(dateStr); } catch (e) { console.warn('recalc on open', e); }
+            }
+            return changed || bfChanged;
+        }
+
         // เมื่อยอดของวันย้อนหลังเปลี่ยน ให้คำนวณวันถัดไปตามลำดับวันที่
         // รวมทั้ง ย/ม รายวันและยอดยกมารายเดือน โดยไม่ต้องล้างข้อมูล
         function recomputeStoredBalance(dateStr) {
@@ -1305,6 +1322,7 @@
                     dayData.bf[row.idx] = row.carried;
                     if (!Array.isArray(dayData.bfCount)) dayData.bfCount = new Array(dayData.months.length).fill(0);
                     dayData.bfCount[row.idx] = row.carriedCount;
+                    if (dayData.bfHand && dayData.bfHand[row.monthName]) { delete dayData.bfHand[row.monthName]; if (!Object.keys(dayData.bfHand).length) delete dayData.bfHand; }   /* ดึงยอดตามวันก่อน = เลิกใช้ค่าที่พิมพ์เอง */
                     imported++;
                 }
             });
@@ -1560,7 +1578,7 @@
             document.getElementById('sort-order').value = 'normal';
             currentSortOrder = 'normal';
             getCurrentDayData();
-            if (syncBroughtForwardForDate(currentDate, false)) saveDB();
+            if (syncBroughtForwardOnOpen(currentDate)) saveDB();
             renderTable();
             showToast('โหลดข้อมูลวันที่ ' + currentDate + ' พร้อมตรวจสอบยอดยกมาอัตโนมัติแล้ว');
         }
@@ -1650,6 +1668,13 @@
             renderTable();
         }
 
+        /* จำว่าช่องยกมาเดือนนี้ผู้ใช้พิมพ์เอง → ตอนเปิดวันไม่คำนวณทับ (ล้างช่อง = กลับไปใช้ค่าคำนวณ) */
+        function markBfHand(dayData, colIdx, val) {
+            const m = dayData && dayData.months && dayData.months[colIdx]; if (!m) return;
+            if (!dayData.bfHand || typeof dayData.bfHand !== 'object') dayData.bfHand = {};
+            if (val === '') delete dayData.bfHand[m]; else dayData.bfHand[m] = true;
+            if (!Object.keys(dayData.bfHand).length) delete dayData.bfHand;
+        }
         function updateBF(colIdx, val) {
             let dayData = getCurrentDayData();
             if (!dayData.bf) dayData.bf = new Array(dayData.months.length).fill(0);
@@ -1659,6 +1684,7 @@
                 let cleanVal = cleanNumberString(val);
                 dayData.bf[colIdx] = cleanVal;
             }
+            markBfHand(dayData, colIdx, val);
             saveDB();
             syncDailyOpeningFromMonthlyBF(currentDate, true);
             recalculateFutureBroughtForwardBalances(currentDate);
@@ -1669,6 +1695,7 @@
             let dayData = getCurrentDayData();
             if (!dayData.bfCount) dayData.bfCount = new Array(dayData.months.length).fill(0);
             dayData.bfCount[colIdx] = val === '' ? 0 : cleanNumberString(val);
+            markBfHand(dayData, colIdx, val);
             saveDB();
             syncDailyOpeningFromMonthlyBF(currentDate, true);
             recalculateFutureBroughtForwardBalances(currentDate);
@@ -2979,6 +3006,8 @@
                 try { const tt = getDailyRedemptionTotals(day), sr2 = day.data && day.data['สรุปประจำวัน']; if (sr2 && sr2[2]) { sr2[2].count = tt.count || ''; sr2[2].amount = tt.amount || ''; } } catch (_) {}
             }
             if (dateKey === currentDate) renderTable();
+            /* แก้ยอดแถวที่มีประเภทแล้ว = ยกไปของวันนั้นเปลี่ยน → ยกมาของวันถัดไปต้องคำนวณใหม่ (เดิมค้างค่าเก่า · แก้บั๊ค 11 ธ.ค. 69) */
+            if (fixed) { try { if (dateKey !== currentDate) recomputeStoredBalance(dateKey); recalculateFutureBroughtForwardBalances(dateKey); } catch (e) { console.warn('recalc after สธ.3', e); } }
             saveDB();
             document.getElementById('pdf-import-status').innerHTML = `<b class="text-emerald-800">นำเข้าสำเร็จ ${imported} รายการ${fixed ? ` · แก้ยอดตาม สธ.3 ${fixed} ใบ` : ''}</b><div>วันที่ ${escapeHtml(dateKey)} · ประเภทเว้นว่างให้เลือกเอง · บันทึกลงตารางแล้ว</div>${imported ? `<div>ยอดเงินต้นรวมที่เลือก ${formatNumber(total)} บาท</div>` : ''}`;
             document.getElementById('pdf-import-confirm').disabled = true;
