@@ -7659,7 +7659,10 @@ html body #global-search-modal .gx-ol{display:flex;flex-direction:column;gap:2px
     /* สรุปของวันที่รวมเอง (ไถ่ถอน/คงเหลือ) ต้องคำนวณจากแถวที่รวมแล้วก่อน ไม่งั้นค้างค่าเครื่องเดียว แล้ววันถัดไปรับ ย/ม ผิด */
     ks.forEach(function(k){ try{ var d=db[k], rows=d&&d.data&&d.data['สรุปประจำวัน']; if(!d||!Array.isArray(d.months)||!Array.isArray(rows)||rows.length<4||typeof getDailyRedemptionTotals!=='function') return;
       var t=getDailyRedemptionTotals(d); rows[2].type='ไถ่ถอน'; rows[2].count=t.count||''; rows[2].amount=t.amount||''; if(typeof window.syncPledgeFromNewTickets==='function') window.syncPledgeFromNewTickets(d,k); if(typeof recomputeStoredBalance==='function') recomputeStoredBalance(k); }catch(e){ console.warn('recalc own summary',k,e); } });
+    /* ยกมาของวันที่รับมาเองต้องคำนวณจากวันก่อนในเครื่องนี้ด้วย (เดิมใช้ค่าที่อีกเครื่องคำนวณ ถ้าเครื่องโน้นค้าง = ติดมา · แก้บั๊ค 12 ธ.ค. 69) */
+    try{ if(typeof syncBroughtForwardOnOpen==='function') syncBroughtForwardOnOpen(ks[0]); }catch(e){ console.warn('bf after merge',e); }
     try{ if(typeof recalculateFutureBroughtForwardBalances==='function') recalculateFutureBroughtForwardBalances(ks[0]); }catch(e){ console.warn('recalc after merge',e); } }
+  try{ SM.recalcAfterMerge=recalcAfterMerge; }catch(e){}   /* ให้ชุดทดสอบเรียกได้ */
   /* โควตาฟรีรีเซ็ตเที่ยงคืนเวลาแปซิฟิก = 08:00 UTC (ฤดูหนาว PST) / 07:00 UTC (ฤดูร้อน PDT) → แปลงเป็นเวลาเครื่อง (ไทย = 15:00 / 14:00) */
   function quotaResetText(){ try{ var utcH=8, nm=(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',timeZoneName:'short'}).formatToParts(new Date()).filter(function(p){ return p.type==='timeZoneName'; })[0]||{}).value||'';
       if(/PDT|GMT-7/.test(nm)) utcH=7; var d=new Date(); d.setUTCHours(utcH,0,0,0); return d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' น.'; }catch(e){ return 'บ่ายวันนี้'; } }
@@ -13717,10 +13720,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน d33f12cff16e และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน a6add805c434 และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='d33f12cff16e'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='a6add805c434'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
@@ -16100,7 +16103,9 @@ input.pu-in{box-shadow:none !important}}
       var lab='ซ้ำ '+dm(x.o[0].k), bk=inp.parentNode.querySelector('.bk-tag');
       if(bk){ if(bk.dataset.puo==null) bk.dataset.puo=bk.textContent; bk.classList.add('pu-bk'); bk.textContent=bk.dataset.puo.trim()+' · '+lab; return; }   /* มีป้ายเล่มอยู่แล้ว → เปลี่ยนป้ายเล่มเป็นสีแดงต่อท้าย "ซ้ำ" (ไม่ซ้อนกัน) */
       var t=document.createElement('span'); t.className='pu-tag no-print'; t.setAttribute('aria-hidden','true'); t.textContent=lab; inp.parentNode.appendChild(t); }); }
-  function schedule(){ if(!ptT) ptT=setTimeout(function(){ try{ paintTable(); }catch(e){ console.warn('bfc table',e); } },60); }
+  /* หาตั๋วซ้ำตอนเครื่องว่าง ไม่ขวางการพิมพ์/สแกน (ไล่ทั้งฐานข้อมูล) */
+  function schedule(){ if(ptT) return; var run=function(){ try{ paintTable(); }catch(e){ console.warn('bfc table',e); } };
+    ptT=1; if(typeof window.requestIdleCallback==='function') window.requestIdleCallback(run,{timeout:1500}); else setTimeout(run,200); }
   if(typeof window.renderTable==='function'){ var oT=window.renderTable; window.renderTable=function(){ var x=oT.apply(this,arguments); IX=null; schedule(); return x; }; }
   document.addEventListener('change',function(ev){ var el=ev.target; if(!el||!el.className||typeof el.className!=='string') return;
     var mt=el.className.match(/ticket-input-(\d+)-(\d+)/), ms=el.classList.contains('month-type-select'); if(!mt&&!ms) return;
@@ -16118,16 +16123,19 @@ input.pu-in{box-shadow:none !important}}
   function monthList(){ var set={}, ref=Date.parse(currentDate||''), cur=(db[currentDate]&&db[currentDate].months)||[];
     Object.keys(db||{}).forEach(function(k){ var d=db[k]; if(!DK.test(k)||!d||!Array.isArray(d.months)||Math.abs(Date.parse(k)-ref)/864e5>=200) return; d.months.forEach(function(m){ if(m&&months().indexOf(m)>=0) set[m]=1; }); });
     var all=Object.keys(set); all.sort(function(a,b){ var ia=cur.indexOf(a), ib=cur.indexOf(b); if(ia>=0||ib>=0) return (ia<0?99:ia)-(ib<0?99:ib); return months().indexOf(a)-months().indexOf(b); }); return all; }
-  function findings(m){ var ks=daysOf(m), ksSet={}, F=[], seen={}; ks.forEach(function(k){ ksSet[k]=1; }); var mi=months().indexOf(m)+1;
+  function findings(m){ var ks=daysOf(m), ksSet={}, F=[], seen={}, NT={}; ks.forEach(function(k){ ksSet[k]=1; }); var mi=months().indexOf(m)+1;
     ks.forEach(function(k){ var d=db[k]; (d.data[m]||[]).forEach(function(r,i){ if(!r) return; var tk=String(r.ticket||'').trim(), ty=isTy(r);
       if(ty&&tk){ var o=others(m,tk,bkOf(r),k,i).filter(function(e){ return ksSet[e.k]; });
         if(o.length){ var all=o.concat([{k:k,m:m,i:i,type:String(r.type).trim(),ticket:tk,book:bkOf(r),amount:num(r.amount),loan:r.importLoanDate||''}]);
           all.sort(function(a,b){ return a.k<b.k?-1:a.k>b.k?1:a.i-b.i; }); var key=all.map(function(e){ return e.k+'#'+e.i; }).join('|');
           if(!seen[key]){ seen[key]=1; F.push({kind:'dup',ticket:tk,book:all.map(function(e){ return e.book; }).filter(Boolean)[0]||'',occ:all,extra:all.slice(1)}); } } }
       if(ty&&r.importLoanDate){ var lm=+(String(r.importLoanDate).split('/')[1]||0); if(lm&&lm!==mi){ var to=months()[lm-1]; F.push({kind:'wrongm',ticket:tk,book:bkOf(r),k:k,i:i,r:r,to:to,can:d.months.indexOf(to)>=0}); } }
-      if(!ty&&tk) F.push({kind:'notype',ticket:tk,book:bkOf(r),k:k,i:i,r:r});
+      if(!ty&&tk) (NT[k]||(NT[k]=[])).push({kind:'notype',ticket:tk,book:bkOf(r),k:k,i:i,r:r});
       if(ty&&!tk&&num(r.amount)) F.push({kind:'notk',k:k,i:i,r:r}); }); });
+    /* แถวไม่มีประเภท: วันละ ≥3 แถว = น่าจะยังไม่ได้นำเข้า สธ.2 → รวมเป็นบรรทัดเดียว (ไม่นับในตัวเลขเดือน) */
+    Object.keys(NT).sort().forEach(function(k){ var a=NT[k]; if(a.length>=3){ var amt=0; a.forEach(function(x){ amt+=num(x.r.amount); }); F.push({kind:'notypeDay',k:k,n:a.length,amount:amt}); } else a.forEach(function(x){ F.push(x); }); });
     return F; }
+  function cnt(F){ return F.filter(function(f){ return f.kind!=='notypeDay'; }).length; }
   function daily(m){ return daysOf(m).map(function(k){ var d=db[k], c=d.months.indexOf(m), out={count:0,amount:0}, adj={a:0,c:0,note:''};
       try{ out=getMonthlyRedemptionTotals(d,m); }catch(e){} try{ adj=getBfAdj(k,m); }catch(e){}
       var bfc=num(d.bfCount&&d.bfCount[c]), bfa=num(d.bf&&d.bf[c]), ec=0, ea=0; try{ ec=getMonthCarriedCount(k,m); ea=getMonthCarriedBalance(k,m); }catch(e){}
@@ -16135,10 +16143,10 @@ input.pu-in{box-shadow:none !important}}
   function occLine(e,canDel){ return '<div class="b-oc"><span class="w"><b>'+thd(e.k)+'</b> · แถว '+(e.i+1)+' · '+esc(e.type)+' · '+fm(e.amount)+' บาท'+(e.book?' · เล่ม '+esc(e.book):'')+(e.loan?' <small>(รับจำนำ '+esc(e.loan)+')</small>':'')+'</span>'+
       '<button class="b-btn" type="button" onclick="bfcGo(\''+e.k+'\')">ไปวันนั้น</button>'+(canDel?'<button class="b-btn del" type="button" onclick="bfcDel(\''+e.k+'\',\''+esc(e.m)+'\','+e.i+')">ลบแถวนี้</button>':'')+'</div>'; }
   function render(){ var b=$('bfc-body'); if(!b) return; var ml=monthList(); if(!ml.length){ b.innerHTML='<div class="b-card b-empty">ยังไม่มีข้อมูลตาราง</div>'; return; }
-    if(ml.indexOf(S.m)<0){ var pick=''; ml.some(function(m){ if(findings(m).some(function(f){ return f.kind!=='notk'; })){ pick=m; return true; } return false; }); S.m=pick||ml[0]; }
+    if(ml.indexOf(S.m)<0){ var pick=''; ml.some(function(m){ if(findings(m).some(function(f){ return f.kind!=='notk'&&f.kind!=='notypeDay'; })){ pick=m; return true; } return false; }); S.m=pick||ml[0]; }
     var F=findings(S.m), D=daily(S.m); if(!S.k||!D.some(function(x){ return x.k===S.k; })) S.k=(D.filter(function(x){ return x.k<=currentDate; }).pop()||D[D.length-1]||{}).k||'';
     var flagged={}; F.forEach(function(f){ (f.occ||[f]).forEach(function(e){ flagged[e.k]=1; }); });
-    var h='<div class="b-card"><div class="b-row"><label>เดือน (ช่องในตาราง)<select onchange="bfcSet(\'m\',this.value)">'+ml.map(function(m){ var n=findings(m).length; return '<option value="'+esc(m)+'"'+(m===S.m?' selected':'')+'>'+esc(m)+(n?' ('+n+')':'')+'</option>'; }).join('')+'</select></label></div></div>';
+    var h='<div class="b-card"><div class="b-row"><label>เดือน (ช่องในตาราง)<select onchange="bfcSet(\'m\',this.value)">'+ml.map(function(m){ var n=cnt(findings(m)); return '<option value="'+esc(m)+'"'+(m===S.m?' selected':'')+'>'+esc(m)+(n?' ('+n+')':'')+'</option>'; }).join('')+'</select></label></div></div>';
     /* เทียบกับรายงานจริง */
     var row=D.filter(function(x){ return x.k===S.k; })[0], res='';
     if(row){ res='เว็บ วันที่ '+thd(row.k)+': ยกไป <b>'+row.ec.toLocaleString('en-US')+'</b> ราย / <b>'+fm(row.ea)+'</b> บาท';
@@ -16149,7 +16157,7 @@ input.pu-in{box-shadow:none !important}}
       '<label>ยกไปตามรายงาน (ราย)<input inputmode="numeric" value="'+esc(S.c)+'" onchange="bfcSet(\'c\',this.value)" placeholder="เช่น 1,841"></label><label>เงิน (บาท)<input inputmode="decimal" value="'+esc(S.a)+'" onchange="bfcSet(\'a\',this.value)" placeholder="เช่น 73,738,500"></label></div><div class="b-res">'+res+'</div></div>';
     /* แถวที่น่าสงสัย */
     h+='<div class="b-card"><h4>แถวที่น่าสงสัยในช่อง'+esc(S.m)+'</h4>';
-    if(!F.length) h+='<div class="b-empty">ไม่พบแถวที่น่าสงสัย · ลองเทียบยอดรายวันด้านล่างกับรายงานจริงเพื่อหาวันที่เริ่มต่าง</div>';
+    if(!cnt(F)&&!F.length) h+='<div class="b-empty">ไม่พบแถวที่น่าสงสัย · ลองเทียบยอดรายวันด้านล่างกับรายงานจริงเพื่อหาวันที่เริ่มต่าง</div>';
     var tgtC=-(S.dc||0), tgtA=-(S.da||0);   /* เว็บน้อยกว่ารายงาน = หักเกิน → ยอดแถวที่หักเกินต้องเท่าส่วนต่าง */
     var dupX=[]; F.forEach(function(f){ if(f.kind==='dup') f.extra.forEach(function(e){ dupX.push(e); }); });
     function sumHit(list){ var c=list.length, a=0; list.forEach(function(e){ a+=e.amount; }); return tgtC<0&&c===-tgtC&&Math.round(a*100)===Math.round(-tgtA*100); }
@@ -16158,6 +16166,7 @@ input.pu-in{box-shadow:none !important}}
       if(f.kind==='dup'){ var hit=allHit||(f.extra.length&&sumHit(f.extra)); h+='<div class="b-f"><div class="t"><span class="k">หักซ้ำ</span> ตั๋ว '+esc(f.ticket)+(f.book?' เล่ม '+esc(f.book):'')+' ลง '+f.occ.length+' ครั้ง'+(hit?' <span class="hit">รวมแล้วตรงกับส่วนต่างพอดี</span>':'')+'</div><div class="d">ตั๋ว 1 ใบหักได้ครั้งเดียว · เก็บแถวที่ถูกไว้ แล้วลบแถวที่เกิน</div>'+f.occ.map(function(e){ return occLine(e,true); }).join('')+'</div>'; }
       else if(f.kind==='wrongm'){ h+='<div class="b-f"><div class="t"><span class="k">อาจลงผิดเดือน</span> ตั๋ว '+esc(f.ticket)+(f.book?' เล่ม '+esc(f.book):'')+'</div><div class="d">รับจำนำเมื่อ '+esc(f.r.importLoanDate)+' (เดือน'+esc(f.to||'?')+') แต่อยู่ช่อง'+esc(S.m)+'</div><div class="b-oc"><span class="w"><b>'+thd(f.k)+'</b> · แถว '+(f.i+1)+' · '+esc(f.r.type)+' · '+fm(num(f.r.amount))+' บาท</span><button class="b-btn" type="button" onclick="bfcGo(\''+f.k+'\')">ไปวันนั้น</button>'+(f.can?'<button class="b-btn mv" type="button" onclick="bfcMove(\''+f.k+'\',\''+esc(S.m)+'\','+f.i+',\''+esc(f.to)+'\')">ย้ายไปช่อง'+esc(f.to)+'</button>':'<small>วันนั้นไม่มีช่อง'+esc(f.to||'')+'</small>')+'</div></div>'; }
       else if(f.kind==='notype'){ h+='<div class="b-f info"><div class="t"><span class="k">ไม่ถูกหัก</span> ตั๋ว '+esc(f.ticket)+(f.book?' เล่ม '+esc(f.book):'')+' ยังไม่มีประเภท</div><div class="b-oc"><span class="w"><b>'+thd(f.k)+'</b> · แถว '+(f.i+1)+' · '+fm(num(f.r.amount))+' บาท · ใส่ ส/พ/ผ/ถ ถ้าตั๋วนี้ออกไปแล้ว</span><button class="b-btn" type="button" onclick="bfcGo(\''+f.k+'\')">ไปวันนั้น</button></div></div>'; }
+      else if(f.kind==='notypeDay'){ h+='<div class="b-f info"><div class="t"><span class="k">ยังไม่มีประเภท</span> '+thd(f.k)+' มี '+f.n+' แถวยังไม่มีประเภท ('+fm(f.amount)+' บาท)</div><div class="b-oc"><span class="w">แถวที่ไม่มีประเภทยังไม่ถูกหัก · ถ้านำเข้า สธ.3 แล้ว ให้นำเข้า สธ.2 ของวันนั้นต่อ</span><button class="b-btn" type="button" onclick="bfcGo(\''+f.k+'\')">ไปวันนั้น</button></div></div>'; }
       else if(f.kind==='notk'){ h+='<div class="b-f info"><div class="t"><span class="k">ไม่มีเลขตั๋ว</span> หักยอด '+fm(num(f.r.amount))+' บาท โดยไม่มีเลขตั๋ว</div><div class="b-oc"><span class="w"><b>'+thd(f.k)+'</b> · แถว '+(f.i+1)+' · '+esc(f.r.type)+'</span><button class="b-btn" type="button" onclick="bfcGo(\''+f.k+'\')">ไปวันนั้น</button></div></div>'; }
     });
     h+='</div>';

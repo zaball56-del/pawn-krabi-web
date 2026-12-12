@@ -34,5 +34,11 @@ let fail=0; const ok=(c,m)=>{ if(!c){fail++;console.log('FAIL',m);} else console
  // 5 ยกมาถูกอยู่แล้ว → เปิดวันไม่แตะ ไม่บันทึกซ้ำ
  r=await pg.evaluate(()=>{ const b=JSON.stringify([db['2026-12-12'].bf,db['2026-12-12'].bfCount]); const ch=syncBroughtForwardOnOpen('2026-12-12'); return {ch,same:JSON.stringify([db['2026-12-12'].bf,db['2026-12-12'].bfCount])===b,bf:db['2026-12-12'].bf[0]}; });
  ok(r.bf===449000&&r.same&&r.ch===false,'5 ยกมาถูกอยู่แล้ว: เปิดวันไม่เปลี่ยนค่า '+JSON.stringify(r));
+ // 7 รับวันที่ 11 จากอีกเครื่องที่ยกมาค้าง → เครื่องนี้คำนวณยกมาของวันที่ 11 ใหม่จากวันที่ 9 ในเครื่อง
+ await setup();
+ r=await pg.evaluate(()=>{ const SM=window.__syncMerge; if(!SM||!SM.recalcAfterMerge) return {skip:true};
+  const remote=JSON.parse(JSON.stringify(db['2026-12-11'])); remote.bf[0]=425000; remote.bfCount[0]=8; db['2026-12-11']=remote; saveDB();
+  currentDate='2026-12-11'; SM.recalcAfterMerge(['2026-12-11']); return {bf:db['2026-12-11'].bf[0],c:db['2026-12-11'].bfCount[0],d12:db['2026-12-12'].bf[0]}; });
+ ok(r.bf===450000&&r.c===9&&r.d12===449000,'7 ซิงก์รับวันที่ 11 ที่ยกมาค้าง 425,000 → คำนวณใหม่เป็น 450,000 / 9 ราย และวันที่ 12 = 449,000 '+JSON.stringify(r));
  ok(!errs.length,'6 ไม่มี error '+JSON.stringify(errs));
  await b.close(); console.log(fail?'FAILED '+fail:'ALL PASS'); process.exit(fail?1:0); })();

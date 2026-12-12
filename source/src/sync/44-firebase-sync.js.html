@@ -144,7 +144,10 @@
     /* สรุปของวันที่รวมเอง (ไถ่ถอน/คงเหลือ) ต้องคำนวณจากแถวที่รวมแล้วก่อน ไม่งั้นค้างค่าเครื่องเดียว แล้ววันถัดไปรับ ย/ม ผิด */
     ks.forEach(function(k){ try{ var d=db[k], rows=d&&d.data&&d.data['สรุปประจำวัน']; if(!d||!Array.isArray(d.months)||!Array.isArray(rows)||rows.length<4||typeof getDailyRedemptionTotals!=='function') return;
       var t=getDailyRedemptionTotals(d); rows[2].type='ไถ่ถอน'; rows[2].count=t.count||''; rows[2].amount=t.amount||''; if(typeof window.syncPledgeFromNewTickets==='function') window.syncPledgeFromNewTickets(d,k); if(typeof recomputeStoredBalance==='function') recomputeStoredBalance(k); }catch(e){ console.warn('recalc own summary',k,e); } });
+    /* ยกมาของวันที่รับมาเองต้องคำนวณจากวันก่อนในเครื่องนี้ด้วย (เดิมใช้ค่าที่อีกเครื่องคำนวณ ถ้าเครื่องโน้นค้าง = ติดมา · แก้บั๊ค 12 ธ.ค. 69) */
+    try{ if(typeof syncBroughtForwardOnOpen==='function') syncBroughtForwardOnOpen(ks[0]); }catch(e){ console.warn('bf after merge',e); }
     try{ if(typeof recalculateFutureBroughtForwardBalances==='function') recalculateFutureBroughtForwardBalances(ks[0]); }catch(e){ console.warn('recalc after merge',e); } }
+  try{ SM.recalcAfterMerge=recalcAfterMerge; }catch(e){}   /* ให้ชุดทดสอบเรียกได้ */
   /* โควตาฟรีรีเซ็ตเที่ยงคืนเวลาแปซิฟิก = 08:00 UTC (ฤดูหนาว PST) / 07:00 UTC (ฤดูร้อน PDT) → แปลงเป็นเวลาเครื่อง (ไทย = 15:00 / 14:00) */
   function quotaResetText(){ try{ var utcH=8, nm=(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',timeZoneName:'short'}).formatToParts(new Date()).filter(function(p){ return p.type==='timeZoneName'; })[0]||{}).value||'';
       if(/PDT|GMT-7/.test(nm)) utcH=7; var d=new Date(); d.setUTCHours(utcH,0,0,0); return d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' น.'; }catch(e){ return 'บ่ายวันนี้'; } }

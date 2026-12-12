@@ -64,6 +64,13 @@ let fail=0; const ok=(c,m)=>{ if(!c){fail++;console.log('FAIL',m);} else console
  await pg.evaluate(()=>setPDFImportSelected(0,true)); await sleep(100);
  t=await pg.evaluate(()=>({s:pdfImportReadyRecords[0].selected,red:document.querySelectorAll('#pdf-import-tbody .pu-imp').length}));
  ok(t.s===true&&t.red===1,'10 ติ๊กเองได้ ป้ายแดงยังอยู่ '+JSON.stringify(t));
+ // 10b แถวไม่มีประเภทวันละ ≥3 แถว → รวมเป็นบรรทัดเดียว ไม่นับในตัวเลขเดือน
+ t=await pg.evaluate(()=>{ const opt=()=>[...document.querySelector('#bfc-body select').options].find(o=>o.value==='ตุลาคม').textContent;
+  bfcOpen('ตุลาคม'); const o1=opt(); bfcClose();
+  const rows=db['2026-12-11'].data['ตุลาคม']; for(let i=0;i<4;i++) rows.push({type:'',ticket:String(700+i),amount:'1000',count:''}); saveDB();
+  bfcOpen('ตุลาคม'); const tx=document.getElementById('bfc-body').innerText, o2=opt(); bfcClose();
+  return {line:(tx.match(/11\/12\/2569 มี 4 แถวยังไม่มีประเภท \(4,000 บาท\)/)||[]).length,cards:(tx.match(/ไม่ถูกหัก\s*ตั๋ว/g)||[]).length,o1,o2}; });
+ ok(t.line===1&&t.cards===0&&t.o1===t.o2,'10b แถวไม่มีประเภท 4 แถว = บรรทัดเดียว ตัวเลขเดือนไม่เพิ่ม '+JSON.stringify(t));
  // 11 มือถือ: ป้ายในตารางยังขึ้น
  await pg.setViewportSize({width:396,height:800}); await pg.evaluate(()=>{ document.getElementById('pdf-import-modal')&&closePDFImportModal&&closePDFImportModal(); document.getElementById('doc-date').value='2026-12-09'; changeDate(); }); await pg.waitForFunction(()=>document.querySelector('.pu-tag,.bk-tag.pu-bk'),null,{timeout:15000}).catch(()=>{});
  t=await pg.evaluate(()=>document.querySelectorAll('.pu-tag,.bk-tag.pu-bk').length);
