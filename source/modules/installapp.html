@@ -1,0 +1,56 @@
+<style id="ia-css">
+/* ปุ่มติดตั้งแอปลงเครื่อง (หน้าแรก) · 12 ธ.ค. 69 · ซ่อนเมื่อเปิดเป็นแอปอยู่แล้ว */
+#ia-card{display:none;flex-wrap:wrap;grid-column:1/-1;grid-row:2;align-items:center;gap:8px 10px;margin:0 0 10px;padding:7px 8px 7px 12px;border-radius:14px;background:linear-gradient(135deg,#1F3260,#14213D);border:1px solid #D9B45A;color:#fff;box-shadow:0 8px 22px rgba(20,33,61,.18);font-family:Sarabun,sans-serif}
+#ia-card.on{display:flex}
+#ia-card .ia-ic{width:30px;height:30px;border-radius:50%;flex:none;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#ia-card .ia-ic img{width:28px;height:28px;border-radius:50%}
+#ia-card .ia-tx{flex:1;min-width:0}
+#ia-card .ia-tx b{display:block;font-size:14.5px;font-weight:800;color:#F4E3B0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ia-card .ia-go{flex:none;height:34px;padding:0 14px;border:0;border-radius:10px;background:#D9B45A;color:#14213D;font:800 14px Sarabun,sans-serif;cursor:pointer;white-space:nowrap}
+#ia-card .ia-go:focus-visible,#ia-card .ia-x:focus-visible{outline:3px solid #F4E3B0;outline-offset:2px}
+#ia-card .ia-x{flex:none;width:30px;height:30px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#C9D2E6;font-size:16px;cursor:pointer}
+#ia-help{display:none;flex:1 1 100%;order:9;margin:0 4px 2px 0;padding:10px 14px;border-radius:14px;background:#FFFBEB;border:1px solid #F3D98B;color:#5B4708;font:600 14px/1.6 Sarabun,sans-serif}
+#ia-help.on{display:block}
+#ia-help ol{margin:4px 0 0;padding-left:22px}
+/* คอม: หน้าแรกเป็นกริดกำหนดแถวไว้ (หัว 1 · สรุป 2 · กราฟ 3 · ท้าย 4) → ตอนมีการ์ดติดตั้ง เลื่อนลงทีละแถว */
+html body #home-page.ia-on #ch-root:not(#_x):not(#_y){grid-row:3}
+html body #home-page.ia-on #cv-home:not(#_x):not(#_y){grid-row:4}
+html body #home-page.ia-on .hp-foot:not(#_x):not(#_y){grid-row:5}
+@media print{#ia-card,#ia-help{display:none !important}}
+</style>
+<script id="ia-js">
+(function(){
+  var KEY='pawn_install_hide_until', deferred=null, ua=navigator.userAgent||'';
+  var isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var isAndroid=/Android/i.test(ua), isSamsung=/SamsungBrowser/i.test(ua);
+  function standalone(){ try{ return (window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: window-controls-overlay)').matches||matchMedia('(display-mode: minimal-ui)').matches))||navigator.standalone===true; }catch(e){ return false; } }
+  function hidden(){ try{ return Number(localStorage.getItem(KEY)||0)>Date.now(); }catch(e){ return false; } }
+  function $(id){ return document.getElementById(id); }
+  function mount(){ if($('ia-card')) return true; var home=$('home-page'); if(!home) return false;
+    var logo=(document.querySelector('img[data-logo]')||{}).src||'icon-192.png';
+    var card=document.createElement('div'); card.id='ia-card'; card.className='no-print'; card.setAttribute('role','region'); card.setAttribute('aria-label','ติดตั้งแอป');
+    card.innerHTML='<div class="ia-ic"><img alt="" src="'+logo+'"></div><div class="ia-tx"><b title="เปิดจากไอคอนบนหน้าจอ เต็มจอ ไม่ต้องพิมพ์ที่อยู่เว็บ">ติดตั้งแอปลงเครื่อง</b></div>'+
+      '<button class="ia-go" type="button" onclick="iaInstall()">ติดตั้ง</button><button class="ia-x" type="button" aria-label="ซ่อน 30 วัน" title="ซ่อน 30 วัน" onclick="iaHide()">✕</button>';
+    var help=document.createElement('div'); help.id='ia-help'; help.className='no-print'; help.setAttribute('role','status');
+    card.appendChild(help); home.appendChild(card); place();
+    try{ new MutationObserver(place).observe(home,{childList:true}); }catch(e){}   /* โมดูลอื่นแทรกการ์ดใต้หัวทีหลัง → ย้ายกลับมาไว้ใต้หัวเสมอ */
+    return true; }
+  function place(){ var home=$('home-page'), card=$('ia-card'); if(!home||!card) return; var hero=home.querySelector(':scope > .hp-hero');
+    if(hero&&hero.nextElementSibling!==card) home.insertBefore(card,hero.nextElementSibling); }
+  function update(){ var c=$('ia-card'); if(!c) return; var show=!standalone()&&!hidden(); c.classList.toggle('on',show); var hp=$('home-page'); if(hp) hp.classList.toggle('ia-on',show); if(!show){ var h=$('ia-help'); if(h) h.classList.remove('on'); } }
+  function help(html){ var h=$('ia-help'); if(!h) return; if(h.classList.contains('on')){ h.classList.remove('on'); return; } h.innerHTML=html+'<div style="margin-top:4px;font-size:12.5px;color:#8A6D12">กด "ติดตั้ง" อีกครั้งเพื่อซ่อนวิธีนี้</div>'; h.classList.add('on'); }
+  window.iaInstall=function(){
+    if(deferred){ var p=deferred; deferred=null; p.prompt(); (p.userChoice||Promise.resolve({})).then(function(r){ if(r&&r.outcome==='accepted'){ try{ showToast('กำลังติดตั้งแอป…'); }catch(e){} } update(); }); return; }
+    if(isIOS) return help('<b>ติดตั้งบน iPhone / iPad (ใช้ Safari)</b><ol><li>กดปุ่มแชร์ <b>⬆</b> ด้านล่างหรือด้านบนของ Safari</li><li>เลือก <b>"เพิ่มไปยังหน้าจอโฮม"</b></li><li>กด <b>"เพิ่ม"</b> ไอคอนจะอยู่บนหน้าจอ</li></ol>');
+    if(isSamsung) return help('<b>ติดตั้งบน Samsung Internet</b><ol><li>กดเมนู <b>☰</b> ด้านล่าง</li><li>เลือก <b>"เพิ่มหน้าไปที่"</b> แล้วเลือก <b>"หน้าจอหลัก"</b></li></ol>');
+    if(isAndroid) return help('<b>ติดตั้งบน Android (Chrome)</b><ol><li>กดเมนู <b>⋮</b> มุมขวาบน</li><li>เลือก <b>"ติดตั้งแอป"</b> หรือ <b>"เพิ่มลงในหน้าจอหลัก"</b></li></ol>ถ้าไม่มีเมนูนี้ แปลว่าติดตั้งไว้แล้ว ให้เปิดจากไอคอนบนหน้าจอ');
+    help('<b>ติดตั้งบนคอม (Chrome / Edge)</b><ol><li>กดไอคอน <b>ติดตั้ง ⊕</b> ท้ายช่องที่อยู่เว็บ หรือเมนู <b>⋮</b> แล้วเลือก <b>"ติดตั้ง…"</b> / <b>"แอป → ติดตั้งเว็บไซต์นี้เป็นแอป"</b></li><li>กด <b>"ติดตั้ง"</b> แอปจะอยู่ในเมนู Start และหน้าจอ</li></ol>ถ้าไม่มีเมนูนี้ แปลว่าติดตั้งไว้แล้ว');
+  };
+  window.iaHide=function(){ try{ localStorage.setItem(KEY,String(Date.now()+30*864e5)); }catch(e){} update(); };
+  window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); deferred=e; update(); });
+  window.addEventListener('appinstalled',function(){ deferred=null; try{ localStorage.setItem(KEY,String(Date.now()+3650*864e5)); }catch(e){} update(); try{ showToast('ติดตั้งแอปแล้ว · เปิดจากไอคอนบนหน้าจอได้เลย'); }catch(e){} });
+  try{ matchMedia('(display-mode: standalone)').addEventListener('change',update); }catch(e){}
+  function init(){ if(mount()) update(); else setTimeout(init,500); }
+  init();
+})();
+</script>
