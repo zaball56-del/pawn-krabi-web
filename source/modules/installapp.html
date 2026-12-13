@@ -16,6 +16,11 @@
 html body #home-page.ia-on #ch-root:not(#_x):not(#_y){grid-row:3}
 html body #home-page.ia-on #cv-home:not(#_x):not(#_y){grid-row:4}
 html body #home-page.ia-on .hp-foot:not(#_x):not(#_y){grid-row:5}
+/* หน้าแรกจอแคบ (≤360px): ปุ่ม "วันนี้" ไม่ตัดเป็น 2 บรรทัด */
+@media (max-width:360px){
+ html body.page-home #home-page .hp-datebar:not(#_x){gap:4px !important}
+ html body.page-home #home-page .hp-datebar .hp-ghost:not(#_x){white-space:nowrap;padding-left:7px !important;padding-right:7px !important;min-width:0 !important}
+}
 @media print{#ia-card,#ia-help{display:none !important}}
 </style>
 <script id="ia-js">

@@ -49,9 +49,12 @@ input.pu-in{box-shadow:inset 0 0 0 2px #EF4444 !important;border-radius:4px}
  #bfc-modal{padding:0;align-items:stretch}
  #bfc-modal .b-box{max-height:none;height:100%;border-radius:0}
  #bfc-modal .b-body{padding:12px}
- #bfc-modal input{width:110px}
+ #bfc-modal .b-row label:has(input){flex:1 1 calc(50% - 4px)}
+ #bfc-modal input{width:100%}
  #bfc-modal .b-hide{display:none}
 }
+/* ธีมมืด: กลับสีป๊อปอัพคืนทั้งกล่อง เหมือนป๊อปอัพอื่น (popuptheme) */
+html.theme-dark body #bfc-modal .b-box{filter:invert(1) hue-rotate(180deg) !important}
 @media print{#bfc-modal,.pu-tag{display:none !important}html body.app-shell:not(.page-home) #ledger-page table tbody .pu-tag:not(#_x){bottom:1px}
 input.pu-in{box-shadow:none !important}}
 </style>
