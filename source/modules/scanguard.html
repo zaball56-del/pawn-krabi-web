@@ -55,6 +55,26 @@
       routeTo(ST,code);
     }
   }
+  /* กล้องมือถืออ่านบาร์โค้ดตั๋วได้ (mobile.html) ขณะที่ช่องเลขตั๋วยังมีใบเดิมที่ยังไม่บันทึก → ใช้กติกาเดียวกับเครื่องสแกน
+     คืน true = จัดการแล้ว (บันทึกใบเดิม → ใส่ใบใหม่ หรือแจ้งว่าใบเดิมยังบันทึกไม่ได้) · false = ให้กล้องใส่ค่าตามปกติ */
+  window.__scanNext=function(id,code){ if(!isCode(code)) return false; var P=window.__parseTicketBarcode(code)||{};
+    if(id==='qs-ticket'){ var tk=$('qs-ticket'); if(!tk||!tk.value.trim()) return false;
+      if(nzT(tk.value)===nzT(P.ticket)&&(!$('qs-book').value.trim()||nzT($('qs-book').value)===nzT(P.book))) return false;   /* ใบเดิมซ้ำ = ทำงานปกติ */
+      if(window.__qsVerifyTake&&window.__qsVerifyTake(code)) return true;
+      var was=tk.value.trim(); beep();
+      try{ window.submitQuickScan&&window.submitQuickScan(); }catch(e){}
+      afterSave(function(){ return !$('qs-ticket').value.trim(); },
+        function(){ routeTo($('qs-ticket'),code); msgQ('บันทึกตั๋ว '+was+' แล้ว · อ่านใบถัดไป','ok'); },
+        function(){ msgQ('ยังบันทึกตั๋ว '+was+' ไม่ได้ (ข้อมูลไม่ครบหรือรอยืนยัน) — จัดการใบนี้ก่อน แล้วสแกนใบถัดไปอีกครั้ง','er'); });
+      return true; }
+    if(id==='tkw-sq-t'){ var ST=$('tkw-sq-t'), sv=$('tkw-sq-save'); if(!ST||!ST.value.trim()) return false;
+      if(nzT(ST.value)===nzT(P.ticket)) return false;
+      var w=ST.value.trim(); beep(); if(sv) sv.click();
+      afterSave(function(){ return !$('tkw-sq-t').value.trim(); },
+        function(){ routeTo($('tkw-sq-t'),code); },
+        function(){ msgT('ยังบันทึกตั๋ว '+w+' ไม่ได้ — จัดการใบนี้ก่อน แล้วสแกนใบถัดไปอีกครั้ง'); });
+      return true; }
+    return false; };
   function fast(b){ var n=b.digits.length; return n>=12&&(b.last-b.start)/(n-1)<=FAST; }
   function check(){ idleT=0; var b=B; if(!b||b.done) return; if(Date.now()-b.last<GAP-5) { idleT=setTimeout(check,GAP); return; }
     if(fast(b)&&isCode(b.digits)){ b.done=true; B=null; handle(b); } else B=null; }

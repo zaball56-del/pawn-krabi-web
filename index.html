@@ -9191,7 +9191,8 @@ html body.app-shell:not(.page-home) header > div > div:nth-child(1) p:nth-of-typ
     var gen=0, paused=false;
     function release(){ gen++; if(timer){clearInterval(timer);timer=null} if(stream){ try{ stream.getTracks().forEach(function(t){ t.onended=null; t.stop(); }); }catch(e){} stream=null; } busy=false; try{ var v=$('cam-v'); if(v) v.srcObject=null; }catch(e){} }
     function stop(){ release(); paused=false; ov.classList.remove('on'); var tb=document.getElementById('cam-torch'); if(tb)tb.classList.remove('on'); }
-    function done(v){ var el=$(target); stop(); try{ navigator.vibrate&&navigator.vibrate(70); }catch(e){} if(!el)return; el.value=String(v).trim(); el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); try{ var o=$('qs-msg'); if(o&&el.value===String(v).trim()){o.textContent='สแกนได้: '+v;} }catch(e){} el.focus(); }
+    function done(v){ var el=$(target); stop(); try{ navigator.vibrate&&navigator.vibrate(70); }catch(e){} if(!el)return; try{ if(window.__scanNext&&window.__scanNext(target,String(v).trim())) return; }catch(e){}   /* ช่องตั๋วมีใบเดิมค้าง (ปิดบันทึกอัตโนมัติ) → บันทึกใบเดิมก่อน แล้วใส่ใบใหม่ เหมือนเครื่องสแกน (แก้บั๊ค 14 ธ.ค. 69: เดิมใบเดิมหายเงียบ) */
+      el.value=String(v).trim(); el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); try{ var o=$('qs-msg'); if(o&&el.value===String(v).trim()){o.textContent='สแกนได้: '+v;} }catch(e){} el.focus(); }
     function mk(){ if(det)return det; if(!('BarcodeDetector' in window))return null; try{ det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','code_128','code_39','itf']}); }catch(e){ try{det=new BarcodeDetector();}catch(e2){det=null} } return det; }
     var lastV='';
     function accept(v,needTwice){ v=String(v||'').trim(); var P=window.__parseTicketBarcode;
@@ -13728,10 +13729,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน fcf26115953e และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน 1c987ab2bbfc และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='fcf26115953e'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='1c987ab2bbfc'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
@@ -14135,6 +14136,26 @@ html body #quick-scan-modal.fixed.qsnp-on .qs-in.qsnp-f{border-color:#c89422 !im
       routeTo(ST,code);
     }
   }
+  /* กล้องมือถืออ่านบาร์โค้ดตั๋วได้ (mobile.html) ขณะที่ช่องเลขตั๋วยังมีใบเดิมที่ยังไม่บันทึก → ใช้กติกาเดียวกับเครื่องสแกน
+     คืน true = จัดการแล้ว (บันทึกใบเดิม → ใส่ใบใหม่ หรือแจ้งว่าใบเดิมยังบันทึกไม่ได้) · false = ให้กล้องใส่ค่าตามปกติ */
+  window.__scanNext=function(id,code){ if(!isCode(code)) return false; var P=window.__parseTicketBarcode(code)||{};
+    if(id==='qs-ticket'){ var tk=$('qs-ticket'); if(!tk||!tk.value.trim()) return false;
+      if(nzT(tk.value)===nzT(P.ticket)&&(!$('qs-book').value.trim()||nzT($('qs-book').value)===nzT(P.book))) return false;   /* ใบเดิมซ้ำ = ทำงานปกติ */
+      if(window.__qsVerifyTake&&window.__qsVerifyTake(code)) return true;
+      var was=tk.value.trim(); beep();
+      try{ window.submitQuickScan&&window.submitQuickScan(); }catch(e){}
+      afterSave(function(){ return !$('qs-ticket').value.trim(); },
+        function(){ routeTo($('qs-ticket'),code); msgQ('บันทึกตั๋ว '+was+' แล้ว · อ่านใบถัดไป','ok'); },
+        function(){ msgQ('ยังบันทึกตั๋ว '+was+' ไม่ได้ (ข้อมูลไม่ครบหรือรอยืนยัน) — จัดการใบนี้ก่อน แล้วสแกนใบถัดไปอีกครั้ง','er'); });
+      return true; }
+    if(id==='tkw-sq-t'){ var ST=$('tkw-sq-t'), sv=$('tkw-sq-save'); if(!ST||!ST.value.trim()) return false;
+      if(nzT(ST.value)===nzT(P.ticket)) return false;
+      var w=ST.value.trim(); beep(); if(sv) sv.click();
+      afterSave(function(){ return !$('tkw-sq-t').value.trim(); },
+        function(){ routeTo($('tkw-sq-t'),code); },
+        function(){ msgT('ยังบันทึกตั๋ว '+w+' ไม่ได้ — จัดการใบนี้ก่อน แล้วสแกนใบถัดไปอีกครั้ง'); });
+      return true; }
+    return false; };
   function fast(b){ var n=b.digits.length; return n>=12&&(b.last-b.start)/(n-1)<=FAST; }
   function check(){ idleT=0; var b=B; if(!b||b.done) return; if(Date.now()-b.last<GAP-5) { idleT=setTimeout(check,GAP); return; }
     if(fast(b)&&isCode(b.digits)){ b.done=true; B=null; handle(b); } else B=null; }
