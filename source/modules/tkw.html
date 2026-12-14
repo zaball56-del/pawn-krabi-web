@@ -788,6 +788,10 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
   window.tkwSetAmount=function(k,m,t,amt){ var d=JSON.parse(JSON.stringify(get(k))), g=d.m.indexOf(+m); if(g<0) return false; var hit=false;
     d.r[g].forEach(function(x){ if(String(x[0]).replace(/^0+/,'')===String(t).replace(/^0+/,'')){ x[1]=String(num(amt)); hit=true; } });
     if(hit){ d.u=Date.now(); store[k]=d; save(); try{ markDirty(k); }catch(e){} if(key===k){ day=d; if(document.body.classList.contains('tkw-open')) render(); } } return hit; };
+  /* ลบตั๋ว 1 ใบออกจากตาราง (หน้าเทียบ สธ.3: "ไม่มีใน สธ.3" ยึด สธ.3 เป็นหลัก · 14 ธ.ค. 69) · ล้างช่องเป็นว่าง ไม่เลื่อนแถว */
+  window.tkwDelTicket=function(k,m,t){ var d=JSON.parse(JSON.stringify(get(k))), g=d.m.indexOf(+m); if(g<0) return 0; var n=0, T=String(t).trim().replace(/^0+(?=\d)/,'');
+    d.r[g]=d.r[g].map(function(x){ if(!n&&x&&String(x[0]==null?'':x[0]).trim().replace(/^0+(?=\d)/,'')===T){ n++; return ['','']; } return x; });
+    if(n){ if(key===k) snap(); d.u=Date.now(); store[k]=d; save(); try{ markDirty(k); }catch(e){} if(key===k){ day=d; if(document.body.classList.contains('tkw-open')) render(); } } return n; };
   function undoBtn(){ $('tkw-undo').disabled=!undo.length; }
   SM.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); ST.focus(); } });
   ST.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); onTk(); if(tmL){ clearTimeout(tmL); tmL=null; try{ lookup(); dupHint(); autoSaveMaybe(null); }catch(_){} } if(ST.value.trim()){ if(SB&&!SB.value.trim()) SB.focus(); else SA.focus(); } } });   /* เล่มยังว่าง (คีย์มือ) → ไปช่องเล่มที่ก่อน · 4 ธ.ค. 69 */   /* กด Enter = พิมพ์จบแล้ว → ค้นทันที ไม่ต้องรอ 0.6 วิ */

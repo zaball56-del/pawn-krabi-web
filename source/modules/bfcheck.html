@@ -211,12 +211,11 @@ input.pu-in{box-shadow:none !important}}
   function ask(q,ok){ var p=window.uiConfirm?window.uiConfirm(q,{ok:ok,cancel:'ยกเลิก'}):Promise.resolve(confirm(q)); return p; }
   window.bfcDel=function(k,m,i){ var d=db[k], r=d&&d.data&&d.data[m]&&d.data[m][i]; if(!r) return; if(locked(k)) return;
     ask('ลบแถว '+(i+1)+' ช่อง'+m+' วันที่ '+thd(k)+'\nตั๋ว '+(r.ticket||'-')+' · '+(r.type||'')+' · '+fm(num(r.amount))+' บาท ?\n\nยอดยกไปของวันนั้นและวันถัดไปจะคำนวณใหม่ · กด "เลิกทำ" ในวันนั้นเพื่อย้อนได้','ลบแถวนี้').then(function(ok){ if(!ok) return;
-      runWithBatchedSave(function(){ gotoDay(k); var rows=db[k].data[m]; rows.splice(i,1); rows.push({type:'',ticket:'',amount:'',count:''}); rows.forEach(function(x,j){ if(x) x.origIdx=j; });
+      runWithBatchedSave(function(){ gotoDay(k); var rows=db[k].data[m]; rows[i]={type:'',ticket:'',amount:'',count:'',origIdx:i,timestamp:''};   /* ล้างช่องเป็นว่าง ไม่เลื่อนแถว (แต่ละเดือนใช้เลขแถวคู่ขนานกัน) */
         afterEdit(k,'ลบแถวตั๋ว '+(r.ticket||'-')+' ช่อง'+m+' วันที่ '+thd(k)+' แล้ว'); },0); }); };
   window.bfcMove=function(k,m,i,to){ var d=db[k], r=d&&d.data&&d.data[m]&&d.data[m][i]; if(!r||d.months.indexOf(to)<0) return; if(locked(k)) return;
     ask('ย้ายตั๋ว '+(r.ticket||'-')+' ('+(r.type||'')+' '+fm(num(r.amount))+' บาท) วันที่ '+thd(k)+'\nจากช่อง'+m+' ไปช่อง'+to+' ?','ย้าย').then(function(ok){ if(!ok) return;
-      runWithBatchedSave(function(){ gotoDay(k); var dd=db[k], src=dd.data[m], dst=dd.data[to]||(dd.data[to]=[]); var row=src.splice(i,1)[0]; src.push({type:'',ticket:'',amount:'',count:''}); src.forEach(function(x,j){ if(x) x.origIdx=j; });
-        var j=dst.findIndex(function(x){ return !x||(!String(x.type||'').trim()&&!String(x.ticket||'').trim()&&!String(x.amount==null?'':x.amount).trim()); }); if(j<0){ dst.push(row); j=dst.length-1; } else dst[j]=row; row.origIdx=j;
+      runWithBatchedSave(function(){ gotoDay(k); var dd=db[k], src=dd.data[m], row=src[i]; var j=findOrCreateMonthRowSlot(dd,to); var dst=dd.data[to]; src[i]={type:'',ticket:'',amount:'',count:'',origIdx:i,timestamp:''}; row=Object.assign({},row,{origIdx:j}); dst[j]=row;
         afterEdit(k,'ย้ายตั๋ว '+(row.ticket||'-')+' ไปช่อง'+to+' วันที่ '+thd(k)+' แล้ว'); },0); }); };
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&$('bfc-modal').classList.contains('on')&&!document.querySelector('#ui-dialog:not(.hidden)')){ bfcClose(); } });
 

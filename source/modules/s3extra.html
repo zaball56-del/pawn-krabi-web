@@ -1,0 +1,75 @@
+<style id="s3x-css">
+/* หน้าเทียบ สธ.3: แถวในตารางที่ไม่มีใน สธ.3 → ติ๊กแล้วลบ (ยึด สธ.3 เป็นหลัก · ผู้ใช้เลือก 14 ธ.ค. 69) */
+#s3x-box{border:1.5px solid #FCA5A5;background:#FFF7F7;border-radius:14px;padding:12px 14px;margin:0 0 10px;font-family:Sarabun,sans-serif;color:#14213D}
+#s3x-box h4{margin:0 0 4px;font:800 15px Sarabun,sans-serif;color:#991B1B}
+#s3x-box .s3x-d{margin:0 0 8px;font-size:12.5px;color:#6B7280;line-height:1.5}
+#s3x-box label.s3x-r{display:flex;align-items:center;gap:8px;padding:6px 4px;border-top:1px dashed #F3CACA;font-size:14px;cursor:pointer;font-variant-numeric:tabular-nums}
+#s3x-box label.s3x-r:first-of-type{border-top:0}
+#s3x-box label.s3x-r input{width:18px;height:18px;flex:none;accent-color:#B91C1C}
+#s3x-box .s3x-w{flex:1;min-width:0}
+#s3x-box .s3x-w small{color:#8A93A8;font-weight:600}
+#s3x-box .s3x-tag{font-size:11px;font-weight:800;border-radius:7px;padding:1px 7px;background:#FEE2E2;color:#B91C1C;white-space:nowrap}
+#s3x-box .s3x-tag.sc{background:#E0E7FF;color:#3730A3}
+#s3x-box .s3x-f{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+#s3x-box .s3x-go{height:38px;border:0;border-radius:10px;padding:0 16px;background:#B91C1C;color:#fff;font:800 14px Sarabun,sans-serif;cursor:pointer}
+#s3x-box .s3x-go:disabled{opacity:.45;cursor:default}
+#s3x-box .s3x-all{height:34px;border-radius:10px;border:1.5px solid #D8D2C2;background:#fff;color:#1F3260;font:700 13px Sarabun,sans-serif;padding:0 12px;cursor:pointer}
+@media print{#s3x-box{display:none !important}}
+</style>
+<script id="s3x-js">
+(function(){
+  function $(i){ return document.getElementById(i); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function nt(v){ try{ return normalizeCompareTicket(String(v==null?'':v)); }catch(e){ return String(v==null?'':v).trim().replace(/^0+(?=\d)/,''); } }
+  function fm(n){ return (Number(n)||0).toLocaleString('en-US',{maximumFractionDigits:2}); }
+  function thd(k){ var p=String(k).split('-'); return p.length===3?p[2]+'/'+p[1]+'/'+(Number(p[0])+543):k; }
+  var MN=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  function isTkw(){ var r=$('cmp-t-tkw'); return !!(r&&r.checked); }
+  function dk(){ var v=($('pdf-compare-date')||{}).value||''; return /^\d{4}-\d\d-\d\d$/.test(v)?v:''; }
+  var LIST=[];
+  /* รายการ "มีในตารางแต่ไม่พบใน PDF" ของผลเทียบล่าสุด + หาแถวจริงในตาราง */
+  function collect(){ var k=dk(), tk=isTkw(), out=[]; if(!k||!Array.isArray(window.pdfCompareResultsCache)) return out;
+    var used={};
+    window.pdfCompareResultsCache.forEach(function(r){ if(r.status!=='มีในตารางแต่ไม่พบใน PDF') return; var m=+r.month, mn=MN[m-1], t=nt(r.ticket); if(!mn||!t) return;
+      if(tk){ out.push({tkw:true,k:k,m:m,mn:mn,ticket:String(r.ticket),amount:r.ledgerAmount}); return; }
+      var d=db[k], rows=d&&d.data&&d.data[mn]; if(!Array.isArray(rows)) return;
+      for(var i=0;i<rows.length;i++){ var x=rows[i], id=mn+'#'+i; if(used[id]||!x||nt(x.ticket)!==t) continue; used[id]=1;
+        out.push({tkw:false,k:k,m:m,mn:mn,i:i,ticket:String(x.ticket).trim(),type:String(x.type||'').trim(),amount:x.amount,book:String(x.book||x.importBook||'').trim(),ts:String(x.timestamp||'').trim(),s3:!!x.importLoanDate}); break; } });
+    return out; }
+  function paint(){ var host=$('pdf-compare-results'); if(!host) return; var box=$('s3x-box');
+    LIST=collect(); if(!LIST.length){ if(box) box.remove(); return; }
+    if(!box){ box=document.createElement('div'); box.id='s3x-box'; box.className='no-print'; host.insertBefore(box,host.firstChild); }
+    var tk=LIST[0].tkw;
+    box.innerHTML='<h4>มีใน'+(tk?'ตารางเขียนตั๋ว':'ตารางรักษาของ')+'แต่ไม่มีใน สธ.3: '+LIST.length+' ใบ</h4>'+
+      '<p class="s3x-d">ยึด สธ.3 เป็นหลัก · ติ๊กใบที่จะลบ แล้วกด "ลบที่ติ๊ก" · ถ้า สธ.3 พิมพ์ก่อนปิดวัน ใบที่ทำรายการหลังพิมพ์จะยังไม่อยู่ใน สธ.3 อย่าลบใบนั้น</p>'+
+      LIST.map(function(x,n){ var src=x.tkw?'':(x.ts?'<span class="s3x-tag sc">สแกน/คีย์ '+esc(x.ts.replace(/:\d\d$/,''))+' น.</span>':(x.s3?'<span class="s3x-tag">จาก สธ.3 วันอื่น?</span>':'<span class="s3x-tag sc">พิมพ์ในตาราง</span>'));
+        return '<label class="s3x-r"><input type="checkbox" data-n="'+n+'" checked onchange="s3xCount()"><span class="s3x-w"><b>'+esc(x.mn)+'</b> · ตั๋ว <b>'+esc(x.ticket)+'</b>'+(x.book?' เล่ม '+esc(x.book):'')+(x.type?' · '+esc(x.type):'')+' · '+fm(String(x.amount==null?'':x.amount).replace(/,/g,''))+' บาท'+(x.tkw?'':' <small>(แถว '+(x.i+1)+')</small>')+'</span>'+src+'</label>'; }).join('')+
+      '<div class="s3x-f"><button type="button" class="s3x-go" id="s3x-go" onclick="s3xDelete()">ลบที่ติ๊ก</button><button type="button" class="s3x-all" onclick="s3xAll()">ติ๊กทั้งหมด / เอาออกทั้งหมด</button><small style="color:#6B7280">วันที่ '+thd(LIST[0].k)+' · ลบแล้วกด "เลิกทำ" ในวันนั้นเพื่อย้อนได้</small></div>';
+    s3xCount(); }
+  function checked(){ return [].slice.call(document.querySelectorAll('#s3x-box input[type=checkbox]:checked')).map(function(c){ return LIST[+c.dataset.n]; }).filter(Boolean); }
+  window.s3xCount=function(){ var b=$('s3x-go'); if(!b) return; var n=checked().length; b.textContent='ลบที่ติ๊ก ('+n+' ใบ)'; b.disabled=!n; };
+  window.s3xAll=function(){ var cs=document.querySelectorAll('#s3x-box input[type=checkbox]'), on=[].some.call(cs,function(c){ return !c.checked; }); [].forEach.call(cs,function(c){ c.checked=on; }); s3xCount(); };
+  function afterLedger(k){ var d=db[k];
+    try{ var rows=d.data['สรุปประจำวัน'], t=getDailyRedemptionTotals(d); if(rows&&rows[2]){ rows[2].type='ไถ่ถอน'; rows[2].count=t.count||''; rows[2].amount=t.amount||''; } }catch(e){}
+    try{ if(typeof window.syncPledgeFromNewTickets==='function') window.syncPledgeFromNewTickets(d,k); }catch(e){}
+    d.balanceManual=false; try{ recomputeStoredBalance(k); }catch(e){}
+    saveDB(); try{ recalculateFutureBroughtForwardBalances(k); }catch(e){} try{ renderTable(); }catch(e){} }
+  function rerun(){ try{ var bx=$('s3x-box'); if(bx) bx.remove(); window.runPDFComparison(); }catch(e){ console.warn('s3x rerun',e); } }
+  window.s3xDelete=function(){ var L=checked(); if(!L.length) return; var k=L[0].k, tk=L[0].tkw;
+    if(!tk){ try{ if(typeof window.__isLocked==='function'&&window.__isLocked(k)){ window.__askUnlock(null,k); return; } }catch(e){} }
+    var q='ลบ '+L.length+' ใบออกจาก'+(tk?'ตารางเขียนตั๋ว':'ตารางรักษาของ')+' วันที่ '+thd(k)+' ?\n\n'+L.slice(0,8).map(function(x){ return '• '+x.mn+' ตั๋ว '+x.ticket+' · '+fm(String(x.amount==null?'':x.amount).replace(/,/g,''))+' บาท'; }).join('\n')+(L.length>8?'\n… และอีก '+(L.length-8)+' ใบ':'')+'\n\nยึด สธ.3 เป็นหลัก · ยอดยกไปจะคำนวณใหม่ · กด "เลิกทำ" ในวันนั้นเพื่อย้อนได้';
+    var p=window.uiConfirm?window.uiConfirm(q,{ok:'ลบ '+L.length+' ใบ',cancel:'ยกเลิก'}):Promise.resolve(confirm(q));
+    p.then(function(ok){ if(!ok) return; var n=0;
+      if(tk){ L.forEach(function(x){ try{ n+=window.tkwDelTicket(x.k,x.m,x.ticket)||0; }catch(e){} }); }
+      else runWithBatchedSave(function(){
+        if(currentDate!==k){ var el=$('doc-date'); if(el){ el.value=k; try{ changeDateNow(); }catch(e){ changeDate(); } } }   /* เปิดวันนั้นก่อน ให้ "เลิกทำ" ย้อนได้ */
+        var d=db[k]; L.forEach(function(x){ var rows=d&&d.data&&d.data[x.mn]; if(rows&&rows[x.i]&&nt(rows[x.i].ticket)===nt(x.ticket)){ rows[x.i]={type:'',ticket:'',amount:'',count:'',origIdx:x.i,timestamp:''}; n++; } });
+        if(n) afterLedger(k); },0);
+      try{ if(window.__audit) window.__audit('ลบตามเทียบ สธ.3','ลบ '+n+' ใบที่ไม่มีใน สธ.3 ('+(tk?'เขียนตั๋ว':'รักษาของ')+'): '+L.map(function(x){ return x.mn+' '+x.ticket; }).join(', '),k); }catch(e){}
+      try{ showToast('ลบ '+n+' ใบที่ไม่มีใน สธ.3 แล้ว'); }catch(e){}
+      setTimeout(rerun,150); }); };
+  var iv=setInterval(function(){ if(typeof window.filterPDFCompareResults==='function'&&!window.filterPDFCompareResults.__s3x){ var o=window.filterPDFCompareResults;
+      var f=function(){ var r=o.apply(this,arguments); try{ paint(); }catch(e){ console.warn('s3x',e); } return r; }; f.__s3x=1; window.filterPDFCompareResults=f; try{ filterPDFCompareResults=f; }catch(e){} clearInterval(iv); } },300);
+  setTimeout(function(){ clearInterval(iv); },20000);
+})();
+</script>
