@@ -66,6 +66,9 @@
       if(k==='Enter'&&(now-lastDigit<600||now-dlgAt<500)){ e.preventDefault(); e.stopImmediatePropagation(); return; }
       return;
     }
+    /* 4) Enter ที่ตามมาติด ๆ หลังบันทึก (เครื่องสแกนตั้งท้ายเป็น CR+LF = Enter 2 ครั้ง) → ไม่ส่งใบเดิมซ้ำ
+          (เดิม: บันทึกอัตโนมัติ + Enter ครั้งที่สอง → เด้ง "ตั๋วใบนี้สแกนไว้แล้ว" และยิงใบถัดไปไม่ได้ · แก้ 14 ธ.ค. 69) */
+    if(k==='Enter'&&e.target&&e.target.closest&&e.target.closest('#quick-scan-modal')&&now-(window.__qsSavedAt||0)<500&&lastDigit<(window.__qsSavedAt||0)){ e.preventDefault(); e.stopImmediatePropagation(); return; }
     var t=e.target; if(!t||!t.id||!GUARD[t.id]){ B=null; return; }
     if(dig){
       if(!B||B.el!==t||now-B.last>GAP||B.done){ B={el:t,snap:t.value,digits:'',start:now,last:now}; }
@@ -74,20 +77,25 @@
       clearTimeout(idleT); idleT=setTimeout(check,GAP);
       return;
     }
-    if(k==='Enter'&&B&&B.el===t&&!B.done&&now-B.last<GAP&&fast(B)&&isCode(B.digits)){
+    /* Tab = ตัวจบบาร์โค้ดเหมือน Enter (เครื่องสแกนที่ตั้งท้ายเป็น Tab · เดิม Tab ล้างการจับ → บาร์โค้ดค้างในช่องเล่ม/ยอดเงิน) */
+    if((k==='Enter'||k==='Tab')&&B&&B.el===t&&!B.done&&now-B.last<GAP&&fast(B)&&isCode(B.digits)){
       e.preventDefault(); e.stopImmediatePropagation(); clearTimeout(idleT); var b=B; b.done=true; B=null; handle(b); return;
     }
     if(k!=='Shift') B=null;
   },true);
 
   /* 3) ยอดเงินต่อใบเกิน 10 ล้าน → ไม่บันทึก (คีย์ด่วน) · หน้าเขียนตั๋วตรวจใน sqSave */
+  /* นับแถวของวันนี้ที่เป็นตั๋วใบนี้ (ใช้แยก "บันทึกเพิ่มแถวใหม่" ออกจาก "ปรับแถวเดิม" ให้กล่องเตือนตั๋วซ้ำใน barcode.html) */
+  function nzT(v){ try{ return normalizeCompareTicket(v); }catch(e){ return String(v||'').trim(); } }
+  function cntToday(t,bk){ var n=0; try{ var d=db[currentDate]; if(!d||!d.months||!String(t||'').trim()) return 0; var T=nzT(t), K=nzT(bk);
+    d.months.forEach(function(m){ (d.data[m]||[]).forEach(function(r){ if(r&&nzT(r.ticket)===T&&(!K||nzT(r.book||r.importBook||'')===K)) n++; }); }); }catch(e){} return n; }
   function amt(id){ var e=$(id); return e?Number(String(e.value||'').replace(/,/g,''))||0:0; }
   var tries=0, iv=setInterval(function(){
     if(typeof window.submitQuickScan==='function'&&!window.submitQuickScan.__sg){
       var o=window.submitQuickScan;
-      var f=function(){ var bad=amt('qs-amount')>MAX_AMT?'qs-amount':(amt('qs-new-amount')>MAX_AMT?'qs-new-amount':'');
+      var f=function(){ var __sgT=($('qs-ticket')||{}).value||'', __sgB=($('qs-book')||{}).value||''; var bad=amt('qs-amount')>MAX_AMT?'qs-amount':(amt('qs-new-amount')>MAX_AMT?'qs-new-amount':'');
         if(bad){ msgQ('ยอดเงินผิดปกติ (เกิน 10 ล้านบาทต่อใบ) — ตรวจช่องยอดเงินก่อนบันทึก','er'); beep(); try{ $(bad).focus(); $(bad).select(); }catch(e){} return; }
-        return o.apply(this,arguments); };
+        window.__qsSavedAt=Date.now(); var c0=cntToday(__sgT,__sgB), r0=o.apply(this,arguments); try{ if(!$('qs-ticket').value.trim()&&cntToday(__sgT,__sgB)>c0) window.__qsLastSave={t:__sgT,b:__sgB,at:window.__qsSavedAt,k:(typeof currentDate!=='undefined'?currentDate:'')}; }catch(e){} return r0; };
       f.__sg=1; window.submitQuickScan=f; try{ submitQuickScan=f; }catch(e){} clearInterval(iv);
     } else if(++tries>40) clearInterval(iv);
   },250);

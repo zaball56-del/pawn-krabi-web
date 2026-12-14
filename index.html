@@ -9614,8 +9614,12 @@ window.__scanReadBeep=function(ok){ try{ if(!window.__scanCfg().beep) return; va
     });
     return out;
   }
-  function warnDup(book,ticket,elId){
+  function warnDup(book,ticket,elId,pt){
     var L=dupInfo(book,ticket,(elId==='qs-new-ticket')?'new':'old'); if(!L.length) return;
+    /* ใบนี้ถูกบันทึกไปแล้วก่อนถึงคิวเตือน (Enter จากเครื่องสแกนมาเร็ว บันทึกเสร็จก่อน) → ไม่นับแถวที่เพิ่งบันทึกจากการสแกนครั้งนี้
+       (เดิม: เด้ง "ตั๋วใบนี้สแกนไว้แล้ว" ทั้งที่เพิ่งสแกน และยิงใบถัดไปไม่ได้ · แก้ 14 ธ.ค. 69) */
+    var ls=window.__qsLastSave, today0=(typeof currentDate!=='undefined')?currentDate:'';
+    if(pt&&ls&&ls.at>=pt&&ls.k===today0&&nz(ls.t)===nz(ticket)&&nz(ls.b)===nz(book)){ var ix=-1; for(var q=L.length-1;q>=0;q--){ if(L[q].k===today0){ ix=q; break; } } if(ix>=0) L.splice(ix,1); if(!L.length) return; }
     try{ if(typeof playSciFiSound==='function') playSciFiSound('access_denied'); }catch(e){}
     try{ navigator.vibrate&&navigator.vibrate([120,80,120]); }catch(e){}
     var today=(typeof currentDate!=='undefined')?currentDate:'';
@@ -9641,7 +9645,7 @@ window.__scanReadBeep=function(ok){ try{ if(!window.__scanCfg().beep) return; va
       var raw=el.value.trim(); el.value=r.ticket; bk.value=r.book; el.dataset.barcode=raw; fire(el); fire(bk);
       var m=document.getElementById('qs-msg'); if(m){ m.textContent='อ่านบาร์โค้ดแล้ว: ปีงบ '+r.yy+' · เล่ม '+r.book+' · เลขที่ '+r.ticket; m.className='qs-msg ok'; }
       try{ window.__scanReadBeep(true); }catch(_){}
-      var wd=function(){ warnDup(r.book,r.ticket,el.id); }; setTimeout(wd,60);
+      var pt=Date.now(), wd=function(){ warnDup(r.book,r.ticket,el.id,pt); }; setTimeout(wd,60);
       /* บันทึกอัตโนมัติหลังอ่านบาร์โค้ด: ใช้ช่อง "บันทึกอัตโนมัติ" ในหน้าคีย์ด่วน (scanmode.html · pawn_qs_auto) จุดเดียว — ตั้งค่า → การใช้งาน แก้ค่าเดียวกัน */
       /* ย้ายเคอร์เซอร์ไปช่องถัดไป — ตัดสินใจตอนครบเวลา ไม่ใช่ตอนอ่าน (แก้บั๊ค 27 พ.ย. 69: เครื่องยิงส่ง Enter ก่อน 30ms
          Enter ย้ายไปช่องตั๋วใหม่แล้ว คำสั่งเก่ากลับดึงไปช่องยอดเงิน → ยิงตั๋วใหม่แล้วเลขบาร์โค้ดไปต่อท้ายยอด)
@@ -13720,10 +13724,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน ce967a0ac494 และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน 3a8e8c70097d และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='ce967a0ac494'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='3a8e8c70097d'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
@@ -14138,6 +14142,9 @@ html body #quick-scan-modal.fixed.qsnp-on .qs-in.qsnp-f{border-color:#c89422 !im
       if(k==='Enter'&&(now-lastDigit<600||now-dlgAt<500)){ e.preventDefault(); e.stopImmediatePropagation(); return; }
       return;
     }
+    /* 4) Enter ที่ตามมาติด ๆ หลังบันทึก (เครื่องสแกนตั้งท้ายเป็น CR+LF = Enter 2 ครั้ง) → ไม่ส่งใบเดิมซ้ำ
+          (เดิม: บันทึกอัตโนมัติ + Enter ครั้งที่สอง → เด้ง "ตั๋วใบนี้สแกนไว้แล้ว" และยิงใบถัดไปไม่ได้ · แก้ 14 ธ.ค. 69) */
+    if(k==='Enter'&&e.target&&e.target.closest&&e.target.closest('#quick-scan-modal')&&now-(window.__qsSavedAt||0)<500&&lastDigit<(window.__qsSavedAt||0)){ e.preventDefault(); e.stopImmediatePropagation(); return; }
     var t=e.target; if(!t||!t.id||!GUARD[t.id]){ B=null; return; }
     if(dig){
       if(!B||B.el!==t||now-B.last>GAP||B.done){ B={el:t,snap:t.value,digits:'',start:now,last:now}; }
@@ -14146,20 +14153,25 @@ html body #quick-scan-modal.fixed.qsnp-on .qs-in.qsnp-f{border-color:#c89422 !im
       clearTimeout(idleT); idleT=setTimeout(check,GAP);
       return;
     }
-    if(k==='Enter'&&B&&B.el===t&&!B.done&&now-B.last<GAP&&fast(B)&&isCode(B.digits)){
+    /* Tab = ตัวจบบาร์โค้ดเหมือน Enter (เครื่องสแกนที่ตั้งท้ายเป็น Tab · เดิม Tab ล้างการจับ → บาร์โค้ดค้างในช่องเล่ม/ยอดเงิน) */
+    if((k==='Enter'||k==='Tab')&&B&&B.el===t&&!B.done&&now-B.last<GAP&&fast(B)&&isCode(B.digits)){
       e.preventDefault(); e.stopImmediatePropagation(); clearTimeout(idleT); var b=B; b.done=true; B=null; handle(b); return;
     }
     if(k!=='Shift') B=null;
   },true);
 
   /* 3) ยอดเงินต่อใบเกิน 10 ล้าน → ไม่บันทึก (คีย์ด่วน) · หน้าเขียนตั๋วตรวจใน sqSave */
+  /* นับแถวของวันนี้ที่เป็นตั๋วใบนี้ (ใช้แยก "บันทึกเพิ่มแถวใหม่" ออกจาก "ปรับแถวเดิม" ให้กล่องเตือนตั๋วซ้ำใน barcode.html) */
+  function nzT(v){ try{ return normalizeCompareTicket(v); }catch(e){ return String(v||'').trim(); } }
+  function cntToday(t,bk){ var n=0; try{ var d=db[currentDate]; if(!d||!d.months||!String(t||'').trim()) return 0; var T=nzT(t), K=nzT(bk);
+    d.months.forEach(function(m){ (d.data[m]||[]).forEach(function(r){ if(r&&nzT(r.ticket)===T&&(!K||nzT(r.book||r.importBook||'')===K)) n++; }); }); }catch(e){} return n; }
   function amt(id){ var e=$(id); return e?Number(String(e.value||'').replace(/,/g,''))||0:0; }
   var tries=0, iv=setInterval(function(){
     if(typeof window.submitQuickScan==='function'&&!window.submitQuickScan.__sg){
       var o=window.submitQuickScan;
-      var f=function(){ var bad=amt('qs-amount')>MAX_AMT?'qs-amount':(amt('qs-new-amount')>MAX_AMT?'qs-new-amount':'');
+      var f=function(){ var __sgT=($('qs-ticket')||{}).value||'', __sgB=($('qs-book')||{}).value||''; var bad=amt('qs-amount')>MAX_AMT?'qs-amount':(amt('qs-new-amount')>MAX_AMT?'qs-new-amount':'');
         if(bad){ msgQ('ยอดเงินผิดปกติ (เกิน 10 ล้านบาทต่อใบ) — ตรวจช่องยอดเงินก่อนบันทึก','er'); beep(); try{ $(bad).focus(); $(bad).select(); }catch(e){} return; }
-        return o.apply(this,arguments); };
+        window.__qsSavedAt=Date.now(); var c0=cntToday(__sgT,__sgB), r0=o.apply(this,arguments); try{ if(!$('qs-ticket').value.trim()&&cntToday(__sgT,__sgB)>c0) window.__qsLastSave={t:__sgT,b:__sgB,at:window.__qsSavedAt,k:(typeof currentDate!=='undefined'?currentDate:'')}; }catch(e){} return r0; };
       f.__sg=1; window.submitQuickScan=f; try{ submitQuickScan=f; }catch(e){} clearInterval(iv);
     } else if(++tries>40) clearInterval(iv);
   },250);

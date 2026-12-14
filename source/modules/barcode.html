@@ -60,8 +60,12 @@ window.__scanReadBeep=function(ok){ try{ if(!window.__scanCfg().beep) return; va
     });
     return out;
   }
-  function warnDup(book,ticket,elId){
+  function warnDup(book,ticket,elId,pt){
     var L=dupInfo(book,ticket,(elId==='qs-new-ticket')?'new':'old'); if(!L.length) return;
+    /* ใบนี้ถูกบันทึกไปแล้วก่อนถึงคิวเตือน (Enter จากเครื่องสแกนมาเร็ว บันทึกเสร็จก่อน) → ไม่นับแถวที่เพิ่งบันทึกจากการสแกนครั้งนี้
+       (เดิม: เด้ง "ตั๋วใบนี้สแกนไว้แล้ว" ทั้งที่เพิ่งสแกน และยิงใบถัดไปไม่ได้ · แก้ 14 ธ.ค. 69) */
+    var ls=window.__qsLastSave, today0=(typeof currentDate!=='undefined')?currentDate:'';
+    if(pt&&ls&&ls.at>=pt&&ls.k===today0&&nz(ls.t)===nz(ticket)&&nz(ls.b)===nz(book)){ var ix=-1; for(var q=L.length-1;q>=0;q--){ if(L[q].k===today0){ ix=q; break; } } if(ix>=0) L.splice(ix,1); if(!L.length) return; }
     try{ if(typeof playSciFiSound==='function') playSciFiSound('access_denied'); }catch(e){}
     try{ navigator.vibrate&&navigator.vibrate([120,80,120]); }catch(e){}
     var today=(typeof currentDate!=='undefined')?currentDate:'';
@@ -87,7 +91,7 @@ window.__scanReadBeep=function(ok){ try{ if(!window.__scanCfg().beep) return; va
       var raw=el.value.trim(); el.value=r.ticket; bk.value=r.book; el.dataset.barcode=raw; fire(el); fire(bk);
       var m=document.getElementById('qs-msg'); if(m){ m.textContent='อ่านบาร์โค้ดแล้ว: ปีงบ '+r.yy+' · เล่ม '+r.book+' · เลขที่ '+r.ticket; m.className='qs-msg ok'; }
       try{ window.__scanReadBeep(true); }catch(_){}
-      var wd=function(){ warnDup(r.book,r.ticket,el.id); }; setTimeout(wd,60);
+      var pt=Date.now(), wd=function(){ warnDup(r.book,r.ticket,el.id,pt); }; setTimeout(wd,60);
       /* บันทึกอัตโนมัติหลังอ่านบาร์โค้ด: ใช้ช่อง "บันทึกอัตโนมัติ" ในหน้าคีย์ด่วน (scanmode.html · pawn_qs_auto) จุดเดียว — ตั้งค่า → การใช้งาน แก้ค่าเดียวกัน */
       /* ย้ายเคอร์เซอร์ไปช่องถัดไป — ตัดสินใจตอนครบเวลา ไม่ใช่ตอนอ่าน (แก้บั๊ค 27 พ.ย. 69: เครื่องยิงส่ง Enter ก่อน 30ms
          Enter ย้ายไปช่องตั๋วใหม่แล้ว คำสั่งเก่ากลับดึงไปช่องยอดเงิน → ยิงตั๋วใหม่แล้วเลขบาร์โค้ดไปต่อท้ายยอด)
