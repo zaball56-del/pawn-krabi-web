@@ -10195,6 +10195,19 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
 #tkw-page #tkw-pv-paper tr.tot td,#tkw-page #tkw-pv-paper tr.tot th{background:#f3f4f6 !important;font-weight:800;text-align:center !important}
 #tkw-page #tkw-pv-paper th.no{font-size:8pt !important;font-weight:700;width:26px}
 #tkw-page #tkw-pv-paper .pb{border:0 !important;border-top:2px dashed #ef4444 !important}
+/* พิมพ์จริง = พิมพ์ "สำเนานิ่ง" ของหน้าตัวอย่าง (#tkw-print-out) ไม่พึ่งช่องกรอก/beforeprint/การวาดตารางใหม่ (15 ธ.ค. 69)
+   เดิม: บางเครื่องพิมพ์ออกเป็นตารางว่าง 2 แผ่น ทั้งที่หน้าตัวอย่างมีตัวเลข */
+#tkw-print-out{display:none}
+@media print{
+body.tkw-open.tkw-pstatic>#tkw-print-out{display:block !important;background:#fff;color:#000;font-family:Sarabun,sans-serif}
+body.tkw-open.tkw-pstatic #tkw-page.no-print{display:none !important}
+#tkw-print-out .t1{text-align:center;font:800 15pt Sarabun,sans-serif}#tkw-print-out .t2{text-align:center;font:700 11pt Sarabun,sans-serif;margin-bottom:6px}
+#tkw-print-out table{width:100%;border-collapse:collapse;table-layout:fixed}
+#tkw-print-out th,#tkw-print-out td{border:1px solid #9ca3af;text-align:center;padding:0;line-height:1;overflow:hidden;white-space:nowrap;color:#000;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#tkw-print-out th.no{width:26px}#tkw-print-out td.ca{text-align:right;padding-right:3px}#tkw-print-out thead th{font-size:8pt;font-weight:700;padding:2px 1px;height:20px}
+#tkw-print-out thead tr:first-child th{font-size:10pt}#tkw-print-out tr.tot td,#tkw-print-out tr.tot th{font-weight:800}
+#tkw-print-out .pg2{break-before:page;page-break-before:always}
+}
 #tkw-pv .pvh{padding-left:68px}
 #tkw-page #tkw-pv-paper table{min-width:0 !important;width:100%}
 @media print{#tkw-pv{display:none !important}#tkw-page tr.pt-hide{display:none !important}}
@@ -10468,7 +10481,7 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
   window.__tkwPfLive=pfLive;
   function open(k){ key=k||key||todayKey(); day=get(key); var mi=day.m.indexOf(+key.split('-')[1]); cur=mi>=0?mi:Math.min(cur,NG()-1); undo=[]; $('tkw-undo').disabled=true; var p=key.split('-'); $('tkw-date').value=key; $('tkw-thd').innerHTML='<span class="ic">📅</span><span class="dn">วัน'+dayName(key)+'</span><span class="dd">ที่ <b>'+(+p[2])+'</b> '+MN[+p[1]]+' '+(+p[0]+543)+'</span>'; phead(); render(); }
   function show(){ load(); var k=(typeof currentDate!=='undefined'&&currentDate)?currentDate:todayKey(); document.body.classList.add('tkw-open'); try{sbClose()}catch(e){} open(k); try{ startSync(); }catch(e){} try{ [].forEach.call(document.querySelectorAll('#app-sidebar .sb-item'),function(b){ b.classList.toggle('on',b.dataset.page==='tkw'); }); }catch(e){} }
-  function hide(){ document.body.classList.remove('tkw-open'); try{ pclean(); }catch(e){} try{ var on=document.querySelector('#app-sidebar .sb-item[data-page="tkw"]'); if(on) on.classList.remove('on'); }catch(e){} }
+  function hide(){ document.body.classList.remove('tkw-open'); try{ pclean(); poutClean(); }catch(e){} try{ var on=document.querySelector('#app-sidebar .sb-item[data-page="tkw"]'); if(on) on.classList.remove('on'); }catch(e){} }
   window.tkwOpen=show; window.tkwClose=hide;
   $('tkw-x').onclick=hide;
   $('tkw-date').onchange=function(){ if(this.value) open(this.value); };
@@ -10618,7 +10631,18 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
   function pvClose(){ $('tkw-page').classList.remove('pv-on'); }
   window.addEventListener('resize',function(){ if($('tkw-page').classList.contains('pv-on')) pvFit(); });
   $('tkw-pv-tck').onchange=function(){ window.__ptMem=!!this.checked; try{ localStorage.setItem('pawn_print_trim',this.checked?'1':'0'); }catch(e){} pvOpen(); };
-  $('tkw-pv-x').onclick=pvClose; $('tkw-pv-go').onclick=function(){ var b=this; b.disabled=true; b.textContent='⏳ กำลังเตรียมพิมพ์…'; setTimeout(function(){ pvClose(); setTimeout(function(){ try{ window.print(); }catch(e){} setTimeout(function(){ b.disabled=false; b.textContent='🖨 พิมพ์จริง'; },800); },60); },30); };
+  function poutClean(){ document.body.classList.remove('tkw-pstatic'); var o=$('tkw-print-out'); if(o) o.innerHTML=''; var st=document.getElementById('tkw-pout-page'); if(st) st.remove(); }
+  function poutBuild(){ var src=$('tkw-pv-paper'); if(!src||!src.querySelector('table')) return false; var out=$('tkw-print-out'); if(!out){ out=document.createElement('div'); out.id='tkw-print-out'; out.setAttribute('aria-hidden','true'); document.body.appendChild(out); }
+    out.innerHTML=src.innerHTML; var t=out.querySelector('table'), pb=out.querySelector('.pb');
+    if(t&&pb){ var sep=pb.closest('tr'), rest=[], n=sep&&sep.nextElementSibling; while(n){ rest.push(n); n=n.nextElementSibling; } if(sep) sep.remove();
+      if(rest.length){ var t2=t.cloneNode(false), th=t.querySelector('thead'); if(th) t2.appendChild(th.cloneNode(true)); var tb2=document.createElement('tbody'); rest.forEach(function(r){ tb2.appendChild(r); }); t2.appendChild(tb2); var w=document.createElement('div'); w.className='pg2'; w.appendChild(t2); out.appendChild(w); } }
+    var st=document.getElementById('tkw-pout-page'); if(!st){ st=document.createElement('style'); st.id='tkw-pout-page'; document.head.appendChild(st); } st.textContent='@media print{@page{size:A4 landscape;margin:8mm}}';
+    document.body.classList.add('tkw-pstatic');
+    var h=function(){ window.removeEventListener('pointerdown',h,true); window.removeEventListener('keydown',h,true); poutClean(); };   /* ล้างเมื่อกลับมาใช้งาน (หน้าต่างพิมพ์ของระบบวาดหลัง afterprint) */
+    setTimeout(function(){ window.addEventListener('pointerdown',h,true); window.addEventListener('keydown',h,true); },400);
+    return true; }
+  window.__tkwPoutBuild=poutBuild; window.__tkwPoutClean=poutClean;
+  $('tkw-pv-x').onclick=pvClose; $('tkw-pv-go').onclick=function(){ var b=this; b.disabled=true; b.textContent='⏳ กำลังเตรียมพิมพ์…'; try{ poutClean(); poutBuild(); }catch(e){} setTimeout(function(){ pvClose(); setTimeout(function(){ try{ window.print(); }catch(e){} setTimeout(function(){ b.disabled=false; b.textContent='🖨 พิมพ์จริง'; },800); },60); },30); };
   $('tkw-print').onclick=pvOpen;
 
   // ----- หน้าสแกนตั๋วเดิม (เหมือนโหมด "สแกนตั๋วเดิม" ของคีย์ด่วน) -----
@@ -13746,10 +13770,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน 5d581d9fce9b และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน 9fbe52c36d42 และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='5d581d9fce9b'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='9fbe52c36d42'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
