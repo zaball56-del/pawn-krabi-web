@@ -88,4 +88,22 @@ let fail=0; const ok=(c,m)=>{ if(!c){fail++;console.log('FAIL',m);} else console
  await pg.mouse.click(5,5); await sleep(200); await pg.keyboard.press('Escape'); await sleep(200);
  if(mob){ const w=await pg.evaluate(()=>{ const t=document.querySelector('#ol-modal .ol-tabs'); return t.scrollWidth<=t.clientWidth+1; }); ok(w,'21 แท็บ 4 อันไม่ล้นจอ 360'); }
  ok(!errs.length,'22 ไม่มี error '+JSON.stringify(errs)+tg); await pg.context().close(); }
+ // 25–28 ขนาดตัวอักษร 90/130% · ป้ายเดือนไม่มีวันที่ · สถานะ ณ วันที่เปิดบัญชี (แก้บั๊ค 15 ธ.ค. 69)
+ for(const z of ['0.9','1.3']){ const pg=await (await b.newContext({viewport:{width:1300,height:950}})).newPage(); await pg.route('**/*',r=>r.request().url().startsWith('file:')?r.continue():r.abort());
+  await pg.goto('file://'+FILE,{waitUntil:'domcontentloaded'}); await sleep(3500);
+  await pg.evaluate((z)=>{ document.querySelectorAll('#login-modal').forEach(e=>e.style.display='none'); const ac=document.getElementById('app-container'); ac.classList.remove('hidden'); ac.style.display='flex'; goPage('ledger'); currentDate='2026-12-10'; document.getElementById('doc-date').value='2026-12-10'; changeDate();
+   const L=[]; for(let j=0;j<150;j++) L.push({id:'q'+j,t:String(40000+j),b:'1400',a:2000,d:'2026-11-'+String(1+(j%28)).padStart(2,'0'),m:11,pid:'1200000000000'.slice(0,12)+(j%5),name:'นาย ก'+(j%5)});
+   L.push({id:'z',t:'555',b:'1',a:900,m:9,pid:'3100100000006'}); db['2026-12-10'].onl=L; document.documentElement.style.zoom=z; window.print=()=>{}; olOpen(); document.getElementById('ol-tb-rep').click(); },z);
+  await sleep(300); const lab=await pg.evaluate(()=>[...document.querySelectorAll('#ol-p-rep .olr-mg button')].map(x=>x.firstChild.textContent).join('|'));
+  await pg.evaluate(()=>document.getElementById('olr-go').click()); await sleep(500);
+  const st=await pg.evaluate(()=>{ const sh=[...document.querySelectorAll('#olr-paper .olr-sheet')]; return {n:sh.length,over:sh.filter(s=>s.scrollHeight>s.clientHeight+1).length,s2:document.querySelector('#olr-paper .s2').textContent}; });
+  await pg.click('#olr-pv-go'); await sleep(300); const f3=path.join(os.tmpdir(),'olr3-'+process.pid+'.pdf'); await pg.pdf({path:f3,format:'A4',preferCSSPageSize:true});
+  const n3=+(execSync('pdfinfo '+f3).toString().match(/Pages:\s+(\d+)/)||[])[1]; fs.unlinkSync(f3);
+  ok(!st.over&&st.n===n3&&st.n===7,'25 ขนาดตัวอักษร '+z+': แผ่นไม่ล้น '+st.n+' แผ่น = พิมพ์ '+n3+' หน้า');
+  if(z==='0.9'){ ok(/ก\.ย\. \(ไม่มีวันที่\)/.test(lab),'26 ป้ายเดือนตั๋วไม่มีวันที่ '+lab);
+   ok(/สถานะ ณ 10 ธ\.ค\. 2569/.test(st.s2),'27 หัวรายงานบอกสถานะ ณ วันที่เปิดบัญชี · '+st.s2);
+   await pg.mouse.click(5,5); await pg.evaluate(()=>{ document.documentElement.classList.add('theme-dark'); }); await sleep(200);
+   const fl=await pg.evaluate(()=>getComputedStyle(document.querySelector('#olr-paper .olr-sheet')).filter);
+   ok(/invert/.test(fl),'28 ธีมมืด: กลับสีหน้าตัวอย่างให้เป็นกระดาษขาว '+fl); }
+  await pg.context().close(); }
  await b.close(); console.log(fail?'FAILED '+fail:'ALL PASS'); process.exit(fail?1:0); })();

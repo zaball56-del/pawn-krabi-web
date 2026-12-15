@@ -13776,10 +13776,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน 4f8645ac81e8 และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน 9e281da76f02 และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='4f8645ac81e8'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='9e281da76f02'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
@@ -15192,7 +15192,9 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
 .olr-paper .gt{margin-top:10px;border:1.5px solid #000;padding:8px 12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:800;font-size:15px}
 .olr-paper .note{font-size:12px;color:#444;margin-top:8px}
 #olr-print-out{display:none}
+@media screen{html.theme-dark #olr-pv .olr-paper,html.theme-dark #olr-pv .bar{filter:invert(1) hue-rotate(180deg)}}   /* ธีมมืด: หน้าตัวอย่างเป็นกระดาษขาวเหมือนพิมพ์จริง */
 @media print{
+  html:has(body.olr-pstatic){zoom:1 !important}   /* พิมพ์รายงานขนาดจริงเสมอ ไม่ตามขนาดตัวอักษรในตั้งค่า (ตรงกับหน้าตัวอย่าง) */
   body.olr-pstatic>*:not(#olr-print-out){display:none !important}
   body.olr-pstatic>#olr-print-out{display:block !important;background:#fff}
   body.olr-pstatic #olr-print-out .olr-paper{width:auto;height:auto;min-height:0;padding:0;margin:0;box-shadow:none;overflow:visible;break-after:page;page-break-after:always}
@@ -15562,7 +15564,7 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
   var RP={all:true,ids:[],mos:[],inc:{act:true,end:true,cx:false},q:''};
   function idFull(v){ var s=idClean(v); return s.length===13?s[0]+'-'+s.slice(1,5)+'-'+s.slice(5,10)+'-'+s.slice(10,12)+'-'+s[12]:(s||'-'); }
   function moSort(a,b){ var A=a==='none'?'~2':(a[0]==='m'?'~1'+('0'+a.slice(1)).slice(-2):a), B=b==='none'?'~2':(b[0]==='m'?'~1'+('0'+b.slice(1)).slice(-2):b); return A<B?-1:A>B?1:0; }
-  function moShort(q){ if(!q||q==='none') return 'ไม่ทราบ'; if(q[0]==='m') return AB[+q.slice(1)-1]+' ?'; var p=q.split('-'); return AB[+p[1]-1]+' '+String(+p[0]+543).slice(2); }
+  function moShort(q){ if(!q||q==='none') return 'ไม่ทราบ'; if(q[0]==='m') return AB[+q.slice(1)-1]+' (ไม่มีวันที่)'; var p=q.split('-'); return AB[+p[1]-1]+' '+String(+p[0]+543).slice(2); }
   function perMonth(a){ var R={}; try{ R=window.irRates()||{}; }catch(e){} var cut=R.cut!=null?+R.cut:5000, lo=R.lo!=null?+R.lo:0.5, hi=R.hi!=null?+R.hi:1;
     return Math.round(a*(a<=cut?lo:hi))/100; }
   function repData(){ var pay=today(), L=all(), P={};
@@ -15612,7 +15614,7 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
     var mo=RP.mos.length?RP.mos.slice().sort(moSort).map(moLabel).join(', '):'ทุกเดือน';
     var inc=[['act','ใช้อยู่'],['end','จบแล้ว'],['cx','ยกเลิกออนไลน์']].filter(function(c){ return RP.inc[c[0]]; }).map(function(c){ return c[1]; }).join(' + ');
     var h='<div class="hd"><h1>สถานธนานุบาลเทศบาลเมืองกระบี่</h1><div class="s1">รายงานตั๋วออนไลน์ แยกตามเลขบัตรประชาชน</div>'
-      +'<div class="s2">ตั๋วที่ออกเดือน '+esc(mo)+' · '+(RP.all?'ทุกบัตร':RP.ids.length+' บัตร')+' · ตั๋ว'+esc(inc)+' · พิมพ์วันที่ '+esc(dth(pk).replace(/ (\d\d)$/,' 25$1'))+'</div></div>';
+      +'<div class="s2">ตั๋วที่ออกเดือน '+esc(mo)+' · '+(RP.all?'ทุกบัตร':RP.ids.length+' บัตร')+' · ตั๋ว'+esc(inc)+(today()&&today()!==pk?' · สถานะ ณ '+esc(dth(today()).replace(/ (\d\d)$/,' 25$1')):'')+' · พิมพ์วันที่ '+esc(dth(pk).replace(/ (\d\d)$/,' 25$1'))+'</div></div>';
     G.forEach(function(g){ var i=0;
       h+='<div class="grp"><div class="gh"><b>'+(g.pid==='-'?'ไม่มีเลขบัตร':esc(idFull(g.pid)))+'</b><span>'+esc(g.name||'')+'</span><em>'+g.n+' ใบ · เงินต้น '+f0(g.sa)+' บาท</em></div>'
         +'<table><thead><tr><th style="width:34px">ที่</th><th>เลขตั๋ว</th><th>เล่ม</th><th>วันที่ออกตั๋ว</th><th>เงินต้น</th><th>ดอกเดือนละ</th><th>สถานะ</th></tr></thead><tbody>';
@@ -15625,19 +15627,21 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
   /* แบ่งหน้าแบบ A4 (ผู้ใช้ขอ 15 ธ.ค. 69): วัดความสูงจริงที่ความกว้างเท่ากระดาษ แล้วจัดลงทีละแผ่น
      บัตรที่ไม่พอหน้า → ย้ายทั้งบัตรไปหน้าถัดไป · บัตรที่ยาวเกิน 1 หน้า → ตัดแถว หัวตารางซ้ำ + "(ต่อ)" · หน้าพิมพ์ = แผ่นเดียวกับที่เห็น */
   function repPages(html){ var m=document.createElement('div'); m.className='olr-paper olr-meas'; m.innerHTML=html; document.body.appendChild(m);
-    function oh(el){ var cs=getComputedStyle(el); return el.getBoundingClientRect().height+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0); }
+    var zf=(m.getBoundingClientRect().width/794)||1;   /* ขนาดตัวอักษรในตั้งค่า (html zoom) → วัดเป็นขนาดจริงบนกระดาษ (แก้บั๊ค 15 ธ.ค. 69) */
+    function hh(el){ return el.getBoundingClientRect().height/zf; }
+    function oh(el){ var cs=getComputedStyle(el); return hh(el)+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0); }
     var LIM=1020-20, pages=[], cur=[], used=0;
     function np(){ pages.push(cur); cur=[]; used=0; }
     function put(h,x){ if(cur.length&&used+h>LIM) np(); cur.push(x); used+=h; }
     [].slice.call(m.children).forEach(function(el){ var h=oh(el);
       if(!el.classList.contains('grp')||h<=LIM){ put(h,el.outerHTML); return; }
       var gh=el.querySelector('.gh'), tb=el.querySelector('table'), th=tb.tHead, tf=tb.tFoot, rows=[].slice.call(tb.tBodies[0].rows);
-      var base=oh(gh)+4+th.getBoundingClientRect().height+14, fh=tf?tf.getBoundingClientRect().height:0, cont=false, ch=[], chH=base;
+      var base=oh(gh)+4+hh(th)+14, fh=tf?hh(tf):0, cont=false, ch=[], chH=base;
       function ghH(){ var c=gh.cloneNode(true); if(cont){ var sm=document.createElement('small'); sm.textContent='(ต่อ)'; c.insertBefore(sm,c.querySelector('em')); } return c.outerHTML; }
       function emit(foot){ cur.push('<div class="grp">'+ghH()+'<table>'+th.outerHTML+'<tbody>'+ch.join('')+'</tbody>'+(foot&&tf?tf.outerHTML:'')+'</table></div>'); used+=chH+(foot?fh:0); cont=true; ch=[]; chH=base; }
       if(cur.length&&used+base+fh+60>LIM) np();
-      rows.forEach(function(r){ var rh=r.getBoundingClientRect().height; if(ch.length&&used+chH+rh>LIM){ emit(false); np(); } ch.push(r.outerHTML); chH+=rh; });
-      if(used+chH+fh>LIM&&ch.length>1){ var last=ch.pop(), lh=rows[rows.length-1].getBoundingClientRect().height; chH-=lh; emit(false); np(); ch=[last]; chH=base+lh; }
+      rows.forEach(function(r){ var rh=hh(r); if(ch.length&&used+chH+rh>LIM){ emit(false); np(); } ch.push(r.outerHTML); chH+=rh; });
+      if(used+chH+fh>LIM&&ch.length>1){ var last=ch.pop(), lh=hh(rows[rows.length-1]); chH-=lh; emit(false); np(); ch=[last]; chH=base+lh; }
       emit(true); });
     if(cur.length) np(); m.remove();
     return pages.map(function(p,i){ return '<div class="olr-paper olr-sheet"><div class="pno">หน้า '+(i+1)+'/'+pages.length+'</div>'+p.join('')+'</div>'; }).join(''); }
