@@ -3713,6 +3713,8 @@
             if (document.body.classList.contains('mr-printing')) return;
             /* กำลังพิมพ์ตารางเขียนตั๋ว (หน้าเขียนตั๋วเปิดอยู่) → ไม่เปิดตัวอย่างบัญชีแทรก (เดิม: พิมพ์เขียนตั๋วได้กระดาษเปล่า แล้วเด้งไปหน้าพิมพ์รักษาของ · แก้ 15 ธ.ค. 69) */
             if (document.body.classList.contains('tkw-open')) return;
+            /* กำลังพิมพ์รายงานตั๋วออนไลน์ → ไม่เปิดตัวอย่างบัญชีแทรก (15 ธ.ค. 69) */
+            if (document.body.classList.contains('olr-pv') || document.body.classList.contains('olr-pstatic')) return;
             if (app && app.style.display === 'flex' && m && m.style.display !== 'flex') { autoOpenedPreview = true; openPrintPreview(); }
         });
         /* ปิดตัวอย่างที่เปิดให้อัตโนมัติ "หลังผู้ใช้กลับมาใช้งาน" (กล่องพิมพ์ของ Windows วาดหน้ากระดาษหลัง afterprint → ถ้าปิดทันทีจะได้หน้าว่าง · แก้ 15 ธ.ค. 69) */
