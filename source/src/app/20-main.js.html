@@ -2612,6 +2612,8 @@
         }
 
         function openPrintPreview() {
+            /* เปิดตัวอย่างบัญชี (รักษาของ) ขณะหน้าเขียนตั๋วเปิดอยู่ → ปิดหน้าเขียนตั๋วก่อน ไม่งั้นตอนพิมพ์จะออกเป็นตารางเขียนตั๋ว (15 ธ.ค. 69) */
+            try { if (document.body.classList.contains('tkw-open') && typeof window.tkwClose === 'function') window.tkwClose(); } catch (_) {}
             // ใช้ตารางคำนวณแยกเป็นแหล่งคำนวณหลักก่อนสร้างหน้าพิมพ์
             // ฟังก์ชันนี้อัปเดตแถวคงเหลือในสรุปประจำวัน แล้วหน้าพิมพ์อ่านค่าชุดเดียวกัน
             updateDailyBalanceCalculator();
@@ -3709,6 +3711,8 @@
         window.addEventListener('beforeprint', () => {
             const app = document.getElementById('app-container'), m = document.getElementById('print-preview-modal');
             if (document.body.classList.contains('mr-printing')) return;
+            /* กำลังพิมพ์ตารางเขียนตั๋ว (หน้าเขียนตั๋วเปิดอยู่) → ไม่เปิดตัวอย่างบัญชีแทรก (เดิม: พิมพ์เขียนตั๋วได้กระดาษเปล่า แล้วเด้งไปหน้าพิมพ์รักษาของ · แก้ 15 ธ.ค. 69) */
+            if (document.body.classList.contains('tkw-open')) return;
             if (app && app.style.display === 'flex' && m && m.style.display !== 'flex') { autoOpenedPreview = true; openPrintPreview(); }
         });
         /* ปิดตัวอย่างที่เปิดให้อัตโนมัติ "หลังผู้ใช้กลับมาใช้งาน" (กล่องพิมพ์ของ Windows วาดหน้ากระดาษหลัง afterprint → ถ้าปิดทันทีจะได้หน้าว่าง · แก้ 15 ธ.ค. 69) */
