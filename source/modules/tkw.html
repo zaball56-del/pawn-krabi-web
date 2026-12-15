@@ -408,7 +408,12 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
     [].forEach.call(document.querySelectorAll('#tkw-table tbody tr:not(.tot) td input'),function(i){ var t=document.createElement('span'); t.className='pt-txt'; t.textContent=i.value; try{ t.style.textAlign=getComputedStyle(i).textAlign; }catch(e){} i.parentNode.insertBefore(t,i.nextSibling); });
     document.body.appendChild(st); }
   window.addEventListener('beforeprint',function(){ try{ phead(); pfit(); }catch(e){} });
-  window.addEventListener('afterprint',function(){ var o=document.getElementById('tkw-pfit'); if(o) o.remove(); [].forEach.call(document.querySelectorAll('#tkw-table .pt-txt'),function(e){ e.remove(); }); [].forEach.call(document.querySelectorAll('#tkw-table tr.pt-hide'),function(r){ r.classList.remove('pt-hide'); }); });
+  /* ล้างของที่เตรียมพิมพ์ "หลังผู้ใช้กลับมาใช้งาน" ไม่ใช่ทันทีที่ afterprint
+     (เดิม: กล่องพิมพ์ของ Windows/ระบบ วาดหน้ากระดาษหลัง afterprint → ตัวเลขหาย ตารางว่าง 2 แผ่น · แก้ 15 ธ.ค. 69)
+     ของพวกนี้แสดงเฉพาะตอนพิมพ์ (.pt-txt ซ่อนบนจอ · pt-hide / tkw-pfit อยู่ใน @media print) ค้างไว้ไม่กระทบหน้าจอ */
+  function pclean(){ var o=document.getElementById('tkw-pfit'); if(o) o.remove(); [].forEach.call(document.querySelectorAll('#tkw-table .pt-txt'),function(e){ e.remove(); }); [].forEach.call(document.querySelectorAll('#tkw-table tr.pt-hide'),function(r){ r.classList.remove('pt-hide'); }); }
+  window.addEventListener('afterprint',function(){ var h=function(){ window.removeEventListener('pointerdown',h,true); window.removeEventListener('keydown',h,true); try{ pclean(); }catch(e){} };
+    window.addEventListener('pointerdown',h,true); window.addEventListener('keydown',h,true); });
   window.__tkwPfit=pfit;
   function open(k){ key=k||key||todayKey(); day=get(key); var mi=day.m.indexOf(+key.split('-')[1]); cur=mi>=0?mi:Math.min(cur,NG()-1); undo=[]; $('tkw-undo').disabled=true; var p=key.split('-'); $('tkw-date').value=key; $('tkw-thd').innerHTML='<span class="ic">📅</span><span class="dn">วัน'+dayName(key)+'</span><span class="dd">ที่ <b>'+(+p[2])+'</b> '+MN[+p[1]]+' '+(+p[0]+543)+'</span>'; phead(); render(); }
   function show(){ load(); var k=(typeof currentDate!=='undefined'&&currentDate)?currentDate:todayKey(); document.body.classList.add('tkw-open'); try{sbClose()}catch(e){} open(k); try{ startSync(); }catch(e){} try{ [].forEach.call(document.querySelectorAll('#app-sidebar .sb-item'),function(b){ b.classList.toggle('on',b.dataset.page==='tkw'); }); }catch(e){} }

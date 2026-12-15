@@ -40,7 +40,7 @@
   window.addEventListener('resize',function(){ try{ sfit(); }catch(e){} });
   function wreset(){ if(zs&&zs.parentNode) zs.parentNode.removeChild(zs); zs=null; }
   var pcp=window.printCurrentPreview; if(typeof pcp==='function'){ window.printCurrentPreview=function(){ try{ wfit(); }catch(e){} return pcp.apply(this,arguments); }; try{ printCurrentPreview=window.printCurrentPreview; }catch(e){} }
-  window.addEventListener('beforeprint',wfit); window.addEventListener('afterprint',wreset); window.__pfWfit=wfit;
+  window.addEventListener('beforeprint',wfit); window.addEventListener('afterprint',function(){ var h=function(){ window.removeEventListener('pointerdown',h,true); window.removeEventListener('keydown',h,true); wreset(); }; window.addEventListener('pointerdown',h,true); window.addEventListener('keydown',h,true); });   /* ล้างหลังผู้ใช้กลับมาใช้งาน (กล่องพิมพ์ของระบบวาดหลัง afterprint) */ window.__pfWfit=wfit;
   setTimeout(function(){ try{ mount(); }catch(e){} },1500);
 })();
 </script>

@@ -3711,7 +3711,10 @@
             if (document.body.classList.contains('mr-printing')) return;
             if (app && app.style.display === 'flex' && m && m.style.display !== 'flex') { autoOpenedPreview = true; openPrintPreview(); }
         });
-        window.addEventListener('afterprint', () => { if (autoOpenedPreview) { autoOpenedPreview = false; closePrintPreview(); } });
+        /* ปิดตัวอย่างที่เปิดให้อัตโนมัติ "หลังผู้ใช้กลับมาใช้งาน" (กล่องพิมพ์ของ Windows วาดหน้ากระดาษหลัง afterprint → ถ้าปิดทันทีจะได้หน้าว่าง · แก้ 15 ธ.ค. 69) */
+        window.addEventListener('afterprint', () => { if (!autoOpenedPreview) return; autoOpenedPreview = false;
+            const h = () => { window.removeEventListener('pointerdown', h, true); window.removeEventListener('keydown', h, true); closePrintPreview(); };
+            window.addEventListener('pointerdown', h, true); window.addEventListener('keydown', h, true); });
 
         // ====== App shell v1.1: เมนูซ้าย + หน้าแรก (อ่านข้อมูลอย่างเดียว ไม่แก้สูตร) ======
         function sbToggle() { document.body.classList.toggle('sb-open'); }
