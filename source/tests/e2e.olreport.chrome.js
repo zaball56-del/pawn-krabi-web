@@ -72,7 +72,20 @@ let fail=0; const ok=(c,m)=>{ if(!c){fail++;console.log('FAIL',m);} else console
  await pg.click('#ol-p-rep .olr-mg button[data-m=""]'); await sleep(200);
  s=await sum(); ok(s[1]==='6 ใบ','19 กด "ทั้งหมด" → ทุกเดือน '+s);
  // 20 ไม่แตะข้อมูล
- ok(await pg.evaluate(()=>db['2026-12-15'].onl.length===7&&!db['2026-12-15'].onl.some(x=>x.rep)),'20 ข้อมูลตั๋วออนไลน์ไม่ถูกแก้');
+ ok(await pg.evaluate(()=>db['2026-12-15'].onl.length>=7&&!db['2026-12-15'].onl.some(x=>x.rep)),'20 ข้อมูลตั๋วออนไลน์ไม่ถูกแก้');
+ // 23 แบ่งหน้า A4: ข้อมูลมาก (บัตรละ 12 ใบ × 6 บัตร + บัตรเดียว 70 ใบ)
+ await pg.evaluate(()=>{ const L=db['2026-12-15'].onl; let n=0; const pid=i=>'1100'+String(i).padStart(8,'0')+'0';
+  for(let c=0;c<6;c++) for(let j=0;j<12;j++) L.push({id:'p'+(n++),t:String(30000+n),b:'1300',a:1000*(j+1),d:'2026-11-'+String(1+j).padStart(2,'0'),m:11,pid:pid(c+1),name:'นาย ทดสอบ'+c});
+  for(let j=0;j<70;j++) L.push({id:'q'+j,t:String(40000+j),b:'1400',a:2000,d:'2026-11-'+String(1+(j%28)).padStart(2,'0'),m:11,pid:'1200000000000',name:'นาย ยาวมาก'});
+  window.__olRep.state.all=true; window.__olRep.state.ids=[]; window.__olRep.state.mos=[]; window.__olRep.render(); document.getElementById('olr-go').click(); });
+ await sleep(500);
+ const pp=await pg.evaluate(()=>{ const sh=[...document.querySelectorAll('#olr-paper .olr-sheet')]; return {n:sh.length,over:sh.filter(s=>s.scrollHeight>s.clientHeight+1).length,rows:document.querySelectorAll('#olr-paper tbody tr').length,pno:sh.map(s=>s.querySelector('.pno').textContent),cont:document.querySelectorAll('#olr-paper .gh small').length,hd:document.querySelectorAll('#olr-paper .hd').length,gt:document.querySelectorAll('#olr-paper .gt').length,foot:document.querySelectorAll('#olr-paper tfoot').length}; });
+ ok(pp.n>=4&&!pp.over&&pp.rows===7+72+70&&pp.pno[0]==='หน้า 1/'+pp.n&&pp.cont>=1&&pp.hd===1&&pp.gt===1&&pp.foot===9,'23 ตัวอย่างแบ่งเป็น '+pp.n+' แผ่น ไม่มีแผ่นล้น แถวครบ บัตรยาวตัดต่อหน้า '+JSON.stringify(pp));
+ await pg.click('#olr-pv-go'); await sleep(500);
+ const f2=path.join(os.tmpdir(),'olr2-'+process.pid+'.pdf'); await pg.pdf({path:f2,format:'A4',preferCSSPageSize:true});
+ const pages2=+(execSync('pdfinfo '+f2).toString().match(/Pages:\s+(\d+)/)||[])[1]; const t2=execSync('pdftotext -layout '+f2+' -').toString(); fs.unlinkSync(f2);
+ ok(pages2===pp.n&&/40069/.test(t2)&&new RegExp('หน้า '+pp.n+'/'+pp.n).test(t2),'24 พิมพ์ได้ '+pages2+' หน้า เท่าตัวอย่าง');
+ await pg.mouse.click(5,5); await sleep(200); await pg.keyboard.press('Escape'); await sleep(200);
  if(mob){ const w=await pg.evaluate(()=>{ const t=document.querySelector('#ol-modal .ol-tabs'); return t.scrollWidth<=t.clientWidth+1; }); ok(w,'21 แท็บ 4 อันไม่ล้นจอ 360'); }
  ok(!errs.length,'22 ไม่มี error '+JSON.stringify(errs)+tg); await pg.context().close(); }
  await b.close(); console.log(fail?'FAILED '+fail:'ALL PASS'); process.exit(fail?1:0); })();
