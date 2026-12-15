@@ -396,7 +396,7 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
   (function(){ var b=$('tkw-cmp'); if(!b) return;
     b.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('.cmphd')) cmpToggle(); });
     b.addEventListener('keydown',function(e){ if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('.cmphd')){ e.preventDefault(); cmpToggle(); } }); })();
-  function tot(){ schedCmp(); for(var g=0;g<NG();g++){ var t=totals(g), a=$('tkw-tc'+g), b=$('tkw-ts'+g); if(a) a.textContent=t.c+' รายการ'; if(b) b.textContent=fmt(t.s); } }
+  function tot(){ pfLive(); schedCmp(); for(var g=0;g<NG();g++){ var t=totals(g), a=$('tkw-tc'+g), b=$('tkw-ts'+g); if(a) a.textContent=t.c+' รายการ'; if(b) b.textContent=fmt(t.s); } }
   function setCur(g){ cur=g; P.classList.add('one'); if(!wide.matches) render(); else { mark2(); tabs(); } }
   function phead(){ var org='สถานธนานุบาลเทศบาลเมืองกระบี่'; try{ var st=JSON.parse(localStorage.getItem('pawn_krabi_app_settings')||'{}'); if(st&&st.org) org=st.org; }catch(e){} var p=(key||'').split('-'); var a=document.querySelector('#tkw-ph .t1'), b=document.querySelector('#tkw-ph .t2'); if(a) a.textContent='บัญชีแยกประเภท '+org; if(b&&p.length===3) b.textContent='ประจำวันที่ '+p[2]+'/'+p[1]+'/'+(+p[0]+543); }
   function pfit(){ var old=document.getElementById('tkw-pfit'); if(old) old.remove(); if(!document.body.classList.contains('tkw-open')) return;
@@ -412,12 +412,16 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
      (เดิม: กล่องพิมพ์ของ Windows/ระบบ วาดหน้ากระดาษหลัง afterprint → ตัวเลขหาย ตารางว่าง 2 แผ่น · แก้ 15 ธ.ค. 69)
      ของพวกนี้แสดงเฉพาะตอนพิมพ์ (.pt-txt ซ่อนบนจอ · pt-hide / tkw-pfit อยู่ใน @media print) ค้างไว้ไม่กระทบหน้าจอ */
   function pclean(){ var o=document.getElementById('tkw-pfit'); if(o) o.remove(); [].forEach.call(document.querySelectorAll('#tkw-table .pt-txt'),function(e){ e.remove(); }); [].forEach.call(document.querySelectorAll('#tkw-table tr.pt-hide'),function(r){ r.classList.remove('pt-hide'); }); }
-  window.addEventListener('afterprint',function(){ var h=function(){ window.removeEventListener('pointerdown',h,true); window.removeEventListener('keydown',h,true); try{ pclean(); }catch(e){} };
-    window.addEventListener('pointerdown',h,true); window.addEventListener('keydown',h,true); });
+  /* afterprint: ไม่ล้าง (หน้ากระดาษเตรียมไว้ตลอดผ่าน pfLive · ล้างเมื่อปิดหน้าเขียนตั๋ว) */
   window.__tkwPfit=pfit;
+  /* เตรียมหน้ากระดาษไว้ตลอดเวลาที่หน้าเขียนตั๋วเปิด (ไม่รอ beforeprint)
+     เดิม: หน้าต่างพิมพ์ของ Windows บางเครื่องวาดหน้าโดยไม่ผ่าน/ก่อน beforeprint → ตารางว่าง แนวตั้ง ไม่ตัดแถว · แก้ 15 ธ.ค. 69
+     ของที่เตรียมพิมพ์อยู่ใน @media print หรือซ่อนบนจอ จึงไม่กระทบหน้าจอ */
+  var pfT=null; function pfLive(){ if(pfT) clearTimeout(pfT); pfT=setTimeout(function(){ pfT=null; try{ if(document.body.classList.contains('tkw-open')){ phead(); pfit(); } }catch(e){} },250); }
+  window.__tkwPfLive=pfLive;
   function open(k){ key=k||key||todayKey(); day=get(key); var mi=day.m.indexOf(+key.split('-')[1]); cur=mi>=0?mi:Math.min(cur,NG()-1); undo=[]; $('tkw-undo').disabled=true; var p=key.split('-'); $('tkw-date').value=key; $('tkw-thd').innerHTML='<span class="ic">📅</span><span class="dn">วัน'+dayName(key)+'</span><span class="dd">ที่ <b>'+(+p[2])+'</b> '+MN[+p[1]]+' '+(+p[0]+543)+'</span>'; phead(); render(); }
   function show(){ load(); var k=(typeof currentDate!=='undefined'&&currentDate)?currentDate:todayKey(); document.body.classList.add('tkw-open'); try{sbClose()}catch(e){} open(k); try{ startSync(); }catch(e){} try{ [].forEach.call(document.querySelectorAll('#app-sidebar .sb-item'),function(b){ b.classList.toggle('on',b.dataset.page==='tkw'); }); }catch(e){} }
-  function hide(){ document.body.classList.remove('tkw-open'); try{ var on=document.querySelector('#app-sidebar .sb-item[data-page="tkw"]'); if(on) on.classList.remove('on'); }catch(e){} }
+  function hide(){ document.body.classList.remove('tkw-open'); try{ pclean(); }catch(e){} try{ var on=document.querySelector('#app-sidebar .sb-item[data-page="tkw"]'); if(on) on.classList.remove('on'); }catch(e){} }
   window.tkwOpen=show; window.tkwClose=hide;
   $('tkw-x').onclick=hide;
   $('tkw-date').onchange=function(){ if(this.value) open(this.value); };
@@ -433,6 +437,7 @@ body.tkw-open #m-bar,body.tkw-open #cam-fab,body.tkw-open #m-next{display:none !
       penSet(pc,true); try{ showToast('ปิดบัญชีครั้งที่ '+nx+' แล้ว · ตัวเลขที่เขียนต่อจากนี้เป็นปากกาสี'+PENN[pc]); }catch(_){} } });
   $('tkw-tabs').onclick=function(e){ var b=e.target.closest('[data-tab]'); if(b) setCur(+b.dataset.tab); };
   var T=$('tkw-table');
+  T.addEventListener('input',function(){ pfLive(); });
   T.addEventListener('input',function(e){ var el=e.target; if(el.tagName!=='INPUT') return; var g=+el.dataset.g,i=+el.dataset.i,f=+el.dataset.f; var k=g+'/'+i+'/'+f; if(undo._k!==k){ snap(); undo._k=k; } ensure(g,i); if(f===1&&/-/.test(el.value)){ el.value=el.value.replace(/-/g,''); try{ if(typeof showToast==='function') showToast('ยอดเงินในตารางเขียนตั๋วติดลบไม่ได้'); }catch(_){} } /* ไม่รับยอดติดลบ เหมือนหน้าต่างคีย์ตั๋ว (แก้บั๊ค 9 ธ.ค. 69) */ day.r[g][i][f]=el.value; if(f===0&&(day.r[g][i][2]||day.r[g][i][3])){ day.r[g][i][2]=''; day.r[g][i][3]=''; var sm=el.parentNode.querySelector('small,.bk-tag'); if(sm) sm.remove(); el.classList.remove('hb'); } commit(); tot(); tabs(); });
   T.addEventListener('focusin',function(e){ var el=e.target; if(el.tagName==='INPUT'&&el.dataset.f==='1'){ el.value=el.value.replace(/,/g,''); } });
   T.addEventListener('focusout',function(e){ var el=e.target; if(el.tagName==='INPUT'&&el.dataset.f==='1'){ el.value=el.value===''?'':fmt(num(el.value)); } undo._k=''; });
