@@ -106,4 +106,15 @@ let fail=0; const ok=(c,m)=>{ if(!c){fail++;console.log('FAIL',m);} else console
    const fl=await pg.evaluate(()=>getComputedStyle(document.querySelector('#olr-paper .olr-sheet')).filter);
    ok(/invert/.test(fl),'28 ธีมมืด: กลับสีหน้าตัวอย่างให้เป็นกระดาษขาว '+fl); }
   await pg.context().close(); }
+ // 29 ดัชนีจบแล้วใช้ซ้ำ แต่ยังเห็นรายการบัญชีใหม่ทันทีหลังบันทึก (แก้ช้า 16 ธ.ค. 69)
+ { const pg=await (await b.newContext({viewport:{width:1300,height:900}})).newPage(); await pg.route('**/*',r=>r.request().url().startsWith('file:')?r.continue():r.abort());
+  await pg.goto('file://'+FILE,{waitUntil:'domcontentloaded'}); await sleep(3500);
+  const r=await pg.evaluate(()=>{ document.querySelectorAll('#login-modal').forEach(e=>e.style.display='none'); const ac=document.getElementById('app-container'); ac.classList.remove('hidden'); ac.style.display='flex'; goPage('ledger'); currentDate='2026-12-15'; document.getElementById('doc-date').value='2026-12-15'; changeDate();
+   db['2026-12-15'].onl=[{id:'a',t:'777',b:'5',a:6000,d:'2026-11-03',m:11,pid:'3100100000006',name:'ก'}]; olOpen(); document.getElementById('ol-tb-rep').click();
+   const s1=document.querySelector('#ol-p-rep .olr-sum').textContent;
+   db['2026-12-10']={months:['พฤศจิกายน'],data:{'พฤศจิกายน':[{type:'ถ',ticket:'777',amount:6000,book:'5'}]}}; saveDB();
+   document.querySelector('#ol-p-rep .olr-ck input[data-c="end"]').click();
+   const s2=document.querySelector('#ol-p-rep .olr-sum').textContent; return {s1,s2}; });
+  ok(/1 ใบ/.test(r.s1)&&/0 ใบ/.test(r.s2),'29 บันทึกบัญชีระหว่างเปิดหน้า → ใบนั้นเป็น "จบแล้ว" ทันที '+JSON.stringify(r));
+  await pg.context().close(); }
  await b.close(); console.log(fail?'FAILED '+fail:'ALL PASS'); process.exit(fail?1:0); })();

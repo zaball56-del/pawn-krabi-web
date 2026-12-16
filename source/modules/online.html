@@ -248,8 +248,8 @@
   /* จบแล้ว = มีรายการของตั๋วนี้ในบัญชี (เลข+เล่ม+เดือน) หลังวันที่ออกตั๋ว และไม่เกินวันที่ดู */
   function endedOn(x,upto){ var e=endedInfo(x,upto); return e?e.k:''; }
   /* ดัชนีรายการในบัญชี (เดือน|เลขตั๋ว → [{k,r,bk}] เรียงตามวัน) สร้างครั้งเดียวต่อการวาด — เดิมวนทุกวันทุกใบ ช้าเมื่อตั๋วเยอะ (1 ธ.ค. 69) */
-  var IDX=null;
-  function idx(){ if(IDX) return IDX; IDX={}; Object.keys(db||{}).sort().forEach(function(k){ if(!/^\d{4}-\d\d-\d\d$/.test(k)) return; var D=db[k]; if(!D||!D.data) return;
+  var IDX=null, IDXV=-1, IDXT=0;   /* ใช้ดัชนีเดิมจนข้อมูลเปลี่ยน (window.__dv) หรือครบ 30 วิ แบบทะเบียนกลาง — ไม่ไล่ทั้งตารางใหม่ทุกครั้งที่กด (แก้ช้า 16 ธ.ค. 69) */
+  function idx(){ var now=Date.now(); if(IDX&&IDXV===(window.__dv||0)&&now-IDXT<30000) return IDX; IDX={}; IDXV=(window.__dv||0); IDXT=now; Object.keys(db||{}).sort().forEach(function(k){ if(!/^\d{4}-\d\d-\d\d$/.test(k)) return; var D=db[k]; if(!D||!D.data) return;
       (D.months||[]).forEach(function(mn){ var mi=TM.indexOf(String(mn||'').trim())+1, rows=D.data[mn]; if(!mi||!Array.isArray(rows)) return;
         rows.forEach(function(r){ if(!r||!String(r.ticket||'').trim()) return; var q=mi+'|'+N(r.ticket); (IDX[q]=IDX[q]||[]).push({k:k,r:r,bk:String(r.importBook||r.book||'').trim()}); }); }); });
     return IDX; }
@@ -349,7 +349,7 @@
       +'<span class="r"><b>'+f0(x.a)+'</b>'+(st.r?'<span class="i">ดอก <b>'+f2(st.r.interest)+'</b></span>':'<span class="sm">เงินต้น</span>')+'</span>'
       +'<span class="go" aria-hidden="true">›</span></button>'; }
   function bindRows(host){ [].forEach.call(host.querySelectorAll('.ol-row'),function(b){ b.onclick=function(){ sheet(b.getAttribute('data-k'),b.getAttribute('data-id')); }; }); }
-  function renderList(){ IDX=null; renderRecent(); var host=$('ol-list'); if(!host) return; var pay=today(), L=all(), DK=dupIdx(L);
+  function renderList(){ renderRecent(); var host=$('ol-list'); if(!host) return; var pay=today(), L=all(), DK=dupIdx(L);
     var S=L.map(function(o){ return {o:o,st:stat(o,pay,DK)}; }), c={act:0,end:0,cx:0,dup:0,nod:0,all:S.length};
     S.forEach(function(z){ if(z.st.act) c.act++; if(z.st.end&&!z.st.cx) c.end++; if(z.st.cx) c.cx++; if(z.st.dup) c.dup++; if(z.st.act&&!z.o.x.d) c.nod++; });
     var chips=[['act','ใช้อยู่'],['nod','ไม่ทราบวันที่'],['dup','คีย์ซ้ำ'],['end','จบแล้ว'],['cx','ยกเลิก'],['all','ทั้งหมด']].filter(function(f){ return (f[0]!=='dup'&&f[0]!=='nod')||c[f[0]]; });   /* ไม่ทราบวันที่ = ใช้อยู่แต่ยังไม่มีวันออกตั๋ว (คิดดอกไม่ได้) */
@@ -450,7 +450,7 @@
   function shClose(){ var sh=$('ol-sheet'); if(sh) sh.classList.remove('on'); }
 
   /* ===== จับคู่ยอดโอน ===== */
-  function match(){ IDX=null; var want=num($('ol-x').value), pay=$('ol-xd').value||today(), host=$('ol-res');
+  function match(){ var want=num($('ol-x').value), pay=$('ol-xd').value||today(), host=$('ol-res');
     if(!(want>0)){ host.innerHTML='<div class="ol-none">ใส่ยอดที่ลูกค้าโอน</div>'; return; }
     var noD=all().filter(function(o){ return !o.x.d&&!o.x.cx; }).length;
     var L=all().filter(function(o){ return !o.x.cx&&o.x.d&&o.x.d<=pay; }).map(function(o){ var fw=follow(o.x,pay); if(!fw) return null; var x=fw.x, r=window.irInterest(x.a,x.d,pay); return r?{x:x,via:fw.via,i:r.interest,mo:r.months,red:Math.round((x.a+r.interest)*100)/100,g:r.grace,pr:r.promo}:null; }).filter(Boolean);
@@ -507,7 +507,7 @@
   function tab(w){ ['key','list','match','rep'].forEach(function(n){ $('ol-p-'+n).style.display=(n===w?'':'none'); $('ol-tb-'+n).classList.toggle('on',n===w); });
     if(w==='rep'){ $('ol-rate').style.display='none'; renderRep(); return; } $('ol-rate').style.display='';
     if(w==='key'||w==='list'){ renderList(); if(w==='key'&&!coarse()) setTimeout(function(){ try{ $('ol-t').focus(); }catch(e){} },30); } else { $('ol-xd').value=$('ol-xd').value||today(); setTimeout(function(){ try{ $('ol-x').focus(); }catch(e){} },30); } }
-  function open(){
+  function open(){ IDX=null;   /* เปิดหน้าใหม่ = อ่านบัญชีล่าสุดเสมอ */
     var ov=$('ol-modal');
     if(!ov){ ov=document.createElement('div'); ov.id='ol-modal'; ov.className='cv-ov no-print'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');
       ov.innerHTML='<div class="cv-pn"><div class="cv-hd"><h2>ตั๋วออนไลน์</h2><button type="button" class="cv-x" aria-label="ปิด">×</button></div><div class="cv-sec">'
@@ -572,7 +572,7 @@
     var k=today(), P=(R.promos||[]).filter(function(x){ return k>=x.from&&k<=x.to; });
     el.innerHTML='<span class="k">อัตราดอก</span><span class="v">'+f0(R.lo!=null?R.lo:0.5)+'% <i>/</i> '+f0(R.hi!=null?R.hi:1)+'%</span>'
       +(P.length?'<span class="p">'+P.map(function(x){ return esc(x.name||'ช่วงลด'); }).join(' · ')+'</span>':'<span class="n">ไม่มีช่วงลด</span>')+'<span class="go" aria-hidden="true">ตั้งค่า ›</span>'; }
-  window.addEventListener('ir-rates',function(){ var ov=$('ol-modal'); if(!ov||!ov.classList.contains('on')) return; IDX=null;
+  window.addEventListener('ir-rates',function(){ var ov=$('ol-modal'); if(!ov||!ov.classList.contains('on')) return;
     try{ rateBar(); refreshGot(); renderList(); if($('ol-p-match').style.display!=='none'&&$('ol-x').value) match(); }catch(e){} });
   /* ===== รายงานตั๋วออนไลน์แยกตามเลขบัตรประชาชน (ผู้ใช้ขอ 15 ธ.ค. 69) =====
      เลือกทุกบัตร/บางบัตร · เดือนที่ออกตั๋ว (ทั้งหมด หรือหลายเดือน) · สถานะ → ดูตัวอย่าง → พิมพ์ A4 แนวตั้ง
@@ -596,7 +596,7 @@
       var n=0, sa=0, si=0; rows.forEach(function(z){ if(z.kind==='cx') return; n++; sa+=num(z.x.a); if(z.kind==='act') si+=perMonth(num(z.x.a)); });
       return {pid:k,name:P[k]?P[k].name:'',rows:rows,n:n,sa:sa,si:Math.round(si*100)/100}; }); }
   function repTot(G){ var t={c:0,n:0,a:0,i:0,x:0}; G.forEach(function(g){ t.c++; t.n+=g.n; t.a+=g.sa; t.i+=g.si; g.rows.forEach(function(z){ if(z.kind==='cx') t.x++; }); }); t.i=Math.round(t.i*100)/100; return t; }
-  function renderRep(){ IDX=null; var host=$('ol-p-rep'); if(!host) return; var D=repData();
+  function renderRep(){ var host=$('ol-p-rep'); if(!host) return; var D=repData();
     var fq=document.activeElement&&document.activeElement.id==='olr-q';
     RP.ids=RP.ids.filter(function(i){ return D.P[i]; });
     var base=repFilter(D,true), MC={}; D.S.forEach(function(z){ var q=moKey(z.x); if(!(q in MC)) MC[q]=0; }); base.forEach(function(z){ MC[moKey(z.x)]++; });
