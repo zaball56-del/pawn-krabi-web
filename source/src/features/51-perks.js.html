@@ -20,7 +20,7 @@
     applyTheme(); applySound();
   }
   // เสียง
-  var ac; function beep(f,d){ if(!sound) return; try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); var o=ac.createOscillator(),v=ac.createGain(); o.frequency.value=f; o.type='sine'; v.gain.value=.05; o.connect(v); v.connect(ac.destination); o.start(); v.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d); o.stop(ac.currentTime+d); }catch(e){} }
+  var ac; function beep(f,d){ if(!sound) return; try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); if(ac.state!=='running'&&ac.resume) ac.resume(); var o=ac.createOscillator(),v=ac.createGain(); o.frequency.value=f; o.type='sine'; v.gain.value=.05; o.connect(v); v.connect(ac.destination); o.start(); v.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d); o.stop(ac.currentTime+d); }catch(e){} }
   // พลุกระดาษ
   window.pawnConfetti=function(){
     if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;

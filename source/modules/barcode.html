@@ -16,7 +16,7 @@ html body #quick-scan-modal.fixed .qs-right > div:last-child button[onclick*="qs
    บันทึกอัตโนมัติ = ช่องในหน้าคีย์ด่วน (pawn_qs_auto) · scanBeep = เสียงตอนสแกนทั้งหมด: อ่านได้ (ที่นี่) + บันทึกแล้ว/ผิดพลาด (scanfx.html) (เปิด) */
 window.__scanCfg=function(){ var s={}; try{ s=JSON.parse(localStorage.getItem('pawn_krabi_app_settings')||'{}')||{}; }catch(e){}
   return {enterSave:s.scanEnterSave!==false, beep:s.scanBeep!==false}; };
-window.__scanReadBeep=function(ok){ try{ if(!window.__scanCfg().beep) return; var C=window.AudioContext||window.webkitAudioContext; if(!C) return; var c=window.__scanAC||(window.__scanAC=new C());
+window.__scanReadBeep=function(ok){ try{ if(!window.__scanCfg().beep) return; var C=window.AudioContext||window.webkitAudioContext; if(!C) return; var c=window.__scanAC||(window.__scanAC=new C()); if(c.state!=='running'&&c.resume) c.resume();   /* เปิดหน้าค้างนาน/พักจอ → เปิดเสียงคืน (18 ธ.ค. 69) */
   var o=c.createOscillator(), g=c.createGain(); o.connect(g); g.connect(c.destination); o.type='square'; o.frequency.value=ok?1800:380; g.gain.value=0.06;
   var t=c.currentTime; o.start(t); o.stop(t+(ok?0.07:0.22)); }catch(e){} };
 (function(){ try{

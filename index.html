@@ -8307,7 +8307,7 @@ html body.page-home.hp-night #home-page .hb-l b,html body.page-home.hp-night #ho
     applyTheme(); applySound();
   }
   // เสียง
-  var ac; function beep(f,d){ if(!sound) return; try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); var o=ac.createOscillator(),v=ac.createGain(); o.frequency.value=f; o.type='sine'; v.gain.value=.05; o.connect(v); v.connect(ac.destination); o.start(); v.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d); o.stop(ac.currentTime+d); }catch(e){} }
+  var ac; function beep(f,d){ if(!sound) return; try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); if(ac.state!=='running'&&ac.resume) ac.resume(); var o=ac.createOscillator(),v=ac.createGain(); o.frequency.value=f; o.type='sine'; v.gain.value=.05; o.connect(v); v.connect(ac.destination); o.start(); v.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d); o.stop(ac.currentTime+d); }catch(e){} }
   // พลุกระดาษ
   window.pawnConfetti=function(){
     if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -9204,15 +9204,17 @@ html body.app-shell:not(.page-home) header > div > div:nth-child(1) p:nth-of-typ
     function done(v){ var el=$(target); stop(); try{ navigator.vibrate&&navigator.vibrate(70); }catch(e){} if(!el)return; try{ if(window.__scanNext&&window.__scanNext(target,String(v).trim())) return; }catch(e){}   /* ช่องตั๋วมีใบเดิมค้าง (ปิดบันทึกอัตโนมัติ) → บันทึกใบเดิมก่อน แล้วใส่ใบใหม่ เหมือนเครื่องสแกน (แก้บั๊ค 14 ธ.ค. 69: เดิมใบเดิมหายเงียบ) */
       el.value=String(v).trim(); el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); try{ var o=$('qs-msg'); if(o&&el.value===String(v).trim()){o.textContent='สแกนได้: '+v;} }catch(e){} el.focus(); }
     function mk(){ if(det)return det; if(!('BarcodeDetector' in window))return null; try{ det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','code_128','code_39','itf']}); }catch(e){ try{det=new BarcodeDetector();}catch(e2){det=null} } return det; }
-    var lastV='';
+    var lastV='', detAt=0;   /* เวลาที่สร้างตัวอ่าน/อ่านเจอครั้งล่าสุด */
     function accept(v,needTwice){ v=String(v||'').trim(); var P=window.__parseTicketBarcode;
       if(/^\d{12,13}$/.test(v)&&P&&!P(v)){ try{ var BL=JSON.parse(localStorage.getItem('pawn_bc_rej')||'[]'); BL.push({d:(typeof currentDate!=='undefined'?currentDate:''),v:v,t:Date.now()}); localStorage.setItem('pawn_bc_rej',JSON.stringify(BL.slice(-100))); if(window.__ckSoon) window.__ckSoon(); }catch(e){} raw('อ่านได้ '+v+' แต่ไม่ตรงรูปแบบตั๋ว (อาจอ่านผิด) — ขยับแล้วสแกนใหม่'); lastV=''; return false; }
       if(needTwice&&v!==lastV){ lastV=v; return false; }
       done(v); return true; }
-    async function tick(){ if(busy||!stream)return; var d=mk(); if(!d)return; busy=true; var g=gen, to=null;
+    async function tick(){ if(busy||!stream)return;
+      if(det&&Date.now()-detAt>8000){ det=null; detAt=Date.now(); }   /* อ่านไม่เจออะไรเลยเกิน 8 วิ → สร้างตัวอ่านใหม่ (บริการอ่านบาร์โค้ดของ Android อาจถูกปิดตอนพักจอ) */
+      var d=mk(); if(!d)return; busy=true; var g=gen, to=null;
       try{ var r=await Promise.race([d.detect($('cam-v')),new Promise(function(_,rej){ to=setTimeout(function(){ rej(new Error('cam-timeout')); },2000); })]);
-        if(g===gen&&r&&r.length){ accept(r[0].rawValue,true); } }
-      catch(e){ if(e&&e.message==='cam-timeout'&&g===gen) det=null; }
+        if(g===gen&&r&&r.length){ detAt=Date.now(); accept(r[0].rawValue,true); } }
+      catch(e){ if(g===gen){ det=null; detAt=Date.now(); } }   /* error ใด ๆ (ไม่ใช่แค่ช้าเกิน) → สร้างตัวอ่านใหม่รอบถัดไป */
       clearTimeout(to); if(g===gen) busy=false; }
     var zl=[1],zi=0;
     async function tune(){ zl=[1]; zi=0; var zb=$('cam-zoom'); zb.style.display='none';
@@ -9221,7 +9223,7 @@ html body.app-shell:not(.page-home) header > div > div:nth-child(1) p:nth-of-typ
         if(cp.zoom&&cp.zoom.max>1){ var mn=cp.zoom.min||1,mx=cp.zoom.max; zl=[mn]; [2,3].forEach(function(z){ if(z>mn&&z<=mx) zl.push(z); }); if(zl.length>1){ zi=(zl.length>1)?1:0; await t.applyConstraints({advanced:[{zoom:zl[zi]}]}); zb.textContent='🔍 '+zl[zi]+'×'; zb.style.display=''; } }
       }catch(e){} }
     $('cam-zoom').onclick=async function(){ try{ var t=stream&&stream.getVideoTracks()[0]; if(!t||zl.length<2) return; zi=(zi+1)%zl.length; await t.applyConstraints({advanced:[{zoom:zl[zi]}]}); this.textContent='🔍 '+zl[zi]+'×'; }catch(e){} };
-    async function open(id){ release(); paused=false; target=id; lastV=''; try{ var ae=document.activeElement; if(ae&&ae.blur) ae.blur(); }catch(e){} var d=mk(); ov.classList.add('on'); raw('กำลังเปิดกล้อง...');
+    async function open(id){ release(); paused=false; target=id; lastV=''; det=null; detAt=Date.now();   /* เปิดกล้องทุกครั้ง = สร้างตัวอ่านใหม่ (แก้ค้างเมื่อเปิดหน้าทิ้งไว้นาน 18 ธ.ค. 69) */ try{ var ae=document.activeElement; if(ae&&ae.blur) ae.blur(); }catch(e){} var d=mk(); ov.classList.add('on'); raw('กำลังเปิดกล้อง...');
       if(!d){ raw('เบราว์เซอร์นี้ยังไม่รองรับสแกนสด ใช้ปุ่มถ่ายรูปแทนได้ (หรือเปิดด้วย Chrome บน Android)'); }
       try{ var g0=gen, st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false}); if(g0!==gen||!ov.classList.contains('on')){ st.getTracks().forEach(function(t){t.stop()}); return; } stream=st; try{ stream.getVideoTracks()[0].onended=function(){ if(stream===st){ release(); paused=true; raw('กล้องถูกปิดโดยเครื่อง — กดที่ภาพเพื่อเปิดกล้องอีกครั้ง'); } }; }catch(e){} var v=$('cam-v'); v.srcObject=stream; await v.play(); raw('ส่องบาร์โค้ดให้อยู่ในกรอบสีส้ม'); await tune(); if(d) timer=setInterval(tick,160); }
       catch(e){ raw('เปิดกล้องไม่ได้: '+(e&&e.name||e)+' (ตรวจสอบว่ากดอนุญาตใช้กล้อง) · ใช้ปุ่มถ่ายรูปแทนได้'); } }
@@ -9581,7 +9583,7 @@ html body #quick-scan-modal.fixed .qs-right > div:last-child button[onclick*="qs
    บันทึกอัตโนมัติ = ช่องในหน้าคีย์ด่วน (pawn_qs_auto) · scanBeep = เสียงตอนสแกนทั้งหมด: อ่านได้ (ที่นี่) + บันทึกแล้ว/ผิดพลาด (scanfx.html) (เปิด) */
 window.__scanCfg=function(){ var s={}; try{ s=JSON.parse(localStorage.getItem('pawn_krabi_app_settings')||'{}')||{}; }catch(e){}
   return {enterSave:s.scanEnterSave!==false, beep:s.scanBeep!==false}; };
-window.__scanReadBeep=function(ok){ try{ if(!window.__scanCfg().beep) return; var C=window.AudioContext||window.webkitAudioContext; if(!C) return; var c=window.__scanAC||(window.__scanAC=new C());
+window.__scanReadBeep=function(ok){ try{ if(!window.__scanCfg().beep) return; var C=window.AudioContext||window.webkitAudioContext; if(!C) return; var c=window.__scanAC||(window.__scanAC=new C()); if(c.state!=='running'&&c.resume) c.resume();   /* เปิดหน้าค้างนาน/พักจอ → เปิดเสียงคืน (18 ธ.ค. 69) */
   var o=c.createOscillator(), g=c.createGain(); o.connect(g); g.connect(c.destination); o.type='square'; o.frequency.value=ok?1800:380; g.gain.value=0.06;
   var t=c.currentTime; o.start(t); o.stop(t+(ok?0.07:0.22)); }catch(e){} };
 (function(){ try{
@@ -13419,7 +13421,7 @@ html body.app-shell:not(.page-home) #ledger-page #foot-totals-row > td:not(#_x){
 (function(){ try{
   var AC=null;
   function on(){ try{ if(window.__scanCfg&&!window.__scanCfg().beep) return false; return localStorage.getItem('pawn_scan_sound')!=='0'; }catch(e){ return true; } }   /* ปิดได้ที่ ตั้งค่า → การใช้งาน → เสียงตอนสแกน */
-  function ctx(){ try{ if(!AC){ var C=window.AudioContext||window.webkitAudioContext; if(!C) return null; AC=new C(); } if(AC.state==='suspended') AC.resume(); return AC; }catch(e){ return null; } }
+  function ctx(){ try{ if(!AC){ var C=window.AudioContext||window.webkitAudioContext; if(!C) return null; AC=new C(); } if(AC.state!=='running'&&AC.resume) AC.resume();   /* suspended/interrupted (พักจอ/สลับแอป) → เปิดเสียงคืน */ return AC; }catch(e){ return null; } }
   function tone(f,t0,d,v){ var c=ctx(); if(!c) return; var o=c.createOscillator(), g=c.createGain(); o.type='sine'; o.frequency.value=f; var t=c.currentTime+t0; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(v||0.25,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+d+0.02); }
   window.__scanBeep=function(k){ if(!on()) return; if(k==='ok'){ tone(1320,0,0.09); tone(1760,0.08,0.11); } else if(k==='er'){ tone(330,0,0.16,0.3); tone(260,0.2,0.2,0.3); } };
   function watch(id,okRe,isErr){ var el=document.getElementById(id); if(!el) return; var last='';
@@ -13783,10 +13785,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน 07fee07493d9 และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน c763cc23c18a และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='07fee07493d9'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='c763cc23c18a'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
