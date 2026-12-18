@@ -13785,10 +13785,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน ceb50477fcc9 และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน d4f8fb5b016a และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='ceb50477fcc9'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='d4f8fb5b016a'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
@@ -15688,7 +15688,7 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
   /* ===== รายงานตั๋วออนไลน์แยกตามเลขบัตรประชาชน (ผู้ใช้ขอ 15 ธ.ค. 69) =====
      เลือกทุกบัตร/บางบัตร · เดือนที่ออกตั๋ว (ทั้งหมด หรือหลายเดือน) · สถานะ → ดูตัวอย่าง → พิมพ์ A4 แนวตั้ง
      อ่านอย่างเดียว ไม่แตะยอดบัญชี/สูตร/ยอดยกมา · พิมพ์จาก "สำเนานิ่ง" ใต้ body (แบบเดียวกับเขียนตั๋ว) */
-  var RP={all:true,ids:[],mos:[],inc:{act:true,end:true,cx:false},q:''};
+  var RP={all:true,ids:[],mos:[],inc:{act:true,end:true,cx:false},q:'',only:false};   /* only = รายชื่อลูกค้า: เลขบัตร ชื่อ-นามสกุล เบอร์ (18 ธ.ค. 69) */
   function idFull(v){ var s=idClean(v); return s.length===13?s[0]+'-'+s.slice(1,5)+'-'+s.slice(5,10)+'-'+s.slice(10,12)+'-'+s[12]:(s||'-'); }
   function moSort(a,b){ var A=a==='none'?'~2':(a[0]==='m'?'~1'+('0'+a.slice(1)).slice(-2):a), B=b==='none'?'~2':(b[0]==='m'?'~1'+('0'+b.slice(1)).slice(-2):b); return A<B?-1:A>B?1:0; }
   function moShort(q){ if(!q||q==='none') return 'ไม่ทราบ'; if(q[0]==='m') return AB[+q.slice(1)-1]+' (ไม่มีวันที่)'; var p=q.split('-'); return AB[+p[1]-1]+' '+String(+p[0]+543).slice(2); }
@@ -15722,13 +15722,15 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
       +mks.map(function(q){ return '<button type="button" data-m="'+esc(q)+'" class="'+(RP.mos.indexOf(q)>=0?'on':'')+(MC[q]?'':' z')+'" title="'+esc(moLabel(q))+'">'+esc(moShort(q))+'<small>'+MC[q]+' ใบ</small></button>'; }).join('')+'</div>';
     h+='<div class="olr-lb">รวมตั๋ว</div><div class="olr-ck">'
       +[['act','ใช้อยู่',''],['end','จบแล้ว','(มีรายการในบัญชีหลังออกตั๋ว)'],['cx','ยกเลิกออนไลน์','(แสดงขีดฆ่า ไม่นับยอด)']].map(function(c){ return '<label><input type="checkbox" data-c="'+c[0]+'"'+(RP.inc[c[0]]?' checked':'')+'>'+c[1]+(c[2]?' <small>'+c[2]+'</small>':'')+'</label>'; }).join('')+'</div>';
+    h+='<div class="olr-lb">รูปแบบรายงาน</div><div class="olr-ck"><label><input type="checkbox" id="olr-only"'+(RP.only?' checked':'')+'>เอาแค่เลขบัตร ชื่อ-นามสกุล เบอร์โทร <small>(ไม่แสดงตั๋ว)</small></label></div>';
     h+='<div class="ol-sum olr-sum"><div>บัตร<b>'+T.c+'</b></div><div>ตั๋ว<b>'+T.n+' ใบ</b></div><div>เงินต้นรวม<b>'+f0(T.a)+'</b></div></div>'
       +'<button type="button" class="ol-btn big" id="olr-go"'+(G.length?'':' disabled')+'>ดูตัวอย่างก่อนพิมพ์</button>'
       +(G.length?'':'<div class="ol-hint">'+(!RP.all&&!RP.ids.length?'เลือกบัตรอย่างน้อย 1 บัตร':'ไม่มีตั๋วที่ตรงกับที่เลือก')+'</div>');
     host.innerHTML=h;
     [].forEach.call(host.querySelectorAll('.olr-seg button'),function(b){ b.onclick=function(){ RP.all=b.getAttribute('data-a')==='1'; renderRep(); if(!RP.all) setTimeout(function(){ try{ $('olr-q').focus(); }catch(e){} },30); }; });
     [].forEach.call(host.querySelectorAll('.olr-mg button'),function(b){ b.onclick=function(){ var q=b.getAttribute('data-m'); if(!q) RP.mos=[]; else { var i=RP.mos.indexOf(q); if(i>=0) RP.mos.splice(i,1); else RP.mos.push(q); } renderRep(); }; });
-    [].forEach.call(host.querySelectorAll('.olr-ck input'),function(c){ c.onchange=function(){ RP.inc[c.getAttribute('data-c')]=c.checked; renderRep(); }; });
+    [].forEach.call(host.querySelectorAll('.olr-ck input[data-c]'),function(c){ c.onchange=function(){ RP.inc[c.getAttribute('data-c')]=c.checked; renderRep(); }; });
+    $('olr-only').onchange=function(){ RP.only=this.checked; };
     [].forEach.call(host.querySelectorAll('[data-rm]'),function(b){ b.onclick=function(){ var i=RP.ids.indexOf(b.getAttribute('data-rm')); if(i>=0) RP.ids.splice(i,1); renderRep(); }; });
     $('olr-go').onclick=function(){ repPvOpen(G,T); };
     var qi=$('olr-q'); if(qi){ qi.addEventListener('input',function(){ RP.q=qi.value; repSug(D); }); qi.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); var b=host.querySelector('#olr-sug button'); if(b) b.click(); } }); repSug(D); if(fq){ qi.focus(); try{ qi.setSelectionRange(qi.value.length,qi.value.length); }catch(e){} } } }
@@ -15743,6 +15745,12 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
     var inc=[['act','ใช้อยู่'],['end','จบแล้ว'],['cx','ยกเลิกออนไลน์']].filter(function(c){ return RP.inc[c[0]]; }).map(function(c){ return c[1]; }).join(' + ');
     var h='<div class="hd"><h1>สถานธนานุบาลเทศบาลเมืองกระบี่</h1><div class="s1">รายงานตั๋วออนไลน์ แยกตามเลขบัตรประชาชน</div>'
       +'<div class="s2">ตั๋วที่ออกเดือน '+esc(mo)+' · '+(RP.all?'ทุกบัตร':RP.ids.length+' บัตร')+' · ตั๋ว'+esc(inc)+(today()&&today()!==pk?' · สถานะ ณ '+esc(dth(today()).replace(/ (\d\d)$/,' 25$1')):'')+' · พิมพ์วันที่ '+esc(dth(pk).replace(/ (\d\d)$/,' 25$1'))+'</div></div>';
+    if(RP.only){ var C=G.filter(function(g){ return g.pid!=='-'; }), nid=G.filter(function(g){ return g.pid==='-'; }).reduce(function(s,g){ return s+g.rows.length; },0), j=0;
+      h=h.replace('รายงานตั๋วออนไลน์ แยกตามเลขบัตรประชาชน','รายชื่อลูกค้าตั๋วออนไลน์');
+      h+='<div class="grp"><div class="gh"><b>รายชื่อลูกค้า</b><span></span><em>'+C.length+' ราย</em></div><table><thead><tr><th style="width:40px">ที่</th><th>เลขบัตรประชาชน</th><th>ชื่อ-นามสกุล</th><th>เบอร์โทรศัพท์</th></tr></thead><tbody>'
+        +C.map(function(g){ return '<tr><td>'+(++j)+'</td><td>'+esc(idFull(g.pid))+'</td><td class="l">'+esc(g.name||'-')+'</td><td>'+(g.tel?esc(telFmt(g.tel)):'-')+'</td></tr>'; }).join('')+'</tbody></table></div>'
+        +'<div class="gt"><span>รวมทั้งหมด</span><span>'+C.length+' ราย</span></div>'+(nid?'<div class="note">ตั๋วที่ไม่มีเลขบัตร '+nid+' ใบ ไม่แสดงในรายชื่อ</div>':'');
+      return h; }
     G.forEach(function(g){ var i=0;
       h+='<div class="grp"><div class="gh"><b>'+(g.pid==='-'?'ไม่มีเลขบัตร':esc(idFull(g.pid)))+'</b><span>'+esc(g.name||'')+(g.tel?' <span class="tel">โทร '+esc(telFmt(g.tel))+'</span>':'')+'</span><em>'+g.n+' ใบ · เงินต้น '+f0(g.sa)+' บาท</em></div>'
         +'<table><thead><tr><th style="width:34px">ที่</th><th>เลขตั๋ว</th><th>เล่ม</th><th>วันที่ออกตั๋ว</th><th>เงินต้น</th><th>ดอกเดือนละ</th><th>สถานะ</th></tr></thead><tbody>';

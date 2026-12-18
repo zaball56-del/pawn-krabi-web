@@ -66,6 +66,13 @@ let fail=0; const ok=(c,m)=>{ if(!c){fail++;console.log('FAIL',m);} else console
  await pg.click('#ol-p-rep .olr-seg button[data-a="0"]'); await sleep(150); await pg.fill('#olr-q','9999'); await sleep(200);
  const sg=await pg.evaluate(()=>[...document.querySelectorAll('#olr-sug button')].map(x=>x.textContent).join('|'));
  ok(/ใจงาม/.test(sg),'14 รายงาน: ค้นบัตรด้วยเบอร์โทรได้ '+sg);
+ // 14b รายชื่อลูกค้าอย่างเดียว
+ await pg.click('#ol-p-rep .olr-seg button[data-a="1"]'); await sleep(150); await pg.check('#olr-only'); await pg.click('#olr-go'); await sleep(400);
+ const on=await pg.evaluate(()=>({s1:document.querySelector('#olr-paper .s1').textContent,th:[...document.querySelectorAll('#olr-paper thead th')].map(e=>e.textContent).join('|'),rows:[...document.querySelectorAll('#olr-paper tbody tr')].map(r=>r.innerText.replace(/\s+/g,' ')),gt:document.querySelector('#olr-paper .gt').textContent}));
+ ok(on.s1==='รายชื่อลูกค้าตั๋วออนไลน์'&&on.th==='ที่|เลขบัตรประชาชน|ชื่อ-นามสกุล|เบอร์โทรศัพท์'&&on.rows.length===2&&/3-1001-00000-00-6 นายสมชาย ใจงาม 089-999-9999/.test(on.rows.join(' / '))&&/3-1001-00000-01-4 - 075-611-234/.test(on.rows.join(' / '))&&/2 ราย/.test(on.gt),'14b ติ๊ก "เอาแค่เลขบัตร ชื่อ-นามสกุล เบอร์" → ตารางรายชื่อ ไม่มีตั๋ว '+JSON.stringify(on));
+ await pg.keyboard.press('Escape'); await sleep(150); await pg.uncheck('#olr-only'); await pg.click('#olr-go'); await sleep(300);
+ ok(await pg.evaluate(()=>/รายงานตั๋วออนไลน์ แยกตามเลขบัตร/.test(document.querySelector('#olr-paper .s1').textContent)&&document.querySelectorAll('#olr-paper tbody tr').length===3),'14c เอาติ๊กออก → กลับเป็นรายงานตั๋วเต็ม');
+ await pg.keyboard.press('Escape'); await sleep(150);
  if(mob){ await pg.click('#ol-tb-key'); await sleep(200); const ovf=await pg.evaluate(()=>{ const e=document.getElementById('ol-id'); e.value='3100100000006'; e.dispatchEvent(new Event('input',{bubbles:true})); const m=document.querySelector('#ol-modal .ol-cc'); return m.scrollWidth<=m.clientWidth+1&&document.querySelector('#ol-modal .cv-pn, #ol-modal > div').scrollWidth<=322; }); ok(ovf,'15 จอ 320: กล่องข้อมูลลูกค้าไม่ล้นจอ'); }
  ok(!errs.length,'16 ไม่มี error '+JSON.stringify(errs)+tg); await pg.context().close(); }
  await b.close(); console.log(fail?'FAILED '+fail:'ALL PASS'); process.exit(fail?1:0); })();
