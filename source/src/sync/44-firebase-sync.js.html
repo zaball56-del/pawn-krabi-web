@@ -116,6 +116,11 @@
       out.push(SM.cp(r)); });
     return out;
   }
+  /* ตัวเลือกรวมข้อมูลตามชนิดคีย์: วันที่ = รวมรายวัน · คีย์พิเศษที่เป็นรายการ id (เช่น _cust ทะเบียนลูกค้า) = จับคู่ด้วย id (18 ธ.ค. 69) */
+  function mergeKey(k,b,l,r){
+    if(/^\d{4}-\d{2}-\d{2}$/.test(k)) return mergeDay(b,l,r);
+    if(Array.isArray(l)||Array.isArray(r)){ var ctx={conflicts:[],moved:0}; return {day:mergeById(Array.isArray(b)?b:[],Array.isArray(l)?l:[],Array.isArray(r)?r:[],ctx,'ลูกค้า'),ctx:ctx}; }
+    var ctx2={conflicts:[]}; return {day:SM.merge3(b,l,r,ctx2,k),ctx:ctx2}; }
   function mergeDay(b,l,r){
     var ctx={conflicts:[],moved:0}; b=b||{}; var out={};
     var ks={}; Object.keys(l||{}).forEach(function(k){ ks[k]=1; }); Object.keys(r||{}).forEach(function(k){ ks[k]=1; });
@@ -204,7 +209,7 @@
           out={}; var snap=await t.get(ref), x=snap.exists?(snap.data()||{}):{}, f={};
           ch.sets.forEach(function(k){ var fld=fieldOf(k), srv=(typeof x[fld]==='string')?x[fld]:undefined, mine=loc[k], base=ch.base[k];   // ฐาน = ฉบับซิงก์ล่าสุด ณ ตอนเริ่มส่ง (ไม่ใช้ค่าที่อาจเปลี่ยนระหว่างส่ง)
             if(srv!==undefined && srv!==mine && srv!==base){
-              var res=mergeDay(base!==undefined?JSON.parse(base):{},JSON.parse(mine),JSON.parse(srv)), mj=JSON.stringify(res.day,stripTrailingBlankRows);
+              var res=mergeKey(k,base!==undefined?JSON.parse(base):{},JSON.parse(mine),JSON.parse(srv)), mj=JSON.stringify(res.day,stripTrailingBlankRows);
               f[fld]=mj; out[k]={json:mj,res:res,srv:srv};
             } else f[fld]=mine; });
           Object.keys(ch.f).forEach(function(fld){ if(!(fld in f)) f[fld]=ch.f[fld]; });   // ฟิลด์ลบวัน
@@ -221,7 +226,7 @@
     try{
       var now=(k in db)?compactOf(k):sent;
       if(now===sent) db[k]=JSON.parse(w.json);
-      else db[k]=mergeDay(JSON.parse(sent),JSON.parse(now),JSON.parse(w.json)).day, cloud.again=true;
+      else db[k]=mergeKey(k,JSON.parse(sent),JSON.parse(now),JSON.parse(w.json)).day, cloud.again=true;
       setLast(k,w.json);
       mergeNote.n++; mergeNote.moved+=w.res.moved;
       if(w.res.conflicts.length){ mergeNote.conf=mergeNote.conf.concat(w.res.conflicts.map(function(x){ return k+' '+x; })); SM.logConflict('push',k,w.srv,w.res.conflicts); }
@@ -312,7 +317,7 @@
     if(cur===json){ setLast(k,json); return; }
     if(cur!==undefined && cur!==cloud.last[k]){      // เครื่องนี้มีแก้ที่ยังไม่ได้ส่ง และอีกเครื่องก็แก้วันเดียวกัน → รวมทีละแถว
       try{
-        var base=cloud.last[k]!==undefined?JSON.parse(cloud.last[k]):null, res=mergeDay(base||{},JSON.parse(cur),JSON.parse(json));
+        var base=cloud.last[k]!==undefined?JSON.parse(cloud.last[k]):null, res=mergeKey(k,base||{},JSON.parse(cur),JSON.parse(json));
         db[k]=res.day; setLast(k,json); st.save=true; st.push=true; if(k===currentDate) st.cur=true;
         st.merged=(st.merged||0)+1; st.moved=(st.moved||0)+res.moved; (st.mk=st.mk||[]).push(k);
         if(res.conflicts.length){ st.conf=(st.conf||[]).concat(res.conflicts.map(function(x){ return k+' '+x; })); SM.logConflict('live',k,json,res.conflicts); }
@@ -374,7 +379,7 @@
       if(cj===undefined){ if(was===undefined || dirty) keep[k]=1; }                // วันที่มีแต่ในเครื่อง
       else if(dirty){ keep[k]=1; if(hash(cj)!==was){
           if(typeof pb[k]==='string' && hash(pb[k])===was){            // รู้ฉบับซิงก์ล่าสุด → รวม 3 ทางทีละแถว
-            try{ var res=mergeDay(JSON.parse(pb[k]),db[k],JSON.parse(cj)); mergedDays[k]=res.day; pb[k]=cj; startMerged.push(k);
+            try{ var res=mergeKey(k,JSON.parse(pb[k]),db[k],JSON.parse(cj)); mergedDays[k]=res.day; pb[k]=cj; startMerged.push(k);
               if(res.conflicts.length) SM.logConflict('startup',k,cj,res.conflicts); return; }catch(e){ console.warn('start merge',k,e); }
           }
           conflicts.push(k); SM.logConflict('startup',k,cj,['ทั้งสองเครื่องแก้ตอนออฟไลน์ ใช้ของเครื่องนี้']); } }            // แก้ค้างในเครื่อง (และอีกเครื่องแก้ด้วย = ชน) — เก็บสำเนาอีกฝั่งไว้

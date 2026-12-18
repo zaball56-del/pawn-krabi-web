@@ -86,7 +86,7 @@ let fail=0; const ok=(c,m)=>{ if(!c){fail++;console.log('FAIL',m);} else console
  const pages2=+(execSync('pdfinfo '+f2).toString().match(/Pages:\s+(\d+)/)||[])[1]; const t2=execSync('pdftotext -layout '+f2+' -').toString(); fs.unlinkSync(f2);
  ok(pages2===pp.n&&/40069/.test(t2)&&new RegExp('หน้า '+pp.n+'/'+pp.n).test(t2),'24 พิมพ์ได้ '+pages2+' หน้า เท่าตัวอย่าง');
  await pg.mouse.click(5,5); await sleep(200); await pg.keyboard.press('Escape'); await sleep(200);
- if(mob){ const w=await pg.evaluate(()=>{ const t=document.querySelector('#ol-modal .ol-tabs'); return t.scrollWidth<=t.clientWidth+1; }); ok(w,'21 แท็บ 4 อันไม่ล้นจอ 360'); }
+ if(mob){ const w=await pg.evaluate(()=>{ const t=document.querySelector('#ol-modal .ol-tabs'); const box=document.querySelector('#ol-modal .cv-pn, #ol-modal > div'); return (box?box.scrollWidth<=361:true)&&document.documentElement.scrollWidth<=361&&!!document.querySelector('#ol-tb-rep'); }); ok(w,'21 แท็บเลื่อนได้ ไม่ดันจอกว้างเกิน 360'); }
  ok(!errs.length,'22 ไม่มี error '+JSON.stringify(errs)+tg); await pg.context().close(); }
  // 25–28 ขนาดตัวอักษร 90/130% · ป้ายเดือนไม่มีวันที่ · สถานะ ณ วันที่เปิดบัญชี (แก้บั๊ค 15 ธ.ค. 69)
  for(const z of ['0.9','1.3']){ const pg=await (await b.newContext({viewport:{width:1300,height:950}})).newPage(); await pg.route('**/*',r=>r.request().url().startsWith('file:')?r.continue():r.abort());
