@@ -43,14 +43,20 @@
     var t=window.ticketNorm(ticket), b=window.ticketNorm(book), mn=Number(month)||0;
     if(!t) return {status:'none'};
     var mName=(mn>=1&&mn<=12)?TM[mn-1]:'';
-    // 1) ทะเบียนทรัพย์รับจำนำ
-    try{ if(typeof window.centralFind==='function'){ var cr=window.centralFind(ticket,book,mn); if(cr) return cr; } }catch(e){}
     var cutKey=''; try{ var cp=String(currentDate).split('-'); if(cp.length===3){ var cd=new Date(Number(cp[0]),Number(cp[1])-1,Number(cp[2]),12); cd.setDate(cd.getDate()-365); cutKey=cd.getFullYear()+'-'+pad(cd.getMonth()+1)+'-'+pad(cd.getDate()); } }catch(e){}
     /* ระบุเดือน: นับเฉพาะรายการที่ลงวันที่ตั้งแต่วันที่ 1 ของเดือนนั้นรอบล่าสุด (ไม่เกินวันที่เปิดอยู่) — ตั๋วเลขเดิมเดือนเดียวกันของปีก่อนไม่ถูกดึงมา */
     var mStart=''; try{ if(mn){ var cq=String(currentDate).split('-'), cy=Number(cq[0]), cm=Number(cq[1]); if(cy&&cm) mStart=(mn<=cm?cy:cy-1)+'-'+pad(mn)+'-01'; } }catch(e){}
     var curK=(opts.tkwCtx&&typeof window.tkwKey==='function')?window.tkwKey():'';
     /* แก้ 30 พ.ย. 69: ไม่ใช้รายการหลังวันที่เปิดอยู่ (เปิดวันย้อนหลังแล้วค้นยอด) */
     var curD=''; try{ curD=String(currentDate||''); if(!/^\d{4}-\d\d-\d\d$/.test(curD)) curD=''; }catch(e){}
+    // 1) ทะเบียนทรัพย์รับจำนำ
+    try{ if(typeof window.centralFind==='function'){ var cr=window.centralFind(ticket,book,mn);
+      /* ไม่ใส่ทั้งเล่มและเดือน: ทะเบียนเจอใบเดียว แต่ในบัญชี/ตารางเขียนตั๋วมีเลขนี้อีกเล่ม (เช่น ตั๋วใหม่ที่ยังไม่นำเข้า สธ.3)
+         → ไม่เดา ให้ใส่เล่มที่ (แก้บั๊ค 18 ธ.ค. 69) */
+      if(cr&&cr.status==='ok'&&!b&&!mn){ var cb=window.ticketNorm(cr.book||'');
+        var other=(index()[t]||[]).some(function(x){ return x.book&&x.book!==cb&&(!cutKey||x.date>cutKey)&&(!curD||x.date<=curD)&&!(x.tkw&&x.date===curK); });
+        if(other) return {status:'multibook'}; }
+      if(cr) return cr; } }catch(e){}
     var c=(index()[t]||[]).filter(function(x){
       if(cutKey&&x.date<=cutKey) return false;
       if(curD&&x.date>curD) return false;

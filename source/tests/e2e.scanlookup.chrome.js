@@ -30,5 +30,9 @@ const SEED=()=>{ Object.keys(db).forEach(k=>delete db[k]); const M=['สิง�
   r=await pg.evaluate(()=>{ const q=id=>document.getElementById(id); q('qs-type').value='ส'; q('qs-month').value='8'; q('qs-ticket').value='100'; q('qs-book').value='5'; q('qs-amount').value='1000'; submitQuickScan(); });
   await answer(pg); r=await pg.evaluate(()=>{ const rows=db['2026-11-20'].data['สิงหาคม'].filter(x=>x&&String(x.ticket).trim()); return rows.map(x=>[x.ticket,x.book||'',x.importBook||'',x.type].join('/')); });
   ok(r.length===2&&r.includes('100/5/5/ส'),'8 สแกนด่วนเลข 100 เล่ม 5 (ตรงกับแถว สธ.3) → ปรับแถวเดิม ไม่เพิ่มซ้ำ '+JSON.stringify(r));
+  // 10 ไม่ใส่เล่มและเดือน: ทะเบียนเจอใบเดียว แต่บัญชีมีตั๋วใหม่เลขเดียวกันอีกเล่ม → ให้ใส่เล่ม ไม่เดา (แก้บั๊ค 18 ธ.ค. 69)
+  r=await pg.evaluate(()=>{ currentDate='2026-11-25'; const d=getCurrentDayData(); d.data['สิงหาคม'].push({type:'ส',ticket:'777',book:'5',amount:'1000',newTicket:'100',newBook:'8',newAmount:'1500'}); saveDB();
+    const f=(t,b,m)=>window.ticketFind(t,b,m,{soft:false}); return {nob:f('100','',0).status,b8:f('100','8',0),b5:f('100','5',0),m8:f('100','',8)}; });
+  ok(r.nob==='multibook'&&r.b8.status==='ok'&&r.b8.amount==='1500'&&r.b5.status==='ok'&&r.b5.amount==='1000'&&r.m8.status==='ok','10 เลข 100 ไม่มีเล่ม/เดือน → หลายเล่ม · ใส่เล่ม 8 = 1,500 (ตั๋วใหม่) · เล่ม 5 = 1,000 · ระบุเดือน ส.ค. ได้ '+JSON.stringify(r));
   ok(!pg.errs.length,'9 ไม่มี error '+pg.errs.join('|'));
   await b.close(); console.log(fail?'FAILED '+fail:'ALL PASS'); process.exit(fail?1:0); })();
