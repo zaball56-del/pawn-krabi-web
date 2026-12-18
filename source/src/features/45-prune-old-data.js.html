@@ -89,6 +89,7 @@
       }
       var anc=window.__pruneAnchorPrep?window.__pruneAnchorPrep(ks):null;
       /* ตั๋วออนไลน์ในวันที่ถูกลบ → ย้ายไปเก็บที่วันแรกที่เหลืออยู่ (จำวันที่คีย์เดิมไว้ใน kd) ไม่หายไปกับข้อมูลเก่า (แก้บั๊ค 2 ธ.ค. 69) */
+      try{ if(window.__olStampEnded) window.__olStampEnded(ks); }catch(e){ console.warn('prune stamp',e); }   /* ตั๋วออนไลน์ที่จบด้วยรายการในวันที่จะลบ → จดสถานะจบไว้ก่อน (18 ธ.ค. 69) */
       var movOnl=[]; ks.forEach(function(k){ var d=db[k]; if(d&&Array.isArray(d.onl)) d.onl.forEach(function(x){ if(x){ if(!x.kd) x.kd=k; movOnl.push(x); } }); });
       ks.forEach(function(k){ delete db[k]; });
       if(movOnl.length){ try{ var rest=Object.keys(db).filter(function(k){ return /^\d{4}-\d\d-\d\d$/.test(k)&&db[k]&&db[k].months; }).sort(), tk=rest[0];

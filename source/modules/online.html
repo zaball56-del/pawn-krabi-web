@@ -253,10 +253,18 @@
       (D.months||[]).forEach(function(mn){ var mi=TM.indexOf(String(mn||'').trim())+1, rows=D.data[mn]; if(!mi||!Array.isArray(rows)) return;
         rows.forEach(function(r){ if(!r||!String(r.ticket||'').trim()) return; var q=mi+'|'+N(r.ticket); (IDX[q]=IDX[q]||[]).push({k:k,r:r,bk:String(r.importBook||r.book||'').trim()}); }); }); });
     return IDX; }
-  function endedInfo(x,upto){ var a=idx()[x.m+'|'+N(x.t)]; if(!a) return null; var hit=null;
-    for(var i=0;i<a.length;i++){ var e=a[i]; if(e.k<=x.d) continue; if(e.k>upto) break; if(hit&&e.k>hit.k) break;
+  function endedInfo(x,upto){ var a=idx()[x.m+'|'+N(x.t)], hit=null;
+    if(a) for(var i=0;i<a.length;i++){ var e=a[i]; if(e.k<=x.d) continue; if(e.k>upto) break; if(hit&&e.k>hit.k) break;
       if(!x.b||!e.bk||N(e.bk)===N(x.b)) hit={k:e.k,r:e.r}; }
+    /* รายการที่ทำให้ "จบแล้ว" อยู่ในวันที่ถูก "ลบข้อมูลเก่า" → ใช้ที่จดไว้ตอนลบ (x.endSnap) (แก้บั๊ค 18 ธ.ค. 69) */
+    var sn=x.endSnap; if(sn&&sn.k&&sn.k>(x.d||'')&&sn.k<=upto&&(!hit||sn.k<hit.k)) hit={k:sn.k,r:sn.r||{}};
     return hit; }
+  /* เรียกจาก "ลบข้อมูลเก่า" ก่อนลบวันที่ ks: ตั๋วออนไลน์ที่จบด้วยรายการในวันเหล่านั้น → จดวันที่+รายการไว้ในตั๋ว */
+  window.__olStampEnded=function(ks){ var del={}, n=0; (ks||[]).forEach(function(k){ del[k]=1; }); IDX=null;
+    all().forEach(function(o){ var x=o.x; if(!x||x.cx||!x.d||x.endSnap) return; var ei=endedInfo(x,'9999-12-31'); if(!ei||!del[ei.k]) return;
+      var r=ei.r||{}, keep={}; ['type','ticket','book','importBook','amount','newTicket','newBook','newAmount'].forEach(function(f){ if(r[f]!=null&&r[f]!=='') keep[f]=r[f]; });
+      x.endSnap={k:ei.k,r:keep}; n++; });
+    IDX=null; return n; };
   /* ตั๋วที่ใช้จริง ณ วันที่ upto: ถ้าส่งดอก/เพิ่ม/ผ่อนแล้วได้ตั๋วใหม่ (newTicket) → ตามไปตั๋วใหม่เอง (ไม่ต้องรอกดปุ่ม) · ไถ่ถอนแล้ว → null */
   /* ผู้ใช้ 2 ธ.ค. 69: ตั๋วออนไลน์คีย์เอง ไม่ผูกตั๋วใหม่อัตโนมัติ (บางคนออกตั๋วใหม่แล้วไม่ทำออนไลน์ต่อ)
      → มีรายการในบัญชีหลังวันออกตั๋ว (ส่งดอก/เพิ่ม/ผ่อน/ไถ่ถอน) = ใบนี้จบ ไม่นำไปหายอดโอน · ต่อออนไลน์ให้คีย์ตั๋วใหม่เอง */

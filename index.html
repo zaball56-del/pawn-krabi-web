@@ -8141,6 +8141,7 @@ html body #global-search-modal .gx-ol{display:flex;flex-direction:column;gap:2px
       }
       var anc=window.__pruneAnchorPrep?window.__pruneAnchorPrep(ks):null;
       /* ตั๋วออนไลน์ในวันที่ถูกลบ → ย้ายไปเก็บที่วันแรกที่เหลืออยู่ (จำวันที่คีย์เดิมไว้ใน kd) ไม่หายไปกับข้อมูลเก่า (แก้บั๊ค 2 ธ.ค. 69) */
+      try{ if(window.__olStampEnded) window.__olStampEnded(ks); }catch(e){ console.warn('prune stamp',e); }   /* ตั๋วออนไลน์ที่จบด้วยรายการในวันที่จะลบ → จดสถานะจบไว้ก่อน (18 ธ.ค. 69) */
       var movOnl=[]; ks.forEach(function(k){ var d=db[k]; if(d&&Array.isArray(d.onl)) d.onl.forEach(function(x){ if(x){ if(!x.kd) x.kd=k; movOnl.push(x); } }); });
       ks.forEach(function(k){ delete db[k]; });
       if(movOnl.length){ try{ var rest=Object.keys(db).filter(function(k){ return /^\d{4}-\d\d-\d\d$/.test(k)&&db[k]&&db[k].months; }).sort(), tk=rest[0];
@@ -13776,10 +13777,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน c3f28d6932d6 และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน 9f823ccc61db และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='c3f28d6932d6'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='9f823ccc61db'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
@@ -15237,10 +15238,18 @@ html body.page-home #home-page .hp-foot:not(#_x){grid-row:4;align-self:end}
       (D.months||[]).forEach(function(mn){ var mi=TM.indexOf(String(mn||'').trim())+1, rows=D.data[mn]; if(!mi||!Array.isArray(rows)) return;
         rows.forEach(function(r){ if(!r||!String(r.ticket||'').trim()) return; var q=mi+'|'+N(r.ticket); (IDX[q]=IDX[q]||[]).push({k:k,r:r,bk:String(r.importBook||r.book||'').trim()}); }); }); });
     return IDX; }
-  function endedInfo(x,upto){ var a=idx()[x.m+'|'+N(x.t)]; if(!a) return null; var hit=null;
-    for(var i=0;i<a.length;i++){ var e=a[i]; if(e.k<=x.d) continue; if(e.k>upto) break; if(hit&&e.k>hit.k) break;
+  function endedInfo(x,upto){ var a=idx()[x.m+'|'+N(x.t)], hit=null;
+    if(a) for(var i=0;i<a.length;i++){ var e=a[i]; if(e.k<=x.d) continue; if(e.k>upto) break; if(hit&&e.k>hit.k) break;
       if(!x.b||!e.bk||N(e.bk)===N(x.b)) hit={k:e.k,r:e.r}; }
+    /* รายการที่ทำให้ "จบแล้ว" อยู่ในวันที่ถูก "ลบข้อมูลเก่า" → ใช้ที่จดไว้ตอนลบ (x.endSnap) (แก้บั๊ค 18 ธ.ค. 69) */
+    var sn=x.endSnap; if(sn&&sn.k&&sn.k>(x.d||'')&&sn.k<=upto&&(!hit||sn.k<hit.k)) hit={k:sn.k,r:sn.r||{}};
     return hit; }
+  /* เรียกจาก "ลบข้อมูลเก่า" ก่อนลบวันที่ ks: ตั๋วออนไลน์ที่จบด้วยรายการในวันเหล่านั้น → จดวันที่+รายการไว้ในตั๋ว */
+  window.__olStampEnded=function(ks){ var del={}, n=0; (ks||[]).forEach(function(k){ del[k]=1; }); IDX=null;
+    all().forEach(function(o){ var x=o.x; if(!x||x.cx||!x.d||x.endSnap) return; var ei=endedInfo(x,'9999-12-31'); if(!ei||!del[ei.k]) return;
+      var r=ei.r||{}, keep={}; ['type','ticket','book','importBook','amount','newTicket','newBook','newAmount'].forEach(function(f){ if(r[f]!=null&&r[f]!=='') keep[f]=r[f]; });
+      x.endSnap={k:ei.k,r:keep}; n++; });
+    IDX=null; return n; };
   /* ตั๋วที่ใช้จริง ณ วันที่ upto: ถ้าส่งดอก/เพิ่ม/ผ่อนแล้วได้ตั๋วใหม่ (newTicket) → ตามไปตั๋วใหม่เอง (ไม่ต้องรอกดปุ่ม) · ไถ่ถอนแล้ว → null */
   /* ผู้ใช้ 2 ธ.ค. 69: ตั๋วออนไลน์คีย์เอง ไม่ผูกตั๋วใหม่อัตโนมัติ (บางคนออกตั๋วใหม่แล้วไม่ทำออนไลน์ต่อ)
      → มีรายการในบัญชีหลังวันออกตั๋ว (ส่งดอก/เพิ่ม/ผ่อน/ไถ่ถอน) = ใบนี้จบ ไม่นำไปหายอดโอน · ต่อออนไลน์ให้คีย์ตั๋วใหม่เอง */
