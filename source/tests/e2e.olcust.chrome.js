@@ -13,7 +13,8 @@ let fail=0; const ok=(c,m)=>{ if(!c){fail++;console.log('FAIL',m);} else console
  const put=(o)=>pg.evaluate((o)=>{ for(const k in o){ const e=document.getElementById(k); e.value=o[k]; e.dispatchEvent(new Event('input',{bubbles:true})); } },o);
  const recs=()=>pg.evaluate(()=>(db['2026-12-18'].onl||[]).map(x=>({t:x.t,fn:x.fn,ln:x.ln,tel:x.tel,name:x.name,pid:x.pid})));
  const F=()=>pg.evaluate(()=>['ol-fn','ol-ln','ol-tel'].map(i=>document.getElementById(i).value).join('|'));
- ok(await pg.isVisible('#ol-fn')&&await pg.isVisible('#ol-tel'),'1 มีช่องชื่อ นามสกุล เบอร์โทร'+tg);
+ const h1=!(await pg.isVisible('#ol-fn')); await pg.evaluate(()=>{ const e=document.getElementById('ol-id'); e.value='3100100000006'; e.dispatchEvent(new Event('input',{bubbles:true})); }); await sleep(150);
+ ok(h1&&await pg.isVisible('#ol-fn')&&await pg.isVisible('#ol-tel')&&(await pg.textContent('#ol-tb-key'))==='บันทึก/แก้ไข','1 แท็บ "บันทึก/แก้ไข" · ใส่เลขบัตรก่อนแล้วจึงขึ้นช่องชื่อ นามสกุล เบอร์'+tg);
  await put({'ol-t':'2512','ol-b':'2842','ol-a':'12000','ol-d':'2026-11-10','ol-id':'3100100000006','ol-fn':'นายสมชาย','ol-ln':'ใจดี','ol-tel':'0812345678'});
  await pg.click('#ol-save'); await sleep(300);
  let R=await recs(); ok(R.length===1&&R[0].fn==='นายสมชาย'&&R[0].ln==='ใจดี'&&R[0].tel==='0812345678'&&R[0].name==='นายสมชาย ใจดี','2 บันทึกชื่อ นามสกุล เบอร์ (ตัวเลขล้วน) '+JSON.stringify(R[0]));
@@ -27,11 +28,24 @@ let fail=0; const ok=(c,m)=>{ if(!c){fail++;console.log('FAIL',m);} else console
  R=await recs(); const m6=await pg.textContent('#ol-msg'); ok(R.length===2&&/เบอร์โทรศัพท์ไม่ครบ/.test(m6),'6 เบอร์ไม่ครบ → ไม่บันทึก + เตือน · '+m6.slice(0,40));
  await put({'ol-tel':'075611234'}); await pg.click('#ol-save'); await sleep(300);
  R=await recs(); ok(R.length===3&&R[2].tel==='075611234'&&R[2].name==='','7 เบอร์บ้าน 9 หลักได้ · ไม่ใส่ชื่อก็บันทึกได้');
- // ลูกค้าเดิม
- await put({'ol-id':''}); await sleep(100); await put({'ol-id':'3-1001-00000-00-6'}); await sleep(200);
- const who=await pg.evaluate(()=>document.getElementById('ol-who').innerText.replace(/\s+/g,' '));
- ok(/ลูกค้าเดิม · นายสมชาย ใจดี/.test(who)&&/081-234-5678/.test(who)&&/นายสมชาย\|ใจดี\|081-234-5678/.test(await F()),'8 ใส่เลขบัตรลูกค้าเดิม → แถบเขียว + เติมชื่อ/เบอร์ให้ · '+who.slice(0,70));
- await pg.click('#ol-whox'); await sleep(150); ok((await F())==='||'&&!(await pg.inputValue('#ol-id')),'9 กด "เปลี่ยนคน" → ล้างเลขบัตรและชื่อ/เบอร์');
+ // ลูกค้าเดิม: การ์ดลูกค้าบนสุด
+ await put({'ol-id':''}); await sleep(100);
+ const dim=await pg.evaluate(()=>document.getElementById('ol-addsec').classList.contains('dim')&&getComputedStyle(document.getElementById('ol-cc')).display==='none');
+ await put({'ol-id':'3-1001-00000-00-6'}); await sleep(200);
+ const cc=await pg.evaluate(()=>document.getElementById('ol-cc').innerText.replace(/\s+/g,' '));
+ ok(dim&&/ลูกค้าเดิม · นายสมชาย ใจดี/.test(cc)&&/มีตั๋วออนไลน์ 2 ใบ/.test(cc)&&/นายสมชาย\|ใจดี\|081-234-5678/.test(await F())&&/2512 \/ 2842/.test(cc)&&/เพิ่มตั๋วให้นายสมชาย ใจดี/.test(await pg.textContent('#ol-addh')),'8 ใส่เลขบัตรลูกค้าเดิม → การ์ดลูกค้า + เติมชื่อ/เบอร์ + เห็นตั๋วทุกใบ · '+cc.slice(0,90));
+ // บันทึกข้อมูลลูกค้าโดยไม่คีย์ตั๋ว
+ await put({'ol-tel':'0866666666'}); await pg.click('#ol-cu-save'); await sleep(200);
+ R=await recs(); ok(R.length===3&&R.filter(x=>x.pid==='3100100000006').every(x=>x.tel==='0866666666'),'8b กด "บันทึกข้อมูลลูกค้า" (ไม่คีย์ตั๋ว) → เบอร์ใหม่ทุกใบของบัตร ไม่เพิ่มตั๋ว');
+ await pg.evaluate(()=>document.querySelector('#ol-cctk button.tr').click()); await sleep(250);
+ ok(await pg.evaluate(()=>document.getElementById('ol-sheet').classList.contains('on')&&/ตั๋ว 251[23]/.test(document.getElementById('ol-sh-h').textContent)),'8c แตะตั๋วในการ์ด → เปิดหน้าแก้ใบนั้น');
+ await pg.click('#ol-sh-x'); await sleep(150);
+ // ลูกค้าใหม่
+ await pg.click('#ol-ccx'); await sleep(100); await put({'ol-id':'1100900000128'}); await sleep(150);
+ const nw=await pg.evaluate(()=>({c:document.getElementById('ol-cc').className,t:document.getElementById('ol-cct').textContent,b:getComputedStyle(document.getElementById('ol-cu-save')).display}));
+ ok(/nw/.test(nw.c)&&nw.t==='ลูกค้าใหม่'&&nw.b==='none'&&(await F())==='||','8d เลขบัตรใหม่ → การ์ด "ลูกค้าใหม่" ไม่มีปุ่มบันทึกข้อมูลลูกค้า ช่องว่าง '+JSON.stringify(nw));
+ await put({'ol-id':'3100100000006'}); await sleep(150); await put({'ol-tel':'0812345678'}); await pg.click('#ol-cu-save'); await sleep(150);
+ await pg.click('#ol-ccx'); await sleep(150); ok((await F())==='||'&&!(await pg.inputValue('#ol-id')),'9 กด "เปลี่ยนคน" → ล้างเลขบัตรและชื่อ/เบอร์');
  // รายการ + ค้นหา
  await pg.click('#ol-tb-list'); await sleep(300);
  const hd=await pg.evaluate(()=>[...document.querySelectorAll('#ol-list .ol-pc .ph .pn')].map(e=>e.innerText.replace(/\s+/g,' ')).join(' || '));
@@ -52,6 +66,6 @@ let fail=0; const ok=(c,m)=>{ if(!c){fail++;console.log('FAIL',m);} else console
  await pg.click('#ol-p-rep .olr-seg button[data-a="0"]'); await sleep(150); await pg.fill('#olr-q','9999'); await sleep(200);
  const sg=await pg.evaluate(()=>[...document.querySelectorAll('#olr-sug button')].map(x=>x.textContent).join('|'));
  ok(/ใจงาม/.test(sg),'14 รายงาน: ค้นบัตรด้วยเบอร์โทรได้ '+sg);
- if(mob){ await pg.click('#ol-tb-key'); await sleep(200); const ovf=await pg.evaluate(()=>{ const m=document.querySelector('#ol-modal .ol-cu'); return m.scrollWidth<=m.clientWidth+1&&document.querySelector('#ol-modal .cv-pn, #ol-modal > div').scrollWidth<=322; }); ok(ovf,'15 จอ 320: กล่องข้อมูลลูกค้าไม่ล้นจอ'); }
+ if(mob){ await pg.click('#ol-tb-key'); await sleep(200); const ovf=await pg.evaluate(()=>{ const e=document.getElementById('ol-id'); e.value='3100100000006'; e.dispatchEvent(new Event('input',{bubbles:true})); const m=document.querySelector('#ol-modal .ol-cc'); return m.scrollWidth<=m.clientWidth+1&&document.querySelector('#ol-modal .cv-pn, #ol-modal > div').scrollWidth<=322; }); ok(ovf,'15 จอ 320: กล่องข้อมูลลูกค้าไม่ล้นจอ'); }
  ok(!errs.length,'16 ไม่มี error '+JSON.stringify(errs)+tg); await pg.context().close(); }
  await b.close(); console.log(fail?'FAILED '+fail:'ALL PASS'); process.exit(fail?1:0); })();

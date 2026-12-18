@@ -152,7 +152,7 @@
 @media (min-width:641px){ /* คอม: แถวเลขตั๋ว/เล่ม/ยอดเงิน อยู่บรรทัดเดียวกัน · คำแนะนำไปอยู่ใต้ช่อง · กล่องสูงขึ้นแล้วช่องซ้ายไม่เด้ง (แก้ 4 ธ.ค. 69) */#ol-modal .ol-f{align-items:start}#ol-modal #ol-fm>div:nth-child(1),#ol-modal #ol-fm>div:nth-child(2){padding-top:11.5px}#ol-modal .ol-got{display:flex;flex-direction:column}#ol-modal .ol-got .gv{order:0;margin-top:0}#ol-modal .ol-got .gh{order:1;margin-top:6px;font-size:12.5px}#ol-modal .ol-got .gi{order:2}#ol-modal .ol-f .ol-btn.w2{align-self:end}#ol-modal #ol-dup{order:1;grid-column:1 / -1}#ol-modal #ol-fm>.w2:not(.ol-got):not(#ol-dup){order:2}}
 @media (max-width:640px){#ol-modal .ol-f{grid-template-columns:1fr 1fr}#ol-modal .ol-f .w2{grid-column:1 / -1}#ol-modal .ol-f .ol-btn{grid-column:1 / -1}}
 /* รายงานตั๋วออนไลน์แยกตามเลขบัตร (ผู้ใช้ขอ 15 ธ.ค. 69 — ดูภาพจำลองแล้ว ไม่เอาช่องลงชื่อ) */
-#ol-modal .ol-tabs.t4{grid-template-columns:repeat(4,1fr)}
+#ol-modal .ol-tabs.t4{grid-template-columns:1.3fr 1fr 1.1fr 1fr}
 #ol-modal .ol-tabs.t4 button{font-size:14px;padding:0 2px;white-space:nowrap}
 @media (max-width:380px){#ol-modal .ol-tabs.t4 button{font-size:12.5px}}
 #ol-modal .olr-lb{font-weight:800;font-size:14px;margin:14px 0 7px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -208,6 +208,31 @@
 .olr-paper .gt{margin-top:10px;border:1.5px solid #000;padding:8px 12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:800;font-size:15px}
 .olr-paper .note{font-size:12px;color:#444;margin-top:8px}
 #olr-print-out{display:none}
+/* แท็บ "บันทึก/แก้ไข": เลขบัตรอยู่บนสุด → การ์ดลูกค้า → เพิ่มตั๋ว (ผู้ใช้ขอ 18 ธ.ค. 69) */
+#ol-modal .ol-idw label{display:block}
+#ol-modal .ol-idh{font-size:12.5px;color:#6B6658;margin:6px 2px 0}
+#ol-modal .ol-cc{margin-top:10px;border-radius:16px;border:1.5px solid #9BD3AE;background:#F1FAF4;padding:12px}
+#ol-modal .ol-cc.nw{border-color:#B9C8E6;background:#F2F6FD}
+#ol-modal .ol-cc .cch{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+#ol-modal .ol-cc .av{flex:none;width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;font:800 15px Sarabun,sans-serif;color:#15803D}
+#ol-modal .ol-cc.nw .av{color:#1E4F91}
+#ol-modal .ol-cc .cct{flex:1;min-width:0}#ol-modal .ol-cc .cct b{display:block;font-size:15.5px;color:#0B3B1E}#ol-modal .ol-cc .cct small{font-size:12.5px;color:#2F6B45}
+#ol-modal .ol-cc.nw .cct b{color:#14213D}#ol-modal .ol-cc.nw .cct small{color:#47618A}
+#ol-modal .ol-cc .ccx{flex:none;border:0;background:none;color:#2C5BA8;font:700 13.5px Sarabun,sans-serif;cursor:pointer;padding:6px}
+#ol-modal .ol-cc .cug{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;align-items:end}
+@media (max-width:640px){#ol-modal .ol-cc .cug{grid-template-columns:1fr 1fr}#ol-modal .ol-cc .cug .tel{grid-column:1/-1}}
+#ol-modal .ol-cc .telst{font-weight:700;font-size:12px}#ol-modal .ol-cc .telst.ok{color:#15803D}#ol-modal .ol-cc .telst.bad{color:#B45309}
+#ol-modal #ol-cu-save{width:100%;margin-top:10px}
+#ol-modal .ol-cc .ccn{font-size:12.5px;color:#6B6658;margin-top:6px}
+#ol-modal .ol-cc .cctk{margin-top:8px}
+#ol-modal .ol-cc .cctk h5{margin:6px 0 4px;font-size:13px;display:flex;justify-content:space-between;border-top:1px dashed #B9D9C3;padding-top:8px}#ol-modal .ol-cc .cctk h5 span{font-weight:400;color:#6B6658}
+#ol-modal .ol-cc .cctk button.tr{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border:1px solid #E4DDCB;border-radius:11px;padding:8px 10px;margin-top:5px;font:400 13px Sarabun,sans-serif;color:#14213D;cursor:pointer;text-align:left}
+#ol-modal .ol-cc .cctk button.tr b{font-size:14px}#ol-modal .ol-cc .cctk button.tr small{color:#6B6658}
+#ol-modal .ol-cc .cctk .pl{flex:none;font-size:11.5px;font-weight:700;border-radius:99px;padding:2px 8px;background:#E6F0FF;color:#1E4F91}#ol-modal .ol-cc .cctk .pl.e{background:#EEE;color:#555}#ol-modal .ol-cc .cctk .pl.c{background:#FDECEC;color:#9B1C1C}
+#ol-modal .ol-cc .cctk .more{border:0;background:none;color:#2C5BA8;font:700 13px Sarabun,sans-serif;cursor:pointer;padding:6px 0}
+#ol-modal .ol-addsec{margin-top:14px;border:1.5px solid #E4DDCB;border-radius:16px;background:#FBFAF6;padding:12px;transition:opacity .15s}
+#ol-modal .ol-addsec.dim{opacity:.6}
+#ol-modal .ol-addsec h4{margin:0 0 10px;font:800 14.5px Sarabun,sans-serif;color:#14213D}
 /* ข้อมูลลูกค้า: ชื่อ นามสกุล เบอร์โทร (ผู้ใช้ขอ 18 ธ.ค. 69 · ไม่บังคับ) */
 #ol-modal .ol-cu{grid-column:1/-1 !important;border:1.5px solid #E4DDCB;border-radius:16px;background:#FBFAF6;padding:12px 12px 10px}
 #ol-modal .ol-cu .cuh{display:flex;justify-content:space-between;align-items:baseline;font:800 14px Sarabun,sans-serif;color:#14213D;margin-bottom:8px}
@@ -335,14 +360,38 @@
   function cuClear(){ ['ol-fn','ol-ln','ol-tel'].forEach(function(id){ var e=$(id); if(e){ e.value=''; delete e.dataset.auto; e.classList.remove('bad'); } }); telUpd(); }
   function telUpd(){ var e=$('ol-tel'), st=$('ol-telst'); if(!e||!st) return; var d=telClean(e.value);
     st.className='telst '+(!d?'':(telOk(d)?'ok':'bad')); st.textContent=!d?'':(telOk(d)?'✓':(d.length<9?d.length+' หลัก':'ต้องขึ้นต้นด้วย 0')); }
+  /* การ์ดลูกค้า: ลูกค้าเดิม (มีตั๋วแล้ว) แก้ชื่อ/เบอร์ได้ทันที + เห็นตั๋วทุกใบ · ลูกค้าใหม่ ชื่อ/เบอร์บันทึกพร้อมตั๋วใบแรก */
+  function ccPaint(p,cu,mine,sa){ var cc=$('ol-cc'), hint=$('ol-idh'), ad=$('ol-addsec'), ah=$('ol-addh'); if(!cc) return;
+    if(!p){ cc.style.display='none'; if(hint) hint.style.display=''; if(ad) ad.classList.add('dim'); if(ah) ah.textContent='เพิ่มตั๋ว'; return; }
+    var known=!!(cu&&cu.n>0); cc.style.display=''; cc.classList.toggle('nw',!known); if(hint) hint.style.display='none'; if(ad) ad.classList.remove('dim');
+    $('ol-ccav').textContent=known?'✓':'+'; $('ol-cct').textContent=known?'ลูกค้าเดิม'+(cu.name?' · '+cu.name:''):'ลูกค้าใหม่';
+    $('ol-ccs').textContent=known?('มีตั๋วออนไลน์ '+cu.n+' ใบ · '+(mine.length?'ใช้อยู่ '+mine.length+' ใบ · เงินต้น '+f0(sa):'ไม่มีใบที่ใช้อยู่')):'ยังไม่มีตั๋วออนไลน์ของบัตรนี้';
+    $('ol-cu-save').style.display=known?'':'none';
+    $('ol-ccn').textContent=known?'แก้ชื่อหรือเบอร์แล้วกด "บันทึกข้อมูลลูกค้า" → ใช้กับตั๋วทุกใบของบัตรนี้':'ชื่อและเบอร์จะบันทึกพร้อมตั๋วใบแรกด้านล่าง';
+    if(ah) ah.textContent='เพิ่มตั๋วให้'+((cu&&cu.name)?cu.name:'ลูกค้าคนนี้');
+    var tk=$('ol-cctk'); if(!known){ tk.innerHTML=''; return; }
+    var pay=today(), L=all().filter(function(o){ return idClean(o.x.pid)===p; }).map(function(o){ return {o:o,st:stat(o,pay)}; });
+    L.sort(function(a,b){ var A=(a.st.cx?2:(a.st.end?1:0))+'|'+(9e9-Date.parse(a.o.x.d||'1970-01-01')), B=(b.st.cx?2:(b.st.end?1:0))+'|'+(9e9-Date.parse(b.o.x.d||'1970-01-01')); return A<B?-1:A>B?1:0; });
+    var show=L.slice(0,6);
+    tk.innerHTML='<h5>ตั๋วของลูกค้าคนนี้ <span>แตะเพื่อแก้ไข</span></h5>'+show.map(function(z){ var x=z.o.x;
+        return '<button type="button" class="tr" data-k="'+esc(z.o.k)+'" data-id="'+esc(x.id)+'"><span><b>'+esc(x.t)+' / '+esc(x.b||'-')+'</b> <small>· '+f0(x.a)+(x.d?' · ออก '+esc(dth(x.d).replace(/ \d+$/,'')):'')+'</small></span><span class="pl'+(z.st.cx?' c':(z.st.end?' e':''))+'">'+(z.st.cx?'ยกเลิก':(z.st.end?'จบแล้ว':'ใช้อยู่'))+'</span></button>'; }).join('')
+      +(L.length>show.length?'<button type="button" class="more" id="ol-ccmore">ดูทั้ง '+L.length+' ใบในแท็บรายการ ›</button>':'');
+    [].forEach.call(tk.querySelectorAll('button.tr'),function(b){ b.onclick=function(){ sheet(b.getAttribute('data-k'),b.getAttribute('data-id')); }; });
+    var mo=$('ol-ccmore'); if(mo) mo.onclick=function(){ LF.q=p; LF.f='all'; var q=$('ol-q'); if(q) q.value=p; tab('list'); }; }
+  /* บันทึกข้อมูลลูกค้า (ไม่ต้องคีย์ตั๋ว): ใช้กับทุกใบของบัตรนี้ */
+  function cuSave(){ var p=idClean($('ol-id').value); if(p.length!==13||!idOk(p)) return;
+    var fn=$('ol-fn').value.trim().replace(/\s+/g,' '), ln=$('ol-ln').value.trim().replace(/\s+/g,' '), tel=telClean($('ol-tel').value), name=(fn+' '+ln).trim();
+    if(tel&&!telOk(tel)){ $('ol-tel').classList.add('bad'); msg('เบอร์โทรศัพท์ไม่ครบ ('+tel.length+' หลัก) — มือถือ 10 หลัก บ้าน 9 หลัก ขึ้นต้นด้วย 0','warn'); $('ol-tel').focus(); return; }
+    var n=0, t=Date.now(); all().forEach(function(o){ var y=o.x; if(idClean(y.pid)!==p) return; y.fn=fn; y.ln=ln; y.tel=tel; y.name=name; y.ced=t; n++; });
+    if(!n) return; save(); ['ol-fn','ol-ln','ol-tel'].forEach(function(i){ var e=$(i); if(e.value.trim()) e.dataset.auto=p; else delete e.dataset.auto; });
+    if(telOk(tel)) $('ol-tel').value=telFmt(tel);
+    msg('บันทึกข้อมูลลูกค้าแล้ว'+(name?' · '+name:'')+(tel?' · '+telFmt(tel):'')+' (ตั๋ว '+n+' ใบ)','ok'); whoUpd(); try{ renderRecent(); }catch(e){} }
   function whoUpd(){ var el=$('ol-id'); if(!el) return; var p=idClean(el.value), st=$('ol-idst'), w=$('ol-who'), sv=$('ol-save'), ok=p.length===13&&idOk(p);
     st.className='idst '+(ok?'ok':(p.length===13?'bad':'n')); st.textContent=ok?'✓ ถูกต้อง':(p.length===13?'เลขไม่ถูกต้อง':(p.length?p.length+'/13 หลัก':''));
     el.classList.toggle('okk',ok);
     var mine=ok?all().filter(function(o){ return idClean(o.x.pid)===p&&!o.x.cx&&stat(o,today()).act; }):[], sa=0; mine.forEach(function(o){ sa+=o.x.a||0; });   /* นับเฉพาะใบที่ใช้อยู่ ไม่รวมใบที่จบแล้ว — ตรงกับการ์ดในรายการ (แก้บั๊ค 2 ธ.ค. 69) */
-    var cu=ok?cust(p):null; cuFill(ok?p:'',cu);
-    if(ok&&(mine.length||(cu&&(cu.name||cu.tel)))){ var kn=!!(cu&&(cu.name||cu.tel)); w.style.display=''; w.classList.toggle('known',kn);
-      w.innerHTML='<div class="av">'+(kn?'✓':esc(p.slice(10,12)))+'</div><div class="wt"><b>'+(kn?'ลูกค้าเดิม · '+esc(cu.name||idShort(p)):'กำลังคีย์ให้ '+esc(idShort(p)))+'</b>'+(kn&&cu.tel?esc(telFmt(cu.tel))+' · ':'')+(mine.length?'ใช้อยู่ '+mine.length+' ใบ · เงินต้น '+f0(sa):'ไม่มีตั๋วที่ใช้อยู่')+(kn?' · เติมชื่อและเบอร์ให้แล้ว แก้ได้':'')+'</div><button type="button" id="ol-whox">เปลี่ยนคน</button>';
-      $('ol-whox').onclick=function(){ el.value=''; cuClear(); whoUpd(); el.focus(); }; } else { w.style.display='none'; w.classList.remove('known'); w.innerHTML=''; }
+    var cu=ok?cust(p):null; cuFill(ok?p:'',cu); w.style.display='none'; w.innerHTML='';
+    ccPaint(ok?p:'',cu,mine,sa);
     if(!editing) sv.textContent='บันทึกตั๋วใบนี้'+(ok?' (ใบที่ '+(mine.length+1)+')':'');
     var sl=$('ol-scanl'); if(sl) sl.textContent=mine.length?'สแกนใบถัดไป':'สแกนบาร์โค้ดตั๋ว'; }
   function msg(t,c){ var m=$('ol-msg'); if(m){ m.textContent=t||''; m.className='ol-msg'+(c?' '+c:''); } }
@@ -569,9 +618,18 @@
     var ov=$('ol-modal');
     if(!ov){ ov=document.createElement('div'); ov.id='ol-modal'; ov.className='cv-ov no-print'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');
       ov.innerHTML='<div class="cv-pn"><div class="cv-hd"><h2>ตั๋วออนไลน์</h2><button type="button" class="cv-x" aria-label="ปิด">×</button></div><div class="cv-sec">'
-        +'<div class="ol-tabs t4" role="tablist"><button type="button" id="ol-tb-key" class="on">คีย์ตั๋ว</button><button type="button" id="ol-tb-list">รายการ</button><button type="button" id="ol-tb-match">หายอดโอน</button><button type="button" id="ol-tb-rep">รายงาน</button></div>'
+        +'<div class="ol-tabs t4" role="tablist"><button type="button" id="ol-tb-key" class="on">บันทึก/แก้ไข</button><button type="button" id="ol-tb-list">รายการ</button><button type="button" id="ol-tb-match">หายอดโอน</button><button type="button" id="ol-tb-rep">รายงาน</button></div>'
         +'<button type="button" class="ol-rate" id="ol-rate" aria-label="อัตราดอกเบี้ยที่ใช้คิด กดเพื่อตั้งค่า"></button>'
         +'<div id="ol-p-key"><div id="ol-who" class="ol-who" style="display:none"></div>'
+        +'<div class="ol-idw"><label for="ol-id">เลขบัตรประชาชน (13 หลัก) <span class="idst" id="ol-idst"></span></label><input id="ol-id" inputmode="numeric" autocomplete="off" pattern="[0-9]{13}" placeholder="พิมพ์หรือวาง เช่น 1-2345-67890-12-3"></div>'
+        +'<div class="ol-idh" id="ol-idh">ใส่เลขบัตรก่อน → ขึ้นข้อมูลลูกค้า ใส่/แก้ชื่อ เบอร์ แล้วเพิ่มตั๋วด้านล่าง (สแกนตั๋วก่อนก็ได้)</div>'
+        +'<div class="ol-cc" id="ol-cc" style="display:none"><div class="cch"><div class="av" id="ol-ccav"></div><div class="cct"><b id="ol-cct"></b><small id="ol-ccs"></small></div><button type="button" class="ccx" id="ol-ccx">เปลี่ยนคน</button></div>'
+          +'<div class="cug">'
+          +'<div><label for="ol-fn">ชื่อ</label><input id="ol-fn" autocomplete="off" placeholder="เช่น นายสมชาย"></div>'
+          +'<div><label for="ol-ln">นามสกุล</label><input id="ol-ln" autocomplete="off" placeholder="เช่น ใจดี"></div>'
+          +'<div class="tel"><label for="ol-tel">เบอร์โทรศัพท์ <span class="telst" id="ol-telst"></span></label><input id="ol-tel" inputmode="tel" autocomplete="off" placeholder="เช่น 081-234-5678"></div></div>'
+          +'<button type="button" class="ol-btn sec" id="ol-cu-save">บันทึกข้อมูลลูกค้า</button><div class="ccn" id="ol-ccn"></div><div class="cctk" id="ol-cctk"></div></div>'
+        +'<div class="ol-addsec" id="ol-addsec"><h4 id="ol-addh">เพิ่มตั๋ว</h4>'
         +'<button type="button" class="ol-scanb" id="ol-scanb"><span class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M8 8v8M11 8v8M14 8v8M17 8v8"/></svg></span><span><b id="ol-scanl">สแกนบาร์โค้ดตั๋ว</b><small>ได้เลขตั๋ว เล่ม ยอด และวันที่ในครั้งเดียว</small></span></button>'
         +'<div class="ol-or" id="ol-or">หรือพิมพ์เอง</div>'
         +'<div class="ol-f" id="ol-fm">'
@@ -583,12 +641,7 @@
         +'<div id="ol-dw" style="display:none"><label for="ol-d">วันที่ออกตั๋ว</label><input id="ol-d" type="date"></div>'
         +'<button type="button" class="gd" id="ol-gdw" style="display:none" aria-label="แก้วันที่ออกตั๋ว"><small>วันออกตั๋ว</small><b id="ol-gd"></b></button></div>'
         +'<div class="gi" id="ol-gi"></div></div>'
-        +'<div class="w2"><label for="ol-id">เลขบัตรประชาชน (13 หลัก) <span class="idst" id="ol-idst"></span></label><input id="ol-id" inputmode="numeric" autocomplete="off" pattern="[0-9]{13}" placeholder="พิมพ์หรือวาง เช่น 1-2345-67890-12-3"></div>'
-          +'<div class="w2 ol-cu"><div class="cuh">ข้อมูลลูกค้า <small>ไม่บังคับ</small></div><div class="cug">'
-          +'<div><label for="ol-fn">ชื่อ</label><input id="ol-fn" autocomplete="off" placeholder="เช่น นายสมชาย"></div>'
-          +'<div><label for="ol-ln">นามสกุล</label><input id="ol-ln" autocomplete="off" placeholder="เช่น ใจดี"></div>'
-          +'<div class="tel"><label for="ol-tel">เบอร์โทรศัพท์ <span class="telst" id="ol-telst"></span></label><input id="ol-tel" inputmode="tel" autocomplete="off" placeholder="เช่น 081-234-5678"></div></div></div>'
-        +'<button type="button" class="ol-btn w2 big" id="ol-save">บันทึกตั๋วใบนี้</button></div>'
+        +'<button type="button" class="ol-btn w2 big" id="ol-save">บันทึกตั๋วใบนี้</button></div></div>'
         +'<div class="ol-msg" id="ol-msg" role="status"></div><div id="ol-recent"></div></div>'
         +'<div id="ol-p-list" style="display:none"><div id="ol-list"></div></div>'
         +'<div id="ol-p-rep" style="display:none"></div>'
@@ -602,7 +655,7 @@
       ov.addEventListener('click',function(e){ if(e.target.closest('#ol-sheet')) return; if(e.target===ov||e.target.closest('.cv-x')){ ov.classList.remove('on'); document.documentElement.style.overflow=''; } });
       $('ol-rate').onclick=function(){ if(typeof window.irRateOpen==='function') window.irRateOpen(); };
       $('ol-tb-key').onclick=function(){ tab('key'); }; $('ol-tb-list').onclick=function(){ shClose(); tab('list'); }; $('ol-tb-match').onclick=function(){ tab('match'); }; $('ol-tb-rep').onclick=function(){ shClose(); tab('rep'); };
-      $('ol-save').onclick=addFromForm;
+      $('ol-save').onclick=addFromForm; $('ol-cu-save').onclick=cuSave; $('ol-ccx').onclick=function(){ var el=$('ol-id'); el.value=''; cuClear(); whoUpd(); el.focus(); };
       $('ol-cam').onclick=function(){ if(typeof window.__camOpen==='function') window.__camOpen('ol-t','สแกนตั๋วออนไลน์'); else msg('เครื่องนี้เปิดกล้องสแกนไม่ได้ — ใช้เครื่องยิงบาร์โค้ดหรือพิมพ์เลขตั๋ว','warn'); };
       if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){ $('ol-cam').style.display='none'; $('ol-scanb').style.display='none'; $('ol-or').style.display='none'; } else ov.classList.add('hascam'); $('ol-go').onclick=match;
       $('ol-x').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); match(); } }); $('ol-xd').addEventListener('change',function(){ dchUpd(); if($('ol-x').value) match(); });
@@ -624,9 +677,9 @@
         if(el.value!==s) el.value=s;
         if(s.length===13){ if(!idOk(s)){ $('ol-id').classList.add('bad'); msg('เลขบัตรประชาชนไม่ถูกต้อง — ตรวจอีกครั้ง','warn'); } } whoUpd(); });
       ['ol-fn','ol-ln','ol-tel'].forEach(function(i,n,A){ var e=$(i); e.addEventListener('input',function(){ delete e.dataset.auto; e.classList.remove('bad'); if(i==='ol-tel') telUpd(); });
-        e.addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); if(n<A.length-1) $(A[n+1]).focus(); else addFromForm(); } }); });
+        e.addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); if(n<A.length-1) $(A[n+1]).focus(); else if(!$('ol-t').value.trim()) $('ol-t').focus(); else addFromForm(); } }); });
       $('ol-tel').addEventListener('blur',function(){ var d=telClean(this.value); if(telOk(d)) this.value=telFmt(d); });
-      ['ol-t','ol-b','ol-a','ol-d','ol-id'].forEach(function(i){ $(i).addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); if(i==='ol-id') addFromForm(); else { var f=['ol-t','ol-b','ol-a','ol-d','ol-id'].filter(function(q){ return q!=='ol-d'||$('ol-dw').style.display!=='none'; }), n=$(f[f.indexOf(i)+1]); if(n) n.focus(); } } }); });
+      ['ol-t','ol-b','ol-a','ol-d','ol-id'].forEach(function(i){ $(i).addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); if(i==='ol-id'){ if(!$('ol-t').value.trim()&&!$('ol-a').value.trim()) $('ol-t').focus(); else addFromForm(); } else { var f=['ol-t','ol-b','ol-a','ol-d','ol-id'].filter(function(q){ return q!=='ol-d'||$('ol-dw').style.display!=='none'; }), n=$(f[f.indexOf(i)+1]); if(n) n.focus(); } } }); });
     }
     try{ $('ol-xd').value=today(); dchUpd(); }catch(e){}   /* วันที่โอนเริ่มที่วันที่เปิดบัญชีทุกครั้ง (เดิมค้างค่าเก่า) */
     try{ msg(''); whoUpd(); refreshGot(); rateBar(); }catch(e){}
