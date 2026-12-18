@@ -58,6 +58,16 @@ let fail=0; const ok=(c,m)=>{ if(!c){fail++;console.log('FAIL',m);} else console
  await srch('สมชาย'); await pg.evaluate(()=>document.querySelector('#ol-list .ol-row').click()); await sleep(300);
  await pg.fill('#ol-e-tel','0899999999'); await pg.fill('#ol-e-ln','ใจงาม'); await pg.click('#ol-e-save'); await sleep(300);
  R=await recs(); ok(R.filter(x=>x.pid==='3100100000006').every(x=>x.tel==='0899999999'&&x.name==='นายสมชาย ใจงาม'),'12 แก้ชื่อ/เบอร์ในใบ → ใช้กับทุกใบของบัตรนี้ '+JSON.stringify(R.map(x=>x.name+'/'+x.tel)));
+ // 12b แก้เลขบัตรในใบ (คีย์ผิดคน) → ช่องชื่อ/เบอร์เปลี่ยนเป็นของบัตรใหม่ · ไม่ทับชื่อของอีกคน (แก้บั๊ค 18 ธ.ค. 69)
+ await srch('2600'); await pg.evaluate(()=>document.querySelector('#ol-list .ol-row').click()); await sleep(250);
+ await pg.fill('#ol-e-fn','นางบี'); await pg.fill('#ol-e-ln','สอง'); await pg.click('#ol-e-save'); await sleep(250);
+ await srch('2513'); await pg.evaluate(()=>document.querySelector('#ol-list .ol-row').click()); await sleep(250);
+ await pg.fill('#ol-e-id','3100100000014'); await sleep(100);
+ const sh=await pg.evaluate(()=>['ol-e-fn','ol-e-ln','ol-e-tel'].map(i=>document.getElementById(i).value).join('|'));
+ await pg.click('#ol-e-save'); await sleep(250);
+ R=await recs(); const B=R.filter(x=>x.pid==='3100100000014'), A=R.filter(x=>x.pid==='3100100000006');
+ ok(sh==='นางบี|สอง|075-611-234'&&B.length===2&&B.every(x=>x.name==='นางบี สอง'&&x.tel==='075611234')&&A.length===1&&A[0].name==='นายสมชาย ใจงาม','12b เปลี่ยนเลขบัตรในใบเป็นอีกคน → ได้ชื่อ/เบอร์ของคนนั้น ไม่ทับ '+sh+' '+JSON.stringify(R.map(x=>x.t+':'+x.name)));
+ await srch('');
  // รายงาน
  await pg.click('#ol-tb-rep'); await sleep(300); await pg.click('#olr-go'); await sleep(400);
  const rp=await pg.evaluate(()=>[...document.querySelectorAll('#olr-paper .gh')].map(e=>e.innerText.replace(/\s+/g,' ')).join(' || '));
@@ -69,7 +79,7 @@ let fail=0; const ok=(c,m)=>{ if(!c){fail++;console.log('FAIL',m);} else console
  // 14b รายชื่อลูกค้าอย่างเดียว
  await pg.click('#ol-p-rep .olr-seg button[data-a="1"]'); await sleep(150); await pg.check('#olr-only'); await pg.click('#olr-go'); await sleep(400);
  const on=await pg.evaluate(()=>({s1:document.querySelector('#olr-paper .s1').textContent,th:[...document.querySelectorAll('#olr-paper thead th')].map(e=>e.textContent).join('|'),rows:[...document.querySelectorAll('#olr-paper tbody tr')].map(r=>r.innerText.replace(/\s+/g,' ')),gt:document.querySelector('#olr-paper .gt').textContent}));
- ok(on.s1==='รายชื่อลูกค้าตั๋วออนไลน์'&&on.th==='ที่|เลขบัตรประชาชน|ชื่อ-นามสกุล|เบอร์โทรศัพท์'&&on.rows.length===2&&/3-1001-00000-00-6 นายสมชาย ใจงาม 089-999-9999/.test(on.rows.join(' / '))&&/3-1001-00000-01-4 - 075-611-234/.test(on.rows.join(' / '))&&/2 ราย/.test(on.gt),'14b ติ๊ก "เอาแค่เลขบัตร ชื่อ-นามสกุล เบอร์" → ตารางรายชื่อ ไม่มีตั๋ว '+JSON.stringify(on));
+ ok(on.s1==='รายชื่อลูกค้าตั๋วออนไลน์'&&on.th==='ที่|เลขบัตรประชาชน|ชื่อ-นามสกุล|เบอร์โทรศัพท์'&&on.rows.length===2&&/3-1001-00000-00-6 นายสมชาย ใจงาม 089-999-9999/.test(on.rows.join(' / '))&&/3-1001-00000-01-4 นางบี สอง 075-611-234/.test(on.rows.join(' / '))&&/2 ราย/.test(on.gt),'14b ติ๊ก "เอาแค่เลขบัตร ชื่อ-นามสกุล เบอร์" → ตารางรายชื่อ ไม่มีตั๋ว '+JSON.stringify(on));
  await pg.keyboard.press('Escape'); await sleep(150); await pg.uncheck('#olr-only'); await pg.click('#olr-go'); await sleep(300);
  ok(await pg.evaluate(()=>/รายงานตั๋วออนไลน์ แยกตามเลขบัตร/.test(document.querySelector('#olr-paper .s1').textContent)&&document.querySelectorAll('#olr-paper tbody tr').length===3),'14c เอาติ๊กออก → กลับเป็นรายงานตั๋วเต็ม');
  await pg.keyboard.press('Escape'); await sleep(150);

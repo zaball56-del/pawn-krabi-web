@@ -529,7 +529,12 @@
       +'<div class="ol-meta">คีย์เมื่อ '+dth(x.kd||k)+(x.ed?' · แก้ล่าสุด '+new Date(x.ed).toLocaleDateString('th-TH',{day:'numeric',month:'short'}):'')+'</div></div>';
     sh.classList.add('on'); var em=function(t,c){ var m=$('ol-e-msg'); m.textContent=t; m.className='ol-msg'+(c?' '+c:''); };
     $('ol-sh-x').onclick=shClose;
-    $('ol-e-id').oninput=function(){ var v=idClean(this.value).slice(0,13); if(this.value!==v) this.value=v; this.classList.remove('bad'); };
+    var cuDirty=false, cuPid=idClean(x.pid);   /* ชื่อ/เบอร์: แก้เองจริงเท่านั้นจึงส่งไปทุกใบ · เปลี่ยนเลขบัตร → เติมของบัตรใหม่ (แก้บั๊ค 18 ธ.ค. 69) */
+    ['ol-e-fn','ol-e-ln','ol-e-tel'].forEach(function(i){ $(i).addEventListener('input',function(){ cuDirty=true; }); });
+    $('ol-e-id').oninput=function(){ var v=idClean(this.value).slice(0,13); if(this.value!==v) this.value=v; this.classList.remove('bad');
+      if(v.length===13&&idOk(v)&&v!==cuPid&&!cuDirty){ cuPid=v; var c=cust(v), own=idClean(x.pid)===v; var fn=own?String(x.fn||'').trim():'', ln=own?String(x.ln||'').trim():'', tl=own?telClean(x.tel):'';
+        if(c){ fn=fn||c.fn||''; ln=ln||c.ln||''; tl=tl||c.tel||''; } if(own&&!fn&&!ln&&x.name) fn=String(x.name).trim();
+        $('ol-e-fn').value=fn; $('ol-e-ln').value=ln; $('ol-e-tel').value=tl?telFmt(tl):''; } };
     $('ol-e-fill').onclick=function(){ var t=$('ol-e-t').value.trim(), b=$('ol-e-b').value.trim(), r=null; if(!t){ em('ใส่เลขตั๋วก่อน','warn'); return; }
       try{ r=window.ticketFind(t,b,0,{}); }catch(e){}
       if(r&&r.status==='ok'){ $('ol-e-a').value=f0(num(r.amount)); if(!b&&r.book) $('ol-e-b').value=r.book; if((r.raw||r.src==='ตั๋วใหม่')&&r.date) $('ol-e-d').value=r.date;
@@ -543,7 +548,7 @@
       if(dp.length&&!confirm('⚠ คีย์ซ้ำ: ตั๋ว '+t+' มีอยู่แล้ว\n'+dupText(dp)+'\n\nบันทึกต่อหรือไม่?')) return;
       var fn=$('ol-e-fn').value.trim().replace(/\s+/g,' '), ln=$('ol-e-ln').value.trim().replace(/\s+/g,' '), tel=telClean($('ol-e-tel').value);
       if(tel&&!telOk(tel)){ $('ol-e-tel').classList.add('bad'); em('เบอร์โทรศัพท์ไม่ครบ ('+tel.length+' หลัก) — มือถือ 10 หลัก บ้าน 9 หลัก ขึ้นต้นด้วย 0','warn'); return; }
-      var name=(fn+' '+ln).trim(), c0=cust(pid)||{}, chg=(name!==(c0.name||'')||tel!==(c0.tel||''));
+      var name=(fn+' '+ln).trim(), c0=cust(pid)||{}, chg=cuDirty&&(name!==(c0.name||'')||tel!==(c0.tel||''));
       updRec(k,id,{t:t,b:b,a:a,d:d,m:mo,pid:pid,fn:fn,ln:ln,tel:tel,name:name,ced:Date.now()});
       var nOther=0; if(chg) all().forEach(function(o){ var y=o.x; if(y===x||idClean(y.pid)!==pid) return; y.fn=fn; y.ln=ln; y.tel=tel; y.name=name; y.ced=Date.now(); nOther++; });   /* ชื่อ/เบอร์เป็นของลูกค้า → ใช้กับทุกใบของบัตรนี้ */
       if(nOther) save();
