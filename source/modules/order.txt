@@ -65,3 +65,4 @@ newday.html
 bfcheck.html
 installapp.html
 s3extra.html
+qslookuptoggle.html

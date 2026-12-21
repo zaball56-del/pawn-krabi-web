@@ -31,6 +31,13 @@
       var ME0=document.getElementById('qs-month');
       if(B.dataset.qsAutoFor!==undefined&&B.dataset.qsAutoFor!==tk){ B.value=''; delete B.dataset.qsAutoFor; }
       if(ME0&&ME0.dataset.qsAutoFor!==undefined&&ME0.dataset.qsAutoFor!==tk){ ME0.value=ME0.dataset.qsAutoPrev||''; delete ME0.dataset.qsAutoFor; delete ME0.dataset.qsAutoPrev; try{qsMonthHint()}catch(e){} }
+      /* โหมดคีย์เอง (ปิดดึงอัตโนมัติ) — ไม่ดึงยอด/เดือน/เล่มมาให้ (ผู้ใช้ขอ 21 ธ.ค. 69) */
+      if(window.__qsAutoLookup===false){
+        if(A.classList.contains('qs-auto')){ A.value=''; A.classList.remove('qs-auto'); }
+        if(B.dataset.qsAutoFor!==undefined){ B.value=''; delete B.dataset.qsAutoFor; }
+        var MEm=document.getElementById('qs-month'); if(MEm&&MEm.dataset.qsAutoFor!==undefined){ MEm.value=MEm.dataset.qsAutoPrev||''; delete MEm.dataset.qsAutoFor; delete MEm.dataset.qsAutoPrev; try{qsMonthHint()}catch(e){} }
+        hint.textContent=''; hint.className='qs-amt-hint'; return;
+      }
       var editable=(A.value.trim()===''||A.classList.contains('qs-auto'));
       if(!tk){ if(A.classList.contains('qs-auto')){A.value='';A.classList.remove('qs-auto')} hint.textContent='';hint.className='qs-amt-hint'; return; }
       var r=qsLookupKnownAmount(tk,B.value.trim());
@@ -73,6 +80,7 @@
   var hint=document.createElement('div'); hint.className='qs-amt-hint'; hint.id='qs-new-amt-hint'; N.parentNode.appendChild(hint);
   function sync(){
     try{
+      if(window.__qsAutoLookup===false){ if(N.classList.contains('qs-copy')){ N.value=''; N.classList.remove('qs-copy'); } var hc=document.getElementById('qs-new-amt-hint'); if(hc) hc.textContent=''; return; }   /* โหมดคีย์เอง: ไม่คัดลอกยอดให้ */
       if(!N.value.trim()&&N.classList.contains('qs-copy')){ N.classList.remove('qs-copy'); }
       var isS=String(TY.value||'').trim()==='ส'&&!M.classList.contains('qs-single'), a=String(A.value||'').trim();   /* โหมดสแกนตั๋วเดิมอย่างเดียว: ไม่มีตั๋วใหม่ → ไม่คัดลอก */
       if(isS&&a&&!N.classList.contains('qs-own')&&(N.value.trim()===''||N.classList.contains('qs-copy'))){

@@ -1,0 +1,32 @@
+<style id="qs-lk-css">
+#qs-lk-bar{display:flex;align-items:center;gap:11px;background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;padding:10px 13px;margin:0 0 12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#qs-lk-bar.off{background:#FFF8E8;border-color:#e8cf91}
+#qs-lk-bar .sw{flex:none;width:46px;height:27px;border-radius:99px;background:#1b7a45;position:relative;transition:background .15s}
+#qs-lk-bar .sw:after{content:'';position:absolute;top:3px;left:22px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}
+#qs-lk-bar.off .sw{background:#c9b680}#qs-lk-bar.off .sw:after{left:3px}
+#qs-lk-bar .t{flex:1;min-width:0}#qs-lk-bar .t b{display:block;font-size:14.5px;font-weight:800;color:#0b2a55}
+#qs-lk-bar .t small{font-size:12px;color:#64748b}#qs-lk-bar.off .t small{color:#8a5a00}
+#qs-lk-bar input{position:absolute;opacity:0;width:0;height:0}
+html.theme-dark #qs-lk-bar{background:#16233b;border-color:#2a3a55}html.theme-dark #qs-lk-bar.off{background:#2a2410;border-color:#6b5a28}
+html.theme-dark #qs-lk-bar .t b{color:#e8eefb}
+</style>
+<script id="qs-lk-js">
+/* ปุ่มติ๊ก "ดึงยอด/เดือนให้อัตโนมัติ" หน้าสแกนรักษาของ (ผู้ใช้ขอ 21 ธ.ค. 69)
+   เปิด = ทำงานเหมือนเดิม · ปิด = โหมดคีย์เอง ระบบไม่ดึงยอด/เดือน/เล่มมาให้ · จำค่าไว้ (localStorage) แยกจาก pawn_qs_auto (บันทึกอัตโนมัติ) */
+(function(){ try{
+  var M=document.getElementById('quick-scan-modal'); if(!M) return;
+  var KEY='pawn_qs_lookup';
+  function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
+  window.__qsAutoLookup = ls(KEY)!=='0';
+  var bar=document.createElement('label'); bar.id='qs-lk-bar'; bar.setAttribute('for','qs-lookup-toggle');
+  bar.innerHTML='<input type="checkbox" id="qs-lookup-toggle"><span class="sw" aria-hidden="true"></span><span class="t"><b>ดึงยอด/เดือนให้อัตโนมัติ</b><small></small></span>';
+  var anchor=M.querySelector('.qs-types'); if(!anchor){ var h2=M.querySelector('h2'); anchor=h2?h2.nextElementSibling:null; }
+  if(anchor&&anchor.parentNode) anchor.parentNode.insertBefore(bar,anchor); else return;
+  var cb=bar.querySelector('#qs-lookup-toggle'), sm=bar.querySelector('small');
+  function paint(){ var on=window.__qsAutoLookup!==false; cb.checked=on; bar.classList.toggle('off',!on);
+    sm.textContent=on?'พิมพ์เลขตั๋วแล้วระบบเติมยอด เดือน เล่มให้':'ปิดอยู่ — คีย์เองทุกช่อง ระบบไม่ดึงอะไรมาให้'; }
+  cb.addEventListener('change',function(){ window.__qsAutoLookup=cb.checked; ls(KEY,cb.checked?'1':'0'); paint();
+    try{ if(typeof window.__qsRun==='function') window.__qsRun(); }catch(e){} });
+  paint();
+}catch(e){ console.error('qs-lookup-toggle',e); } })();
+</script>
