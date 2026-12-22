@@ -13798,10 +13798,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน d82e964d801c และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน 674bb7ee23fb และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='d82e964d801c'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='674bb7ee23fb'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
@@ -16851,7 +16851,8 @@ html body #home-page.ia-on .hp-foot:not(#_x):not(#_y){grid-row:5}
 </script>
 
 <style id="qs-lk-css">
-#qs-lk-bar{display:flex;align-items:center;gap:11px;background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;padding:10px 13px;margin:0 0 12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#qs-lk-bar{display:flex;align-items:center;gap:11px;background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;padding:10px 13px;margin:0 0 12px;cursor:pointer;-webkit-tap-highlight-color:transparent;order:1}
+#quick-scan-modal.qs-single #qs-lk-bar{order:-1}
 #qs-lk-bar.off{background:#FFF8E8;border-color:#e8cf91}
 #qs-lk-bar .sw{flex:none;width:46px;height:27px;border-radius:99px;background:#1b7a45;position:relative;transition:background .15s}
 #qs-lk-bar .sw:after{content:'';position:absolute;top:3px;left:22px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}
@@ -16872,8 +16873,11 @@ html.theme-dark #qs-lk-bar .t b{color:#e8eefb}
   window.__qsAutoLookup = ls(KEY)!=='0';
   var bar=document.createElement('label'); bar.id='qs-lk-bar'; bar.setAttribute('for','qs-lookup-toggle');
   bar.innerHTML='<input type="checkbox" id="qs-lookup-toggle"><span class="sw" aria-hidden="true"></span><span class="t"><b>ดึงยอด/เดือนให้อัตโนมัติ</b><small></small></span>';
-  var anchor=M.querySelector('.qs-types'); if(!anchor){ var h2=M.querySelector('h2'); anchor=h2?h2.nextElementSibling:null; }
-  if(anchor&&anchor.parentNode) anchor.parentNode.insertBefore(bar,anchor); else return;
+  /* วางปุ่มติ๊กไว้ใต้ปุ่มเลือกโหมด (#qs-mode) เสมอ ทั้ง 2 โหมด — ใช้ order ให้ตรงกับ #qs-mode แล้วให้ DOM ต่อท้าย */
+  var mode=M.querySelector('#qs-mode');
+  if(mode&&mode.parentNode){ mode.parentNode.insertBefore(bar,mode.nextSibling); }
+  else { var anchor=M.querySelector('.qs-types'); if(!anchor){ var h2=M.querySelector('h2'); anchor=h2?h2.nextElementSibling:null; }
+    if(anchor&&anchor.parentNode) anchor.parentNode.insertBefore(bar,anchor); else return; }
   var cb=bar.querySelector('#qs-lookup-toggle'), sm=bar.querySelector('small');
   function paint(){ var on=window.__qsAutoLookup!==false; cb.checked=on; bar.classList.toggle('off',!on);
     sm.textContent=on?'พิมพ์เลขตั๋วแล้วระบบเติมยอด เดือน เล่มให้':'ปิดอยู่ — คีย์เองทุกช่อง ระบบไม่ดึงอะไรมาให้'; }
