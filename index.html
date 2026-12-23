@@ -1919,6 +1919,7 @@ html body.app-shell:not(.page-home) header > div > div:nth-child(1){margin-right
                 try { if (window.__snapshotNow) await window.__snapshotNow('ก่อนกู้คืนก่อนนำเข้า', true); } catch (_) {}
                 const previousDb = db;
                 db = JSON.parse(JSON.stringify(nd));
+                if (previousDb._cust || db._cust) db._cust = window.pawnMergeCust(previousDb._cust, db._cust, 'take');
                 if (!saveDB()) {
                     db = previousDb;
                     throw new Error('บันทึกข้อมูลที่กู้คืนไม่สำเร็จ');
@@ -3984,6 +3985,19 @@ html body.app-shell:not(.page-home) header > div > div:nth-child(1){margin-right
             }
         }
 
+        /* ทะเบียนลูกค้า (db._cust ไม่ใช่วันที่): ตอนนำเข้า/กู้คืน รวมกันด้วยเลขบัตร ไม่ลบใครออก (แก้บั๊ค 23 ธ.ค. 69)
+           pick: 'keep' = คนที่มีอยู่แล้วไม่แตะ · 'newer' = ใช้รายการที่แก้ล่าสุด · 'take' = ใช้ของที่นำเข้ามา */
+        window.pawnMergeCust = function (cur, inc, pick) {
+            const out = new Map();
+            (Array.isArray(cur) ? cur : []).forEach(x => { if (x && typeof x === 'object' && x.id) out.set(String(x.id), x); });
+            (Array.isArray(inc) ? inc : []).forEach(x => {
+                if (!x || typeof x !== 'object' || !x.id) return;
+                const old = out.get(String(x.id));
+                if (!old || pick === 'take' || (pick === 'newer' && Number(x.at || 0) > Number(old.at || 0))) out.set(String(x.id), JSON.parse(JSON.stringify(x)));
+            });
+            return Array.from(out.values());
+        };
+
         /* ข้อมูลอื่นที่ต้องอยู่ในไฟล์สำรองด้วย (ไม่ได้อยู่ใน db): ตารางเขียนตั๋ว + วันหยุด → เก็บใต้คีย์ _extra */
         window.pawnBackupExtra = function () {
             const x = { v: 1 };
@@ -4054,6 +4068,8 @@ html body.app-shell:not(.page-home) header > div > div:nth-child(1){margin-right
                     extra = (imported._extra && typeof imported._extra === 'object') ? imported._extra : null;
                     delete imported._extra;
                 }
+                const fileCust = Array.isArray(imported._cust) ? imported._cust : [];   // ทะเบียนลูกค้า แยกออกมาก่อนตรวจโครงสร้างวันที่
+                delete imported._cust;
                 if (Object.prototype.hasOwnProperty.call(imported, '') && !hasDayDataIn(imported, '')) delete imported[''];
                 for (const [dateKey, day] of Object.entries(imported)) {
                     if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey) || !day || typeof day !== 'object' ||
@@ -4075,7 +4091,9 @@ html body.app-shell:not(.page-home) header > div > div:nth-child(1){margin-right
                 /* นับก่อนว่าไฟล์ต่างจากในเครื่องแค่ไหน แล้วให้เลือกวิธี — ไม่แทนที่ทั้งก้อนโดยไม่รู้ตัว
                    (แทนที่ทั้งหมด = วันที่ไม่มีในไฟล์จะถูกลบจากฐานข้อมูลกลางและทุกเครื่องด้วย) */
                 const same = (a, b) => { try { return JSON.stringify(a, stripTrailingBlankRows) === JSON.stringify(b, stripTrailingBlankRows); } catch (_) { return false; } };
-                const fileKeys = Object.keys(normalizedDb), localKeys = Object.keys(db).filter(k => k !== '' && k !== '_extra');
+                const fileKeys = Object.keys(normalizedDb), localKeys = Object.keys(db).filter(k => k !== '' && k !== '_extra' && k !== '_cust');
+                const curCust = Array.isArray(db._cust) ? db._cust : [];
+                const custNew = window.pawnMergeCust(curCust, fileCust, 'keep').length - curCust.length;
                 const addKeys = fileKeys.filter(k => !(k in db)), diffKeys = fileKeys.filter(k => (k in db) && !same(db[k], normalizedDb[k]));
                 const dropKeys = localKeys.filter(k => !(k in normalizedDb)).sort();
                 const th = k => { const p = k.split('-'); return p.length === 3 ? `${+p[2]}/${+p[1]}/${+p[0] + 543}` : k; };
@@ -4086,6 +4104,7 @@ html body.app-shell:not(.page-home) header > div > div:nth-child(1){margin-right
                     + `• วันที่มีทั้งสองฝั่งแต่ไม่ตรงกัน: ${diffKeys.length} วัน\n`
                     + `• วันที่มีในเครื่องแต่ไม่มีในไฟล์: ${dropKeys.length} วัน${dropKeys.length ? ' (' + range(dropKeys) + ')' : ''}`
                     + (nT || nH ? `\nไฟล์มีตารางเขียนตั๋ว ${nT} วัน · วันหยุด ${nH} วัน` : '\nไฟล์นี้ไม่มีตารางเขียนตั๋ว (ไฟล์รุ่นก่อน)')
+                    + (fileCust.length || curCust.length ? `\nทะเบียนลูกค้า: ในไฟล์ ${fileCust.length} คน · ในเครื่อง ${curCust.length} คน (เพิ่มคนที่ยังไม่มี ${custNew} คน · ไม่ลบใครออก)` : '')
                     + `\n\nระบบจะเก็บจุดกู้คืนของข้อมูลเดิมไว้ก่อนเสมอ · เลือกวิธีนำเข้า:`;
                 const opts = [{ v: 'add', kind: 'pri', label: 'เพิ่มเฉพาะวันที่ยังไม่มี (ปลอดภัยที่สุด)', note: `เพิ่ม ${addKeys.length} วัน · วันที่มีอยู่แล้วไม่แตะ` },
                               { v: 'over', label: 'ใช้ของในไฟล์แทนวันที่ไม่ตรงกัน', note: `เพิ่ม ${addKeys.length} วัน + แทน ${diffKeys.length} วัน · ไม่ลบวันอื่น` }];
@@ -4119,6 +4138,7 @@ html body.app-shell:not(.page-home) header > div > div:nth-child(1){margin-right
                 let nextDb;
                 if (mode === 'replace') { nextDb = Object.assign({}, normalizedDb); skipLocked.forEach(k => { if (k in db) nextDb[k] = db[k]; }); }
                 else { nextDb = Object.assign({}, db); (mode === 'add' ? addKeys : addKeys.concat(diffUse)).forEach(k => { nextDb[k] = normalizedDb[k]; }); }
+                if (fileCust.length || curCust.length) nextDb._cust = window.pawnMergeCust(curCust, fileCust, mode === 'add' ? 'keep' : 'newer');
                 const previousDb = db;
                 db = nextDb;
                 if (!saveDB()) {
@@ -6701,14 +6721,14 @@ html body.app-shell:not(.page-home) header > div > div:nth-child(1){margin-right
 
     var rm=null;
     function validDb(o){ if(!o||typeof o!=='object'||Array.isArray(o)) return false; var ks=Object.keys(o); if(!ks.length) return false;
-        return ks.every(function(k){ var d=o[k]; return /^\d{4}-\d{2}-\d{2}$/.test(k)&&d&&typeof d==='object'&&Array.isArray(d.months)&&d.data&&typeof d.data==='object'; }); }
+        return ks.every(function(k){ var d=o[k]; if(k==='_cust') return Array.isArray(d); return /^\d{4}-\d{2}-\d{2}$/.test(k)&&d&&typeof d==='object'&&Array.isArray(d.months)&&d.data&&typeof d.data==='object'; }); }
     function dl(rec){ try{ var a=document.createElement('a'); var txt=rec.data; if(rec.tkw){ try{ var o=JSON.parse(rec.data); o._extra={v:1,tkw:JSON.parse(rec.tkw)}; txt=JSON.stringify(o); }catch(_){} } a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'})); var dt=new Date(rec.id), p=function(n){ return ('0'+n).slice(-2); }; a.download='pawn_krabi_restorepoint_'+dt.getFullYear()+p(dt.getMonth()+1)+p(dt.getDate())+'_'+p(dt.getHours())+p(dt.getMinutes())+'.json'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500); }catch(e){ toast('ดาวน์โหลดไม่สำเร็จ'); } }
     function restore(rec){
-        var drop=0; try{ var nd0=JSON.parse(rec.data); drop=Object.keys(db).filter(function(k){ return k!==''&&!(k in nd0); }).length; }catch(e){}
+        var drop=0; try{ var nd0=JSON.parse(rec.data); drop=Object.keys(db).filter(function(k){ return k!==''&&k!=='_cust'&&!(k in nd0); }).length; }catch(e){}
         window.uiPrompt('กู้คืนข้อมูลทั้งหมดเป็นจุดเวลา '+new Date(rec.id).toLocaleString('th-TH')+(drop?'\n⚠ จะลบ '+drop+' วันที่ไม่มีในจุดกู้คืนนี้ ออกจากฐานข้อมูลกลางและทุกเครื่องด้วย':'')+(rec.tkw?'\nตารางเขียนตั๋วจะกลับเป็นแบบจุดเวลานี้ด้วย':'\n(จุดกู้คืนนี้ไม่มีตารางเขียนตั๋ว — ตารางเขียนตั๋วคงเดิม)')+'\nใส่ PIN เพื่อยืนยัน','','password').then(function(v){
             if(v===null) return; if(!(window.__pinOk&&window.__pinOk(String(v).trim()))){ toast('PIN ไม่ถูกต้อง'); return; }
             var nd; try{ nd=JSON.parse(rec.data); }catch(e){ toast('ข้อมูลในจุดกู้คืนเสียหาย'); return; } if(!validDb(nd)){ toast('ข้อมูลในจุดกู้คืนไม่ถูกต้อง'); return; }
-            return snapshotNow('ก่อนกู้คืน',true).then(function(){ Object.keys(db).forEach(function(k){ delete db[k]; }); Object.keys(nd).forEach(function(k){ db[k]=nd[k]; });
+            return snapshotNow('ก่อนกู้คืน',true).then(function(){ var cu=db._cust; Object.keys(db).forEach(function(k){ delete db[k]; }); Object.keys(nd).forEach(function(k){ db[k]=nd[k]; }); if(cu||db._cust) db._cust=window.pawnMergeCust(cu,db._cust,'take');
                 saveDB(); window.__resetUndo(); lastStr=rec.data; dirty=false;
                 if(rec.tkw){ try{ if(typeof window.tkwRestoreAll==='function') window.tkwRestoreAll(JSON.parse(rec.tkw)); lastTkw=tkwStr(); }catch(e){ console.warn('restore tkw',e); } }
                 if(window.__audit) window.__audit('กู้คืนจากจุดกู้คืน','กู้คืนข้อมูลเป็นจุดเวลา '+new Date(rec.id).toLocaleString('th-TH')+' ('+rec.days+' วัน)');
@@ -13798,10 +13818,10 @@ html body #ledger-page #lg-calchd #balance-mode-badge:not(#_x):not(#_y){display:
 
 <script id="newver-js">
 /* แจ้ง "มีเวอร์ชันใหม่": แท็บที่เปิดค้างไว้จะใช้โค้ดเก่าไปเรื่อย ๆ จนกว่าจะรีเฟรช
-   tools/build.py ใส่รหัสเวอร์ชันแทน 674bb7ee23fb และเขียนไฟล์ version.txt คู่กับ index.html
+   tools/build.py ใส่รหัสเวอร์ชันแทน ac69737cbdb2 และเขียนไฟล์ version.txt คู่กับ index.html
    ตรวจทุก 10 นาที และตอนกลับมาที่หน้าต่าง (ไม่เกินนาทีละครั้ง) · ไม่รีเฟรชเอง (กันขัดจังหวะตอนพิมพ์) · ไม่เกี่ยวกับข้อมูล/สูตร */
 (function(){ try{
-  var ME='674bb7ee23fb'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
+  var ME='ac69737cbdb2'; if(!/^[0-9a-f]{12}$/.test(ME)) return;
   if(!/^https?:$/.test(location.protocol)) return;
   var shown=false, last=0;
   function check(force){ if(shown||navigator.onLine===false) return; var now=Date.now(); if(!force&&now-last<60000) return; last=now;
